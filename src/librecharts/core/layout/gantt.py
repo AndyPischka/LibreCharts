@@ -24,7 +24,17 @@ from librecharts.core.datasheet import ChartData
 from librecharts.core.gantt import GanttData, Row, starts, to_date
 from librecharts.core.layout.common import LABEL_HEIGHT, TICK_GAP
 from librecharts.core.model import Annotation, Calendar, Format
-from librecharts.core.primitives import SHADE, Line, Polygon, Primitive, Rect, Text, TextRole
+from librecharts.core.primitives import (
+    SHADE,
+    Line,
+    Part,
+    Polygon,
+    Primitive,
+    Rect,
+    Text,
+    TextRole,
+    tag_from,
+)
 from librecharts.core.timescale import TimeScale, format_date, label, time_scale
 
 HEADER_ROW = 500.0  # height of each of the two header levels
@@ -117,10 +127,11 @@ def layout_gantt(
             continue
         out.extend(_row(row, scale, x, time_width, top, slot, fmt, with_year, width))
 
-    for day in marked:
+    for annotation, day in zip(lines, marked, strict=True):
         if day is None:
             continue
         centre = x(day) + scale.day_width(day) * time_width / 2
+        start = len(out)
         out.append(Line(centre, rows_top, centre, rows_bottom, "helper"))
         out.append(
             Text(
@@ -133,6 +144,7 @@ def layout_gantt(
                 "annotation",
             )
         )
+        tag_from(out, start, Part("value_line", notes.position(annotations, annotation)))
     return tuple(out)
 
 

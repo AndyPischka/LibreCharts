@@ -9,7 +9,15 @@ from typing import TYPE_CHECKING
 from librecharts.core.datasheet import ChartData
 from librecharts.core.format import magnitude_suffix
 from librecharts.core.model import ChartState, Format, Grouping
-from librecharts.core.primitives import BACKGROUND, Line, Primitive, Rect, Text
+from librecharts.core.primitives import (
+    BACKGROUND,
+    Line,
+    Part,
+    Primitive,
+    Rect,
+    Text,
+    tagged,
+)
 from librecharts.core.scale import Axis, manual_axis, nice_axis
 
 if TYPE_CHECKING:
@@ -278,6 +286,7 @@ def decorations(
                 state.source,
                 "left",
                 "axis",
+                part=Part("source"),
             )
         )
     for index, note in enumerate(state.notes):
@@ -291,6 +300,7 @@ def decorations(
                 "left",
                 "note",
                 name=f"librecharts-note:{index}",
+                part=Part("note", index),
             )
         )
     return out
@@ -347,7 +357,7 @@ def vertical_grid(
 def vertical_break_mark(x: float, y_break: float) -> list[Primitive]:
     """A white gap and two slanted lines across a vertical axis line."""
     top = y_break - AXIS_BREAK_GAP / 2
-    return [
+    mark: list[Primitive] = [
         Rect(x - AXIS_BREAK_GAP / 2, top, AXIS_BREAK_GAP, AXIS_BREAK_GAP, BACKGROUND),
         Line(x - AXIS_BREAK_GAP / 2, top, x + AXIS_BREAK_GAP / 2, top + AXIS_BREAK_SLANT, "axis"),
         Line(
@@ -358,6 +368,7 @@ def vertical_break_mark(x: float, y_break: float) -> list[Primitive]:
             "axis",
         ),
     ]
+    return tagged(mark, Part("axis_break"))
 
 
 def bracket(

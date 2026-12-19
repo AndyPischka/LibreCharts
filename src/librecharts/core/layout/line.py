@@ -47,7 +47,15 @@ from librecharts.core.layout.common import (
     vertical_grid,
 )
 from librecharts.core.model import Annotation, Format, LabelKey, Trend
-from librecharts.core.primitives import Line, Marker, Polyline, Primitive, Text
+from librecharts.core.primitives import (
+    Line,
+    Marker,
+    Part,
+    Polyline,
+    Primitive,
+    Text,
+    tag_from,
+)
 from librecharts.core.scale import Axis
 
 TOP_BAND = 800.0  # room above the plot for the highest value labels
@@ -263,6 +271,7 @@ def layout_line(
             + (len(plot.levels) + lane) * LEVEL_LANE_WIDTH
             + LEVEL_ARROW_INSET
         )
+        start = len(out)
         out.extend(
             (
                 Line(plot.plot_left, line_y, plot.plot_left + plot.plot_width, line_y, "helper"),
@@ -277,6 +286,7 @@ def layout_line(
                 ),
             )
         )
+        tag_from(out, start, Part("value_line", notes.position(annotations, annotation)))
     if fmt.series_names == "labels":
         out.extend(_series_names(data, y, fold, plot.plot_left + plot.plot_width))
     for item in trends:
@@ -293,6 +303,7 @@ def layout_line(
         end = last + item.forecast
         start_point = (plot.plot_left + (first + 0.5) * slot, y(fold(fitted.value(first))))
         end_point = (plot.plot_left + (last + 0.5) * slot, y(fold(fitted.value(last))))
+        start = len(out)
         out.append(Polyline((start_point, end_point), item.series))
         label_x = end_point[0]
         label_y = end_point[1]
@@ -312,6 +323,7 @@ def layout_line(
                     "annotation",
                 )
             )
+        tag_from(out, start, Part("trend", item.series))
     return tuple(out)
 
 

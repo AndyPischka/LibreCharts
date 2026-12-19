@@ -67,7 +67,16 @@ from librecharts.core.layout.common import (
     visible_ticks,
 )
 from librecharts.core.model import Annotation, Format, LabelKey
-from librecharts.core.primitives import BACKGROUND, Line, Primitive, Rect, Text
+from librecharts.core.primitives import (
+    BACKGROUND,
+    Line,
+    Part,
+    Primitive,
+    Rect,
+    Text,
+    tag_from,
+    tagged,
+)
 from librecharts.core.scale import Axis, manual_axis, nice_axis
 from librecharts.core.waterfall import Step, WaterfallData, levels
 
@@ -233,6 +242,7 @@ def layout_waterfall(
             level_arrow(level(arrow.start), level(arrow.end), arrow_x, notes.label(arrow, measured))
         )
     for lane, annotation in enumerate(lines):
+        start = len(out)
         out.extend(
             _value_line(
                 annotation,
@@ -245,6 +255,7 @@ def layout_waterfall(
                 fmt,
             )
         )
+        tag_from(out, start, Part("value_line", notes.position(annotations, annotation)))
     return tuple(out)
 
 
@@ -333,7 +344,7 @@ def _grid(
 
 def _axis_break_mark(x: float, y_break: float) -> list[Primitive]:
     top = y_break - BREAK_GAP / 2
-    return [
+    mark: list[Primitive] = [
         Rect(x - BREAK_GAP / 2, top, BREAK_GAP, BREAK_GAP, BACKGROUND),
         Line(x - BREAK_GAP / 2, top, x + BREAK_GAP / 2, top + BREAK_SLANT, "axis"),
         Line(
@@ -344,6 +355,7 @@ def _axis_break_mark(x: float, y_break: float) -> list[Primitive]:
             "axis",
         ),
     ]
+    return tagged(mark, Part("axis_break"))
 
 
 def _value_line(
@@ -611,6 +623,7 @@ def _layout_horizontal(
         if resolved is None:
             continue
         line_x = x(fold(resolved))
+        start = len(out)
         label_y = lane_top + (len(level_arrows) + lane) * LEVEL_LANE_HEIGHT + H_LEVEL_LABEL_GAP
         out.append(Line(line_x, plot_top, line_x, plot_bottom, "helper"))
         out.append(
@@ -624,6 +637,7 @@ def _layout_horizontal(
                 "annotation",
             )
         )
+        tag_from(out, start, Part("value_line", notes.position(annotations, annotation)))
     return tuple(out)
 
 
@@ -653,8 +667,9 @@ def _h_axis(
 def _h_break_mark(x_break: float, y: float, thickness: float, overhang: float) -> list[Primitive]:
     """A white vertical gap across a bar at ``x_break`` with two parallel slanted lines."""
     left, top, bottom = x_break - BREAK_GAP / 2, y - overhang, y + thickness + overhang
-    return [
+    mark: list[Primitive] = [
         Rect(left, top, BREAK_GAP, bottom - top, BACKGROUND),
         Line(left, top, left + BREAK_SLANT, bottom, "annotation"),
         Line(left + BREAK_GAP - BREAK_SLANT, top, left + BREAK_GAP, bottom, "annotation"),
     ]
+    return tagged(mark, Part("axis_break"))

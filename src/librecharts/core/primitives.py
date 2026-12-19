@@ -6,7 +6,8 @@ Colours, fonts and line widths are decided by the renderer from the ``series`` a
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from librecharts.core.model import LabelKey
@@ -14,6 +15,19 @@ from librecharts.core.model import LabelKey
 TextRole = Literal["value", "total", "category", "series", "annotation", "axis", "heading", "note"]
 LineRole = Literal["baseline", "connector", "annotation", "helper", "axis", "grid"]
 Align = Literal["left", "center", "right"]
+PartKind = Literal["axis_break", "value_line", "group_bracket", "trend", "source", "note"]
+
+
+@dataclass(frozen=True, slots=True)
+class Part:
+    """The editable element of a chart a primitive belongs to (``core/parts.py``).
+
+    ``index`` is the position of the annotation or note in the stored state, or the series of a
+    trendline. Value labels and totals need no part: they have their label key, and axes their role.
+    """
+
+    kind: PartKind
+    index: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,6 +39,7 @@ class Rect:
     series: int  # index into ChartData.series, selects the fill colour; or BACKGROUND, SHADE
     category: int | None = None  # data sheet category, for focus muting (M22)
     muted: bool = False  # outside the chart's focus: draw the colour towards the background
+    part: Part | None = field(default=None, compare=False)
 
 
 BACKGROUND = -1  # Rect.series of gaps cut into other shapes (axis breaks): slide background
@@ -50,6 +65,7 @@ class Line:
     arrow: bool = False  # arrowhead at (x2, y2)
     category: int | None = None  # data sheet category, for focus muting (M22)
     muted: bool = False
+    part: Part | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,6 +93,7 @@ class Text:
     muted: bool = False
     name: str = ""  # shape name in the chart group (a note's index, for a drag session)
     rotation: int = 0  # degrees clockwise; 90 for a rotated value-axis title (M23)
+    part: Part | None = field(default=None, compare=False)
 
     @property
     def shown(self) -> str:
@@ -97,6 +114,7 @@ class Polyline:
     category: int | None = None
     muted: bool = False
     dashed: bool = False  # a trendline or forecast is dashed (M23)
+    part: Part | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,6 +163,19 @@ class Bubble:
 
 
 Primitive = Rect | Line | Text | Polyline | Polygon | Marker | Bubble
+
+
+def tagged(primitives: Iterable[Primitive], part: Part) -> list[Primitive]:
+    """``primitives`` marked as ``part``; only lines, texts, rectangles and polylines can be."""
+    return [
+        replace(p, part=part) if isinstance(p, (Rect, Line, Text, Polyline)) else p
+        for p in primitives
+    ]
+
+
+def tag_from(out: list[Primitive], start: int, part: Part) -> None:
+    """Mark what was appended to ``out`` since ``start`` as ``part``."""
+    out[start:] = tagged(out[start:], part)
 
 
 def bounds(p: Primitive) -> tuple[float, float, float, float]:

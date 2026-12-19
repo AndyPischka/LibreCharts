@@ -54,7 +54,18 @@ from librecharts.core.layout.common import (
 )
 from librecharts.core.model import Annotation, Format, Grouping, LabelKey
 from librecharts.core.percent import column_total, negative_total
-from librecharts.core.primitives import BACKGROUND, Align, Line, Primitive, Rect, Text, TextRole
+from librecharts.core.primitives import (
+    BACKGROUND,
+    Align,
+    Line,
+    Part,
+    Primitive,
+    Rect,
+    Text,
+    TextRole,
+    tag_from,
+    tagged,
+)
 from librecharts.core.rounding import consistent, consistent_shares
 from librecharts.core.scale import Axis
 
@@ -260,14 +271,13 @@ def layout_bar(
             )
         )
     for lane, group in enumerate(groups):
-        out.extend(
-            _group_bracket(
-                centre(group.start),
-                centre(group.end),
-                lane_start + (len(brackets) + lane) * BRACKET_LANE_WIDTH + BRACKET_INSET,
-                group.text,
-            )
+        drawn = _group_bracket(
+            centre(group.start),
+            centre(group.end),
+            lane_start + (len(brackets) + lane) * BRACKET_LANE_WIDTH + BRACKET_INSET,
+            group.text,
         )
+        out.extend(tagged(drawn, Part("group_bracket", notes.position(annotations, group))))
     lane_top = plot_bottom + (AXIS_BAND_HEIGHT if fmt.axis else 0.0)
     for lane, arrow in enumerate(levels):
         out.extend(
@@ -279,6 +289,7 @@ def layout_bar(
             )
         )
     for lane, annotation in enumerate(lines):
+        start = len(out)
         out.extend(
             _value_line(
                 annotation,
@@ -292,6 +303,7 @@ def layout_bar(
                 fmt,
             )
         )
+        tag_from(out, start, Part("value_line", notes.position(annotations, annotation)))
     if fmt.series_names == "labels":
         out.extend(
             _series_names(
@@ -428,7 +440,7 @@ def _grid(
 def _axis_break_mark(x_break: float, y: float) -> list[Primitive]:
     """A white gap and two slanted lines across the horizontal axis line."""
     left = x_break - BREAK_GAP / 2
-    return [
+    mark: list[Primitive] = [
         Rect(left, y - BREAK_GAP / 2, BREAK_GAP, BREAK_GAP, BACKGROUND),
         Line(left, y - BREAK_GAP / 2, left + BREAK_SLANT, y + BREAK_GAP / 2, "axis"),
         Line(
@@ -439,6 +451,7 @@ def _axis_break_mark(x_break: float, y: float) -> list[Primitive]:
             "axis",
         ),
     ]
+    return tagged(mark, Part("axis_break"))
 
 
 def _value_line(
@@ -623,11 +636,12 @@ def level_lane(
 def _break_mark(x: float, y: float, thickness: float, overhang: float) -> list[Primitive]:
     """A white vertical gap across a bar at ``x`` with two parallel slanted lines."""
     left, top, bottom = x - BREAK_GAP / 2, y - overhang, y + thickness + overhang
-    return [
+    mark: list[Primitive] = [
         Rect(left, top, BREAK_GAP, bottom - top, BACKGROUND),
         Line(left, top, left + BREAK_SLANT, bottom, "annotation"),
         Line(left + BREAK_GAP - BREAK_SLANT, top, left + BREAK_GAP, bottom, "annotation"),
     ]
+    return tagged(mark, Part("axis_break"))
 
 
 def _stacked_bar(

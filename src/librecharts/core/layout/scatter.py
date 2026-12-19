@@ -43,9 +43,11 @@ from librecharts.core.primitives import (
     Bubble,
     Line,
     Marker,
+    Part,
     Polyline,
     Primitive,
     Text,
+    tag_from,
 )
 from librecharts.core.scale import Axis, manual_axis, nice_axis
 from librecharts.core.scatter import ScatterData, levels
@@ -169,6 +171,7 @@ def layout_scatter(
         if level is None:
             continue
         label_x = plot_left + plot_width + RIGHT_BAND + lane * LEVEL_LANE_WIDTH + LEVEL_ARROW_INSET
+        start = len(out)
         out.extend(
             (
                 Line(plot_left, y(level), plot_left + plot_width, y(level), "helper"),
@@ -183,6 +186,7 @@ def layout_scatter(
                 ),
             )
         )
+        tag_from(out, start, Part("value_line", notes.position(annotations, lines[lane])))
 
     def anchor(index: int) -> tuple[float, float]:
         """Where an arrow meets the point: above the marker or the top of the bubble."""
@@ -225,6 +229,7 @@ def layout_scatter(
         if fitted is None:
             continue
         first, last = min(x for x, _ in points), max(x for x, _ in points)
+        start = len(out)
         out.append(
             Polyline(
                 ((x(first), y(fitted.value(first))), (x(last), y(fitted.value(last)))),
@@ -248,6 +253,7 @@ def layout_scatter(
                     "annotation",
                 )
             )
+        tag_from(out, start, Part("trend", item.series))
     return tuple(out)
 
 

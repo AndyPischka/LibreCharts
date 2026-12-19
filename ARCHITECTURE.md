@@ -91,6 +91,8 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `layout/chart.py` | `layout_chart(state, w, h, length_per_unit=None)`: applies sorting, picks the layout by chart kind, passes the shared scale of a same-scale group (ADR 0017) and applies the label offsets |
 | `labels.py` | Label placement: `place` applies offsets, hidden flags and custom text of value labels and totals, `moved` finds them again from the shapes' boxes (ADRs 0023, 0032) |
 | `focus.py` | Focus mode: mutes primitives outside the selected series or categories (ADR 0032) |
+| `hit.py` | Which primitive is at a chart point, texts before lines before areas (M39) |
+| `parts.py` | The command a double-click on a primitive runs, from its `Part` tag, label key or role (M39) |
 | `notes.py` | Chart source line and free callouts (ADR 0032) |
 | `trend.py` | Least-squares linear and exponential fits, R² and forecast labels (ADR 0033) |
 | `table.py`, `matrix.py` | Typed table cells and 2x2 matrix points (ADR 0035) |

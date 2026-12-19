@@ -28,7 +28,7 @@ from librecharts.core.layout.waterfall import layout_waterfall
 from librecharts.core.matrix import parse as parse_matrix
 from librecharts.core.mekko import display as display_mekko
 from librecharts.core.model import Annotation, ChartState, Grouping
-from librecharts.core.primitives import Primitive
+from librecharts.core.primitives import Line, Part, Polyline, Primitive, Rect, Text, tagged
 from librecharts.core.scatter import parse_scatter
 from librecharts.core.table import parse as parse_table
 from librecharts.core.waterfall import parse_waterfall
@@ -49,8 +49,11 @@ def layout_chart(
     """
     source_band = SOURCE_BAND if state.source else 0.0
     primitives = _layout(state, width, body_height(state, height), length_per_unit)
+    order = _order(state)
+    if order is not None:
+        primitives = _stored_parts(primitives, sorting.remap_sources(state.annotations, order))
     if state.kind != "gantt":  # its texts stay where the layout puts them
-        primitives = labels.place(labels.keyed(primitives, _order(state)), state.labels)
+        primitives = labels.place(labels.keyed(primitives, order), state.labels)
     primitives = focus.apply(primitives, state.focus)
     return primitives + tuple(decorations(state, width, height, source_band))
 
@@ -65,6 +68,19 @@ def _order(state: ChartState) -> tuple[int, ...] | None:
     if state.sort == "none" or state.kind not in ("column", "bar", "butterfly"):
         return None
     return display_order(state)
+
+
+def _stored_parts(
+    primitives: tuple[Primitive, ...], sources: tuple[int, ...]
+) -> tuple[Primitive, ...]:
+    """Annotation indices of the parts moved from the sorted annotations to the stored ones."""
+    out: list[Primitive] = []
+    for p in primitives:
+        part = p.part if isinstance(p, (Rect, Line, Text, Polyline)) else None
+        if part is not None and part.kind in ("value_line", "group_bracket"):
+            p = tagged((p,), Part(part.kind, sources[part.index]))[0]
+        out.append(p)
+    return tuple(out)
 
 
 def _layout(

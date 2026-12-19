@@ -112,6 +112,11 @@ def value_lines(
     ]
 
 
+def position(annotations: tuple[Annotation, ...], annotation: Annotation) -> int:
+    """The index of this very ``annotation``: equal annotations are told apart by identity."""
+    return next(i for i, other in enumerate(annotations) if other is annotation)
+
+
 def drawable(annotation: Annotation, data: ChartData, kind: ChartKind) -> bool:
     """Whether ``annotation`` can be drawn on ``data``: kind supported and indices in range.
 

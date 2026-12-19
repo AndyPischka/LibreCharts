@@ -29,7 +29,14 @@ from librecharts.core.layout.common import (
 )
 from librecharts.core.model import Annotation, Format, LabelKey
 from librecharts.core.percent import column_total, share, share_label
-from librecharts.core.primitives import Line, Polygon, Primitive, Text
+from librecharts.core.primitives import (
+    Line,
+    Part,
+    Polygon,
+    Primitive,
+    Text,
+    tag_from,
+)
 from librecharts.core.scale import Axis, manual_axis, nice_axis
 
 TOP_BAND = 800.0  # room above the plot for the highest area
@@ -178,6 +185,7 @@ def layout_area(
             continue
         line_y = y(level)
         label_x = plot_left + plot_width + lane * LEVEL_LANE_WIDTH + LEVEL_ARROW_INSET
+        start = len(out)
         out.extend(
             (
                 Line(plot_left, line_y, plot_left + plot_width, line_y, "helper"),
@@ -192,6 +200,7 @@ def layout_area(
                 ),
             )
         )
+        tag_from(out, start, Part("value_line", notes.position(annotations, annotation)))
     if fmt.series_names == "labels":
         out.extend(_series_names(data, totals, y, plot_left + plot_width, percent))
     return tuple(out)

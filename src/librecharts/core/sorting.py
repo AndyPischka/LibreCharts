@@ -84,34 +84,35 @@ def remap(annotations: tuple[Annotation, ...], order: tuple[int, ...]) -> tuple[
     if order == tuple(range(len(order))):
         return annotations
     positions = display_index(order)
-    out: list[Annotation] = []
-    for annotation in annotations:
-        if annotation.kind in AXIS_ANNOTATIONS:
-            out.append(annotation)
-            continue
-        if annotation.kind == "category_gap":
-            first = positions.get(annotation.start)
-            last = positions.get(annotation.end)
-            if first is not None and last == first + 1:
-                out.append(replace(annotation, start=first, end=last))
-            continue
-        if annotation.kind == "group_bracket":
-            first, last = sorted(
-                (
-                    positions.get(annotation.start, annotation.start),
-                    positions.get(annotation.end, annotation.end),
-                )
-            )
-            out.append(replace(annotation, start=first, end=last))
-            continue
-        out.append(
-            replace(
-                annotation,
-                start=positions.get(annotation.start, annotation.start),
-                end=positions.get(annotation.end, annotation.end),
-            )
-        )
-    return tuple(out)
+    moved = (_moved(annotation, positions) for annotation in annotations)
+    return tuple(annotation for annotation in moved if annotation is not None)
+
+
+def remap_sources(annotations: tuple[Annotation, ...], order: tuple[int, ...]) -> tuple[int, ...]:
+    """For each annotation :func:`remap` returns, its index in ``annotations``."""
+    positions = display_index(order)
+    return tuple(
+        index
+        for index, annotation in enumerate(annotations)
+        if order == tuple(range(len(order))) or _moved(annotation, positions) is not None
+    )
+
+
+def _moved(annotation: Annotation, positions: dict[int, int]) -> Annotation | None:
+    """``annotation`` at the display positions, ``None`` if it is not drawn there."""
+    if annotation.kind in AXIS_ANNOTATIONS:
+        return annotation
+    if annotation.kind == "category_gap":
+        first = positions.get(annotation.start)
+        last = positions.get(annotation.end)
+        if first is None or last != first + 1:
+            return None
+        return replace(annotation, start=first, end=last)
+    start = positions.get(annotation.start, annotation.start)
+    end = positions.get(annotation.end, annotation.end)
+    if annotation.kind == "group_bracket":
+        start, end = sorted((start, end))
+    return replace(annotation, start=start, end=end)
 
 
 def _key(data: ChartData, grouping: Grouping, category: int) -> float | None:

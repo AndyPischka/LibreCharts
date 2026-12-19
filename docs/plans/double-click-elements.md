@@ -1,7 +1,6 @@
 # M39: Double-click on chart elements
 
-- Status: spike done (2026-12-19), **it works, by another way than planned**; waits for the check by
-  hand below before work package 2 starts
+- Status: work packages 1 and 2 done (2026-12-19); the handler (3) and the check by hand are open
 - Milestone: M39 (overview: [usability.md](usability.md))
 - Complexity: M after the spike
 - Builds on: ADR 0010 (pick mode), 0023 (labels), 0033 (axes)
@@ -12,7 +11,8 @@ A double-click opens the editor for what was clicked. Today it always opens the 
 
 | Clicked | Opens | Command |
 |---|---|---|
-| Value label, total | label text dialog | new `EditLabel?role=&category=&series=` |
+| Value label outside a shape, total | label text dialog | new `EditLabel?role=&category=&series=` |
+| Value label inside its bar or segment | data sheet | `EditData` |
 | Value line or its label | value line dialog | `EditValueLine?index=` |
 | Group bracket | text dialog | `EditBracketText?index=` |
 | Axis break mark | axis break dialog | `EditAxisBreak` |
@@ -66,8 +66,9 @@ The criteria:
 Still to be tried by hand, with a real mouse: Windows at a display scaling other than 100 %, two
 monitors, and Linux (X11 and Wayland).
 
-**One thing to decide by hand:** in a stacked column the value sits in the middle of the segment. A
-double-click on the middle of a column would open the label dialog, beside it the data sheet.
+**Decided:** in a stacked column the value sits in the middle of the segment, where one clicks to get
+at the data. A value inside its bar or segment opens the data sheet; its label dialog stays in the
+menu.
 
 The prototype is on the local branch `spike/m39-double-click`; it is not merged.
 
@@ -89,7 +90,7 @@ The conversion of the pixels is a function in `lo/doubleclick.py`. A rotated cha
 ### Parts (`core/primitives.py`)
 
 ```python
-PartKind = Literal["axis", "axis_break", "value_line", "group_bracket", "trend", "source", "note"]
+PartKind = Literal["axis_break", "value_line", "group_bracket", "trend", "source", "note"]
 
 Part(kind: PartKind, index: int = 0)     # index: annotation, trend series or note
 ```
@@ -124,7 +125,8 @@ handler stays out of the way.
 ## Work packages
 
 1. ~~Spike and decision~~ done; ADR 0010 is amended.
-2. `Part` tags in all layouts, `sorting` companion, `core/hit.py`, `core/parts.py`.
+2. ~~`Part` tags in all layouts, `sorting` companion, `core/hit.py`, `core/parts.py`~~ done. Axes need
+   no tag: their role says it, and `command_for` asks whether the chart has an axis dialog.
 3. The handler, `EditLabel` and `EditNote` with the current text filled in.
 
 ## Tests
@@ -159,7 +161,7 @@ handler stays out of the way.
 |---|---|
 | Event coordinates or `VisibleArea` behave differently on another platform or version | the scale check falls back to the zoom value; one real-click test on Windows |
 | Thin lines are hard to hit | 4 px tolerance; the label beside a value line counts too |
-| A label covers the middle of a column, so the data sheet is harder to reach | try by hand; then value labels could open the data sheet and keep their dialog in the menu |
+| A label covers the middle of a column, so the data sheet is harder to reach | decided: values inside a shape open the data sheet |
 
 ## Open question
 

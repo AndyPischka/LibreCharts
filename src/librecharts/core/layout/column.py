@@ -73,11 +73,14 @@ from librecharts.core.primitives import (
     BACKGROUND,
     Line,
     Marker,
+    Part,
     Polyline,
     Primitive,
     Rect,
     Text,
     TextRole,
+    tag_from,
+    tagged,
 )
 from librecharts.core.rounding import consistent, consistent_shares
 from librecharts.core.scale import Axis, nice_axis
@@ -387,8 +390,11 @@ def layout_column(
         )
     for lane, group in enumerate(geo.groups):
         line_y = lanes_top + lanes - (len(geo.brackets) + lane) * LANE_HEIGHT - LANE_LINE_GAP
-        out.extend(group_bracket(centre(group.start), centre(group.end), line_y, group.text))
+        drawn = group_bracket(centre(group.start), centre(group.end), line_y, group.text)
+        part = Part("group_bracket", notes.position(annotations, group))
+        out.extend(tagged(drawn, part))
     for lane, annotation in enumerate(geo.value_lines):
+        start = len(out)
         out.extend(
             _value_line(
                 annotation,
@@ -402,6 +408,7 @@ def layout_column(
                 fmt,
             )
         )
+        tag_from(out, start, Part("value_line", notes.position(annotations, annotation)))
     if fmt.series_names == "labels":
         band_x = (
             geo.plot_left
@@ -425,6 +432,7 @@ def layout_column(
             if fitted is None:
                 continue
             first, last = int(points[0][0]), int(points[-1][0])
+            start = len(out)
             out.append(
                 Polyline(
                     (
@@ -446,6 +454,7 @@ def layout_column(
                         "annotation",
                     )
                 )
+            tag_from(out, start, Part("trend", item.series))
     return tuple(out)
 
 
@@ -714,7 +723,7 @@ def _grid(
 def _axis_break_mark(x: float, y_break: float) -> list[Primitive]:
     """A white gap and two slanted lines across the vertical axis line."""
     top = y_break - BREAK_GAP / 2
-    return [
+    mark: list[Primitive] = [
         Rect(x - BREAK_GAP / 2, top, BREAK_GAP, BREAK_GAP, BACKGROUND),
         Line(x - BREAK_GAP / 2, top, x + BREAK_GAP / 2, top + BREAK_SLANT, "axis"),
         Line(
@@ -725,6 +734,7 @@ def _axis_break_mark(x: float, y_break: float) -> list[Primitive]:
             "axis",
         ),
     ]
+    return tagged(mark, Part("axis_break"))
 
 
 def _value_line(
@@ -877,11 +887,12 @@ def _series_names(
 def break_mark(x: float, width: float, y_break: float, overhang: float) -> list[Primitive]:
     """A white gap across a column or bar with two parallel slanted lines."""
     left, right, top = x - overhang, x + width + overhang, y_break - BREAK_GAP / 2
-    return [
+    mark: list[Primitive] = [
         Rect(left, top, right - left, BREAK_GAP, BACKGROUND),
         Line(left, top, right, top + BREAK_SLANT, "annotation"),
         Line(left, top + BREAK_GAP - BREAK_SLANT, right, top + BREAK_GAP, "annotation"),
     ]
+    return tagged(mark, Part("axis_break"))
 
 
 def column_at(
