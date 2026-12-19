@@ -10,6 +10,7 @@ group the user entered, pass through untouched.
 
 from __future__ import annotations
 
+import contextlib
 import traceback
 from typing import Any
 
@@ -36,6 +37,7 @@ def attach(ctx: Any, frame: Any) -> None:
 class _Handler(unohelper.Base, XMouseClickHandler, XCallback):
     def __init__(self, key: str, ctx: Any, frame: Any) -> None:
         self.key, self.ctx, self.frame = key, ctx, frame
+        self._disposed = False
         self._async = ctx.ServiceManager.createInstanceWithContext(
             "com.sun.star.awt.AsyncCallback", ctx
         )
@@ -43,6 +45,8 @@ class _Handler(unohelper.Base, XMouseClickHandler, XCallback):
     # XMouseClickHandler
     def mousePressed(self, event: Any) -> bool:
         try:
+            if self._disposed:
+                return False
             if event.Buttons != _LEFT or event.ClickCount != 2:
                 return False
             if commands.selected_chart(self.frame.getController()) is None:
@@ -58,10 +62,22 @@ class _Handler(unohelper.Base, XMouseClickHandler, XCallback):
         return False
 
     def disposing(self, event: Any) -> None:
+        """Unregister so no reference cycle remains (issue #4).
+
+        The pyuno GC thread must not release the frame proxy from its own thread while the main
+        thread tears the document down; unregistering here breaks the cycle on the main thread.
+        """
+        if self._disposed:
+            return
+        self._disposed = True
         _handlers.pop(self.key, None)
+        with contextlib.suppress(Exception):
+            self.frame.getController().removeMouseClickHandler(self)
 
     # XCallback
     def notify(self, data: Any) -> None:
+        if self._disposed:  # disposed while the callback was pending
+            return
         try:
             commands.edit_data(self.ctx, self.frame)
         except Exception:

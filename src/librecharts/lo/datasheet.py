@@ -124,6 +124,7 @@ class _Session:
         self.key, self.doc, self.group, self.calc, self.state = key, doc, group, calc, state
         self.locale = locale
         self._syncing = False
+        self._disposed = False
         self._hint: str | None = None  # the message key in the guide bar, while it is shown
         self._frozen: tuple[int, int] | None = None
         self._headings: tuple[bool, bool] | None = None  # row and column, as formatted
@@ -138,7 +139,7 @@ class _Session:
         calc.addDocumentEventListener(self._calc_listener)
 
     def sync(self) -> None:
-        if self._syncing:  # setModified(False) below notifies the listener again
+        if self._disposed or self._syncing:  # setModified(False) below notifies the listener again
             return
         self._syncing = True
         try:
@@ -163,6 +164,8 @@ class _Session:
 
     def show(self, state: ChartState) -> None:
         """Write ``state`` into the open sheet, replacing what it showed."""
+        if self._disposed:
+            return
         self._syncing = True  # our own writes are no edits
         try:
             self._show(state)
@@ -305,15 +308,29 @@ class _Session:
         self.calc.getCurrentController().getFrame().getContainerWindow().toFront()
 
     def close(self) -> None:
+        if self._disposed:
+            return
         try:
             self.calc.close(True)
         except Exception:
             traceback.print_exc()
 
     def ended(self) -> None:
+        """Unregister all listeners so no reference cycle remains (issue #4).
+
+        Called when the data sheet or the presentation goes away. The pyuno GC thread must not
+        collect this session's cycles from its own thread while the main thread tears down
+        SdrObjects: unregistering here breaks the cycles on the main thread.
+        """
+        if self._disposed:
+            return
+        self._disposed = True
         _sessions.pop(self.key, None)
         with contextlib.suppress(Exception):  # the presentation may already be gone
             self.doc.removeDocumentEventListener(self._doc_listener)
+        with contextlib.suppress(Exception):  # the calc doc is being disposed right now
+            self.calc.removeModifyListener(self._calc_listener)
+            self.calc.removeDocumentEventListener(self._calc_listener)
 
     def _sheet(self) -> Any:
         return self.calc.getSheets().getByIndex(0)

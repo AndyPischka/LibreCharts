@@ -59,6 +59,7 @@ class _Pick(unohelper.Base, XSelectionChangeListener, XKeyHandler, XCallback):
         self.chart_id = store.chart_id_of(group)
         self.locale = ui.ui_locale(ctx)
         self._done = False
+        self._disposed = False
         self._result: Annotation | None = None
         self._async = ctx.ServiceManager.createInstanceWithContext(
             "com.sun.star.awt.AsyncCallback", ctx
@@ -79,7 +80,7 @@ class _Pick(unohelper.Base, XSelectionChangeListener, XKeyHandler, XCallback):
     # XSelectionChangeListener
     def selectionChanged(self, event: Any) -> None:
         try:
-            if self._done:
+            if self._done or self._disposed:
                 return
             shape = _single(self.controller.getSelection())
             if shape is None:  # nothing selected: a click between the columns
@@ -124,11 +125,19 @@ class _Pick(unohelper.Base, XSelectionChangeListener, XKeyHandler, XCallback):
         return False
 
     def disposing(self, event: Any) -> None:
+        """Unregister so no reference cycle remains (issue #4): the pyuno GC thread must not
+        release the controller proxy from its own thread during document teardown."""
+        self._disposed = True
         self._done = True
         _sessions.pop(self.key, None)
+        with contextlib.suppress(Exception):
+            self.controller.removeSelectionChangeListener(self)
+            self.controller.removeKeyHandler(self)
 
     # XCallback
     def notify(self, data: Any) -> None:
+        if self._disposed:  # the controller went away before the callback ran
+            return
         try:
             _sessions.pop(self.key, None)
             with contextlib.suppress(Exception):  # the presentation may be gone already
