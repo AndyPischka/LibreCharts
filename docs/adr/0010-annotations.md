@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-10-28
+- Amended: 2026-12-19 (mouse pixels can be mapped to the slide, see *Alternatives considered*)
 
 ## Context
 
@@ -53,6 +54,10 @@ think-cell. An extension cannot ask Impress which shape is under the mouse.
 - **Map mouse pixels to slide coordinates** in a mouse click handler: handler coordinates are
   relative to an inner edit window, and `controller.VisibleArea` did not match its size in tests
   (spike on LibreOffice 26.8). Letting Impress hit-test is exact at any zoom.
+  **Amended for M39:** the mapping works, within about 1 px, if the coordinates are taken relative to
+  `event.Source`, the corner comes from `ViewOffset`, and the scale is checked against `ZoomValue`,
+  because `VisibleArea` keeps its old size when an info bar or a panel resizes the window. Measured on
+  Windows only. Pick mode stays as it is.
 - **Annotations in the data sheet** (marker rows like the waterfall's "Total" row): no new UI, but
   hard to discover and unwieldy with several arrows.
 - **A dialog** with start and end columns: simpler to test, but further from think-cell's way of

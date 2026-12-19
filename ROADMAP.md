@@ -102,8 +102,8 @@ order. Each milestone has a draft plan in `docs/plans/` and starts after the pre
 
 ### 9.0: usability
 
-M36, M37, M38 and M40 are done (ADRs 0042, 0046, 0045, 0047). M39 is left; the
-[overview](docs/plans/usability.md) says why and what the milestones share.
+M36, M37, M38 and M40 are done (ADRs 0042, 0046, 0045, 0047). M39 is left (its spike
+succeeded); the [overview](docs/plans/usability.md) says why and what the milestones share.
 
 | | Milestone | Content | Status |
 |---|---|---|---|

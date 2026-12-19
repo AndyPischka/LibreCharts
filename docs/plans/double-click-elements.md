@@ -1,6 +1,7 @@
 # M39: Double-click on chart elements
 
-- Status: agreed (2026-12-19); **the spike decides whether it is built**
+- Status: spike done (2026-12-19), **it works, by another way than planned**; waits for the check by
+  hand below before work package 2 starts
 - Milestone: M39 (overview: [usability.md](usability.md))
 - Complexity: M after the spike
 - Builds on: ADR 0010 (pick mode), 0023 (labels), 0033 (axes)
@@ -30,51 +31,60 @@ under the label dialog; that would need a new schema version.
 `lo/doubleclick.py` swallows the second press if a chart is selected, so Impress does not enter the
 group, and opens the data sheet asynchronously. It does not know which shape was under the mouse.
 
-## First measurements (LibreOffice 26.8.3, headless, Windows, simulated clicks)
+## Spike: result
 
-| Way to find the shape | Result |
+The plan was to swallow the press, enter the group and repeat the click so that Impress finds the shape
+(option C). It is not needed. **The click position can be converted to the slide exactly** (option D),
+and the chart's own layout says what is there. Nothing is clicked, entered or selected.
+
+Why the first attempt to convert pixels was off vertically, and what works:
+
+| Value | Finding |
 |---|---|
-| A: let the double-click through, read the selection | **Fails.** Impress enters the group but selects nothing; only a third click selects a shape. |
-| B: convert pixels with `VisibleArea` and `ZoomValue` | Horizontally right, vertically off by about 30 px at 38 % zoom, more than a label's height. The cause is unknown, so ADR 0010 still holds. |
-| C: swallow the press, enter the group, **repeat one click** at the same place through the toolkit robot, read the selection | Impress does the hit-testing. Five of nine clicks selected a shape, always in the clicked column. The other four were aimed near the top of the columns and, with the error of B, landed above them. 0.4 to 1.3 s, including delays of the script. |
-| Bounding boxes from the accessibility tree | Not reachable from Python: the windows do not offer `XAccessible`. |
+| Window | The event's coordinates belong to `event.Source`, the inner edit window, not to the frame's component window. |
+| Corner | `controller.ViewOffset` is always current. |
+| Scale | `VisibleArea` keeps its **old size** when an info bar, the sidebar or the slide panel resizes the window without a zoom change. Window size / `VisibleArea` is therefore used per axis only if it agrees with `ZoomValue` (a rounded percentage); if neither axis does, the scale comes from `ZoomValue` and the window's resolution. |
 
-C is the candidate. Option A of the first sketch is out.
+Measured on LibreOffice 26.8.3, headless, Windows, with simulated clicks:
 
-## Spike
+| Check | Result |
+|---|---|
+| Clicks on 2 mm squares at 38, 50, 100 and 200 % zoom, ruler, slide panel and sidebar switched | 147 of 147 hit |
+| Position error, info bar shown and removed, panels switched without a zoom change | at most 1 px; 4 px where the scale check was too generous, since tightened |
+| Double-clicks on elements of real charts | 100 of 101 right, on 8 chart kinds at 60 to 100 % zoom, info bar shown for most. The other one, on a busy PC, was not counted as a double-click by LibreOffice |
+| Time to find the element | 2 to 25 ms typically |
 
-Build C in a throwaway branch and try it by hand: simulated clicks do not tell the whole story.
+The criteria:
 
-1. The handler keeps the position of the event and swallows the press. Positions are relative to an
-   inner window (181 px right of the component window in the test), so find out which window the robot
-   needs as `Source`.
-2. Asynchronously: `.uno:EnterGroup`, one `mousePress` and `mouseRelease` through `XToolkitRobot` at
-   the same place, wait for the selection (300 ms at most), `.uno:LeaveGroup`, select the chart.
+| Criterion | State |
+|---|---|
+| Right shape at every zoom, with and without panels and rulers | met, simulated |
+| No text editing, nothing moved, no flicker, no sidebar rebuild | met by design: no second click, no change of selection |
+| Data sheet within half a second | the search adds almost nothing. Opening the sheet itself took 0.2 to 0.6 s on an idle PC and over 1 s on a busy one, as before |
+| Works on GTK, or falls back | **open**: not tried on Linux |
 
-Build M39 only if **all** of these hold:
+Still to be tried by hand, with a real mouse: Windows at a display scaling other than 100 %, two
+monitors, and Linux (X11 and Wayland).
 
-- the right shape at 50, 100 and 200 % zoom, with and without slide panel and rulers;
-- the repeated click never starts text editing: it can come within the system's double-click time and
-  count as the third click of a triple-click;
-- nothing is moved if the user moves the mouse during the double-click;
-- a double-click on a bar opens the data sheet within half a second;
-- no visible flicker, and the sidebar does not rebuild in between;
-- it works on GTK too, or falls back to the data sheet there.
+**One thing to decide by hand:** in a stacked column the value sits in the middle of the segment. A
+double-click on the middle of a column would open the label dialog, beside it the data sheet.
 
-**If it fails:** close M39, record the result in ADR 0010, and offer *Edit element* as a pick mode
-command: the user starts it, then clicks once (`lo/labelpick.py` already does this for labels).
+The prototype is on the local branch `spike/m39-double-click`; it is not merged.
 
 ## Design
 
-### From the shape to the part: by position in the group
+### From the click to the part (`core/hit.py`, new, pure)
 
-A chart's children are the invisible frame and then one shape per primitive, in order
-(`render._specs`). So the index of the selected child minus one is the index of the primitive in
-`layout_chart(state, width, height, length)`; `pick._anchor` already relies on this.
+`hit.at(primitives, x, y, tolerance, font_size)` returns the index of the primitive at a chart point,
+for the primitives of `layout_chart(state, width, height, length)`. Saved documents and the renderer do
+not change, and charts drawn by older versions work at once.
 
-It is simpler than the first sketch, which wrote tags into shape names: saved documents do not change,
-charts drawn by older versions work at once, and the renderer stays untouched. If the number of
-children does not match (a redraw is running, or another version drew the chart), open the data sheet.
+- Texts win over lines, lines over areas; among equals the topmost wins.
+- Text counts where its letters are (estimated), not its whole box: boxes are often as wide as the
+  column. Hidden labels do not count.
+- Lines and points have a tolerance of 4 px at any zoom.
+
+The conversion of the pixels is a function in `lo/doubleclick.py`. A rotated chart opens the data sheet.
 
 ### Parts (`core/primitives.py`)
 
@@ -104,17 +114,18 @@ back, as `labels.keyed` does for label keys.
 `command_for(state, primitive) -> str` implements the table above. Everything without a rule gives
 `EditData`. A linked chart gets the same commands; its data sheet is read-only as today.
 
-### State machine (`lo/doubleclick.py`)
+### Handler (`lo/doubleclick.py`)
 
-Press, entering, waiting, done; one session per document, as in `lo/pick.py`. Errors and timeouts end
-in `EditData`, so a double-click always does something. While pick mode, *Move labels* or a label pick
-is active, the handler stays out of the way.
+The press stores the slide position and is swallowed as today; the asynchronous callback finds the
+element and runs its command. No state machine and no session. Any error ends in `EditData`, so a
+double-click always does something. While pick mode, *Move labels* or a label pick is active, the
+handler stays out of the way.
 
 ## Work packages
 
-1. Spike and decision; ADR 0010 is amended either way.
-2. `Part` tags in all layouts, `sorting` companion, `core/parts.py`.
-3. The state machine, `EditLabel` and `EditNote` with the current text filled in.
+1. ~~Spike and decision~~ done; ADR 0010 is amended.
+2. `Part` tags in all layouts, `sorting` companion, `core/hit.py`, `core/parts.py`.
+3. The handler, `EditLabel` and `EditNote` with the current text filled in.
 
 ## Tests
 
@@ -124,28 +135,31 @@ is active, the handler stays out of the way.
   note can be reached, and the index names the right one. Include a sorted chart with a separated gap.
 - Tags do not change number, order or geometry of the primitives.
 - `command_for` for every row of the table.
+- `hit.at`: for every chart kind, the centre of every visible text finds that text; a point in a column
+  beside its label finds the column; tolerance of lines; hidden labels.
 
 **`tests/lo/`**
 
-- For every chart kind: one child more than primitives, and the text of a label shape equals that of
-  the primitive at its index.
+- The conversion: a click on small shapes selects them, also after an info bar resized the window
+  (visible document, Windows only).
+- A double-click on a label and on a thin line runs the right command.
 - Dialogs cannot run headless. `EditLabel` and `EditNote` take `text=` for tests and scripts, as
   `SetSource` does.
 - The existing double-click tests still pass: a bar opens the data sheet.
 
-**By hand:** the list in *Spike*, on Windows and Linux.
+**By hand:** the open points in *Spike: result*, on Windows and Linux.
 
 ## Docs
 
-ADR 0010 amended, `ARCHITECTURE.md` (`core/parts.py`), README, glossary (*part*), changelog.
+`ARCHITECTURE.md` (`core/hit.py`, `core/parts.py`), README, glossary (*part*), changelog.
 
 ## Risks
 
 | Risk | Answer |
 |---|---|
-| The toolkit robot behaves differently in later LibreOffice versions | fallback to the data sheet; one real-click test on Windows |
-| The data sheet opens more slowly, and that is the most frequent action | hard limit in the spike |
-| Thin lines are hard to hit | Impress has its own tolerance; the label beside a value line counts too |
+| Event coordinates or `VisibleArea` behave differently on another platform or version | the scale check falls back to the zoom value; one real-click test on Windows |
+| Thin lines are hard to hit | 4 px tolerance; the label beside a value line counts too |
+| A label covers the middle of a column, so the data sheet is harder to reach | try by hand; then value labels could open the data sheet and keep their dialog in the menu |
 
 ## Open question
 

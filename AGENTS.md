@@ -145,8 +145,9 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
   double-clicks past the 500 ms double-click time. Warm up with a single click first, then wait
   1 s. The robot takes VCL button codes (right = 4).
   `test-lo` gives each module a fresh profile: with a shared one, clicks of a later module missed.
-- Do not map mouse pixels to slide coordinates: handler coordinates are relative to an inner edit
-  window that `VisibleArea` does not match. Let Impress hit-test (pick mode, ADR 0010); in tests,
+- Map mouse pixels to the slide only as ADR 0010 (amended) describes: relative to `event.Source`, with
+  `ViewOffset` and a scale checked against `ZoomValue`. `VisibleArea` is stale after an info bar or a
+  panel resized the window. Pick mode lets Impress hit-test; in tests,
   `controller.select(child)` inside an entered group stands in for a click.
 - `test-lo` starts LibreOffice with `--headless`: a modal dialog's `execute()` returns at once
   there, so dialogs (`lo/axisdialog.py`) cannot be driven by tests; test the logic behind them in

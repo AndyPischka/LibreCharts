@@ -9,7 +9,7 @@ milestones add no chart features. They make the existing ones easier to reach an
 
 | | Plan | Result for the user | Size |
 |---|---|---|---|
-| M39 | [Double-click on chart elements](double-click-elements.md) | a double-click edits what was clicked | M, if its spike succeeds |
+| M39 | [Double-click on chart elements](double-click-elements.md) | a double-click edits what was clicked | M; the spike succeeded |
 
 Sizes use the scale of [thinkcell-feature-list.md](../thinkcell-feature-list.md).
 
@@ -17,7 +17,7 @@ Sizes use the scale of [thinkcell-feature-list.md](../thinkcell-feature-list.md)
 
 **M39.** M33, M34, M37, M38 and M40 are done; M35 can go before it.
 
-- M39 last: it is the only one that may fail.
+- M39 was put last because it could fail. Its spike succeeded (2026-12-19); a check by hand is open.
 
 The numbers stay as they are. Each milestone ships on its own.
 
@@ -45,7 +45,8 @@ possible, not that it works everywhere; each plan names what is still to be chec
 ## Decisions
 
 1. The order above.
-2. M39: if the spike fails, the same editors are offered through pick mode.
+2. M39: built by converting the click position; the fallback through pick mode is not needed unless the
+   check by hand fails.
 
 ## Out of scope
 
