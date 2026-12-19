@@ -9,7 +9,8 @@ and horizontal and between a single and a stacked running total. A line chart sw
 on and off and bridges empty values with straight lines instead of gaps (M32). On a column chart,
 single series can be drawn as lines, optionally on a secondary axis. A Gantt chart switches between
 all days and Monday to Friday as its working days (M17); the dialog behind *Custom...* sets other
-weekdays and holidays.
+weekdays and holidays. A Mekko chart combines its small series into an *Other* segment below a
+share threshold (M34).
 
 Switching the layout variant clears the labels the user moved; sorting and colours keep them.
 
@@ -25,6 +26,7 @@ from urllib.parse import parse_qs
 
 from librecharts.core import focus
 from librecharts.core.model import ChartState, Grouping, SortOrder
+from librecharts.core.other import parse_threshold
 
 SORTABLE = frozenset({"column", "bar", "butterfly", "gantt", "pie", "dumbbell"})
 
@@ -223,6 +225,8 @@ def changed(state: ChartState, query: str) -> ChartState:
         return _working(state, value)
     if key == "sort":
         return _sort(state, value)
+    if key == "other_threshold":
+        return _other_threshold(state, value)
     if key in ("line", "secondary"):
         return _variant(state, _line(state, key, value, args.get("on", "true")))
     if key == "color":
@@ -343,6 +347,17 @@ def _sort(state: ChartState, value: str) -> ChartState:
         "descending" if value == "descending" else ("ascending" if value == "ascending" else "none")
     )
     return replace(state, sort=sort)
+
+
+def _other_threshold(state: ChartState, value: str) -> ChartState:
+    """Combine the series below a share of their column into an *Other* series (M34).
+
+    ``value`` is the threshold in percent; 0 turns the combining off. The moved labels stay:
+    their keys name data sheet indices, which the combining never changes.
+    """
+    if state.kind != "mekko":
+        raise ValueError(f"a {state.kind} chart cannot combine small segments")
+    return replace(state, other_threshold=parse_threshold(value))
 
 
 def _line(state: ChartState, key: str, index_text: str, on_text: str) -> ChartState:

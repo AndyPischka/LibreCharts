@@ -16,6 +16,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   ends it, also after reopening the presentation, and the sidebar offers all three kinds.
 
 ### Added
+- **Mekko "Other"** (M34, ADR 0043): *Combine small segments...* in the context menu and the
+  sidebar's *Format* section combines the series of a Marimekko chart whose share of their column
+  is below a threshold in every column into one *Other* segment, drawn in the scheme's neutral
+  colour (one undo step; also `"other_threshold": 5` in a deck specification). Arrows to a
+  combined series hide and return when the threshold drops; the data sheet, the CSV export and
+  the stored state keep every series, while the alternative text describes what is shown.
 - **Linked text** (M33): *Link text...* makes a text box, title or shape show a cell of a Calc,
   Excel or CSV file as the file formats it. *Update all links*, the info bar for changed files,
   the deck audit and `poe deck update` cover texts like charts, in one undo step.

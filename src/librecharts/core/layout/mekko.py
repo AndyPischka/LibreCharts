@@ -19,6 +19,12 @@ series, the column top.
 As in the other layouts the kinds and order of the primitives depend only on the data and the
 variant, never on the size: a baseline, per column a bar and a label per series and the outside
 labels, then one name per series. Labels that would not fit stay empty.
+
+With `other_threshold` set (M34, ADR 0043) the data arrives with its small series already combined
+into an *Other* series (`MekkoData.combined`): the segments of the surviving series keep their
+data sheet index as their colour tag and label key, and *Other* draws with the `NEUTRAL` tag in
+the scheme's neutral colour. `mekko_at` returns the data sheet index of a picked segment, the
+synthetic `raw_count` index for *Other*.
 """
 
 from __future__ import annotations
@@ -41,7 +47,8 @@ from librecharts.core.layout.common import (
 from librecharts.core.mekko import MekkoData
 from librecharts.core.mekko import levels as segment_values
 from librecharts.core.model import Annotation, Format, LabelKey
-from librecharts.core.primitives import Line, Primitive, Rect, Text, TextRole
+from librecharts.core.other import fill_index, identity_index
+from librecharts.core.primitives import NEUTRAL, Line, Primitive, Rect, Text, TextRole
 from librecharts.core.rounding import consistent_shares
 from librecharts.core.scale import Axis, manual_axis, nice_axis
 
@@ -55,6 +62,27 @@ COLUMN_GAP = 100.0  # fixed gap between columns, so equal colours of neighbours 
 MIN_SEGMENT_HEIGHT = 500.0  # flatter segments get no inside label
 MIN_LABEL_WIDTH = 800.0  # narrower columns get no inside labels
 MIN_OUTSIDE_LABEL_WIDTH = 1800.0  # width and category labels of narrow columns get wider boxes
+
+
+def _fill_tag(data: MekkoData, shown: int) -> int:
+    """The colour tag of a displayed series: its data sheet index, or NEUTRAL for *Other* (M34).
+
+    Tagging the primitives with the data sheet index keeps the series colour overrides of the
+    state attached to the right series; *Other* takes the scheme's neutral colour instead of a
+    palette slot.
+    """
+    if data.combined is None:
+        return shown
+    raw = fill_index(data.combined, shown)
+    return NEUTRAL if raw is None else raw
+
+
+def _key_series(data: MekkoData, shown: int) -> int:
+    """The stored index of a displayed series: its data sheet row, or the synthetic index of
+    *Other* (M34), so label keys and picked annotations stay valid across threshold changes."""
+    if data.combined is None:
+        return shown
+    return identity_index(data.combined, shown)
 
 
 def layout_mekko(
@@ -111,7 +139,15 @@ def layout_mekko(
     plot_bottom = top_band + plot_height
     out: list[Primitive] = []
     if fmt.series_names == "legend":
-        out.extend(legend([s.name for s in series], width, fmt.legend, height))
+        out.extend(
+            legend(
+                [s.name for s in series],
+                width,
+                fmt.legend,
+                height,
+                tags=[_fill_tag(data, i) for i in range(len(series))],
+            )
+        )
     if fmt.axis and not percent:
         if fmt.gridlines:
             out.extend(
@@ -147,7 +183,8 @@ def layout_mekko(
             share = value / column_sum if column_sum > 0 else 0.0
             segment_height = column_height * share
             top = level - segment_height
-            out.append(Rect(column_x, top, column_width, segment_height, i, category=c))
+            tag = _fill_tag(data, i)
+            out.append(Rect(column_x, top, column_width, segment_height, tag, category=c))
             fits = segment_height >= MIN_SEGMENT_HEIGHT and column_width >= MIN_LABEL_WIDTH
             shown = texts[i] or ""
             out.append(
@@ -159,8 +196,8 @@ def layout_mekko(
                     shown,
                     "center",
                     "value",
-                    fill=i,
-                    key=LabelKey("value", c, i),
+                    fill=tag,
+                    key=LabelKey("value", c, _key_series(data, i)),
                     hidden=not (fits and value > 0),
                 )
             )
@@ -435,7 +472,7 @@ def mekko_at(
                 share = value / column_sum if column_sum > 0 else 0.0
                 segment_height = column_height * share
                 if segment_height > 0 and level - segment_height <= y < level:
-                    return c, i
+                    return c, _key_series(data, i)
                 level -= segment_height
             return c, None
         column_x += column_width + COLUMN_GAP

@@ -16,6 +16,7 @@ from helpers import (
 )
 
 from librecharts.core.datasheet import sample_mekko_state
+from librecharts.core.messages import text
 from librecharts.lo import store
 
 INSERT = "org.librecharts:InsertMekkoChart"
@@ -196,6 +197,78 @@ def test_a_mekko_arrow_survives_odp_and_pptx(ctx):
                 # PPTX import turns text boxes into custom shapes: do not filter by shape type.
                 labels = [group.getByIndex(i).String for i in range(group.getCount())]
                 assert "-55.6%" in labels, fmt
+            finally:
+                reloaded.close(True)
+    finally:
+        doc.close(True)
+
+
+COMBINE = "org.librecharts:CombineOther"
+
+
+def test_combining_small_segments_is_one_undo_step(ctx):
+    doc = new_impress(ctx)
+    try:
+        dispatch(ctx, doc, INSERT)
+        ((group, chart_id),) = store.find_charts(first_page(doc))
+        manager = doc.getUndoManager()
+        depth = len(manager.getAllUndoActionTitles())
+        # Product C's largest share of a column is 33.3 % (Asia): 35 combines it everywhere
+        dispatch(ctx, doc, COMBINE + "?other_threshold=35")
+        assert len(manager.getAllUndoActionTitles()) == depth + 1
+        state = _state(doc, chart_id)
+        assert state.other_threshold == 35.0
+        assert [row[0] for row in state.cells] == ["", "Product A", "Product B", "Product C"]
+        name = text("other_series", state.format.language)  # "Other" or "Sonstige", by locale
+        texts = _texts(group)
+        assert name in texts, texts
+        assert "Product C" not in texts, texts
+
+        uno_command(ctx, doc, ".uno:Undo")
+        assert _state(doc, chart_id).other_threshold is None
+        assert "Product C" in _texts(group)
+        uno_command(ctx, doc, ".uno:Redo")
+        assert _state(doc, chart_id).other_threshold == 35.0
+        assert "Product C" not in _texts(group)
+        dispatch(ctx, doc, COMBINE + "?other_threshold=0")  # 0 turns the combining off
+        assert _state(doc, chart_id).other_threshold is None
+        assert "Product C" in _texts(group)
+    finally:
+        doc.close(True)
+
+
+def test_an_arrow_to_a_combined_series_hides_and_returns(ctx):
+    doc = new_impress(ctx)
+    try:
+        dispatch(ctx, doc, INSERT)
+        ((group, chart_id),) = store.find_charts(first_page(doc))
+        # Product C's share grows from 18.75 % (Europe) to 33.3 % (Asia)
+        dispatch(ctx, doc, ADD + "kind=difference&start=0&end=2&series=2")
+        assert "+77.8%" in _texts(group)
+        dispatch(ctx, doc, COMBINE + "?other_threshold=35")
+        assert "+77.8%" not in _texts(group)  # unresolvable: Product C is combined
+        assert _state(doc, chart_id).annotations  # the stored annotation is kept
+        dispatch(ctx, doc, COMBINE + "?other_threshold=0")
+        assert "+77.8%" in _texts(group)  # lowering the threshold draws it again
+    finally:
+        doc.close(True)
+
+
+def test_the_other_threshold_survives_odp_and_pptx(ctx):
+    doc = new_impress(ctx)
+    try:
+        dispatch(ctx, doc, INSERT)
+        dispatch(ctx, doc, COMBINE + "?other_threshold=35")
+        for fmt in ("odp", "pptx"):
+            reloaded = save_and_reload(ctx, doc, fmt)
+            try:
+                ((group, reloaded_id),) = store.find_charts(first_page(reloaded))
+                state = _state(reloaded, reloaded_id)
+                assert state.other_threshold == 35.0, fmt
+                # PPTX import turns text boxes into custom shapes: read every shape's string.
+                strings = [group.getByIndex(i).String for i in range(group.getCount())]
+                assert "Product C" not in strings, fmt
+                assert text("other_series", state.format.language) in strings, fmt
             finally:
                 reloaded.close(True)
     finally:

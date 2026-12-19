@@ -14,7 +14,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 from librecharts.core.datasheet import ChartData, parse
-from librecharts.core.model import ChartState
+from librecharts.core.messages import text
+from librecharts.core.model import Annotation, ChartState
+from librecharts.core.other import Combined, remap_annotations, with_other
 from librecharts.core.percent import positive_only, shares
 
 WIDTH_ROW_NAMES = frozenset({"width", "breite"})
@@ -24,6 +26,7 @@ WIDTH_ROW_NAMES = frozenset({"width", "breite"})
 class MekkoData:
     data: ChartData  # segment values; negatives already replaced by None
     widths: tuple[float, ...]  # one per category, >= 0
+    combined: Combined | None = None  # M34: the Other combining behind the displayed series
 
 
 def has_width_row(state: ChartState) -> bool:
@@ -58,3 +61,25 @@ def levels(mekko: MekkoData, percent: bool) -> ChartData:
     segment ends, cumulatively — like a stacked column does (``column_top``).
     """
     return shares(mekko.data) if percent else mekko.data
+
+
+def display(state: ChartState) -> tuple[MekkoData, tuple[Annotation, ...]]:
+    """The Mekko as displayed: small series combined into an *Other* series (M34), and the
+    annotations remapped to the displayed series.
+
+    The data sheet and the stored state keep every series; only what the layout, the hit test
+    and the alternative text draw from is transformed. Without a threshold this is exactly
+    :func:`parse_mekko` with the stored annotations.
+    """
+    raw = parse_mekko(state)
+    if state.other_threshold is None:
+        return raw, state.annotations
+    combined = with_other(
+        raw.data, state.other_threshold, text("other_series", state.format.language)
+    )
+    if combined.other is None:
+        return raw, state.annotations
+    return (
+        MekkoData(combined.data, raw.widths, combined),
+        remap_annotations(state.annotations, combined),
+    )

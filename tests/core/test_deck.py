@@ -244,3 +244,33 @@ def test_the_reports_speak_both_languages() -> None:
     assert "leer" in deck.unused_report(["revenue"], "de")
     assert deck.built_report(2, "deck.odp", "en") == "2 charts written to deck.odp."
     assert deck.built_report(2, "deck.odp", "de") == "2 Diagramme in deck.odp geschrieben."
+
+
+def test_a_mekko_chart_takes_an_other_threshold() -> None:
+    raw = spec(kind="mekko", other_threshold=5)
+    state = deck.parse(text(raw)).charts[0].state
+    assert state.other_threshold == 5.0
+    off = deck.parse(text(spec(kind="mekko", other_threshold=0))).charts[0].state
+    assert off.other_threshold is None
+    null = deck.parse(text(spec(kind="mekko", other_threshold=None))).charts[0].state
+    assert null.other_threshold is None
+
+
+def test_the_other_threshold_is_a_mekko_option_only() -> None:
+    assert key_of(spec(other_threshold=5)) == "deck_invalid_chart"
+
+
+@pytest.mark.parametrize("value", ["5", True, [5], -1, 101])
+def test_a_bad_other_threshold_is_rejected(value: object) -> None:
+    assert key_of(spec(kind="mekko", other_threshold=value)) == "deck_invalid_chart"
+
+
+def test_the_deck_export_round_trips_the_other_threshold() -> None:
+    from librecharts.core.deck_export import state_to_entry
+
+    state = deck.parse(text(spec(kind="mekko", other_threshold=5))).charts[0].state
+    entry = state_to_entry("revenue", state)
+    assert entry["other_threshold"] == 5.0
+    restored = deck.parse(text({"version": 1, "charts": [entry]})).charts[0].state
+    assert restored.other_threshold == 5.0
+    assert restored.kind == "mekko"

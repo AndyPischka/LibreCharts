@@ -58,6 +58,7 @@ SERIES = MenuItem(
     ),
 )
 NUMBER_FORMAT = MenuItem("Number format...", PROTOCOL + "NumberFormat")
+COMBINE_OTHER = MenuItem("Combine small segments...", PROTOCOL + "CombineOther")
 LEGEND = MenuItem(
     "Legend position",
     children=(
@@ -114,7 +115,7 @@ FORMAT_BAR = MenuItem(
     ),
 )
 FORMAT_MEKKO = MenuItem(
-    "Format", children=(PATTERNS, SERIES, LEGEND, FONT_SIZE, NUMBER_FORMAT, AXES)
+    "Format", children=(PATTERNS, SERIES, LEGEND, FONT_SIZE, NUMBER_FORMAT, COMBINE_OTHER, AXES)
 )
 FORMAT_WATERFALL = MenuItem(
     "Format",

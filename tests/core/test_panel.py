@@ -382,3 +382,12 @@ def test_the_simulation_is_a_switch_with_the_current_kind_pressed() -> None:
     ]
     on = content(None, False, "en-US", simulation="protanopia")
     assert [b.enabled for b in on.simulation] == [True, True, False, True]
+
+
+def test_a_mekko_panel_offers_combining_small_segments() -> None:
+    panel = content(sample_mekko_state(), True, "en-US")
+    buttons = {b.title: b for b in panel.format}
+    assert buttons["Combine small segments..."].command == PROTOCOL + "CombineOther"
+    assert buttons["Combine small segments..."].enabled
+    other = content(sample_state(), True, "en-US")
+    assert "Combine small segments..." not in {b.title for b in other.format}

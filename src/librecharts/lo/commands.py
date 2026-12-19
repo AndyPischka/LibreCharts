@@ -51,6 +51,7 @@ from librecharts.core.model import (
     TableSpec,
     Trend,
 )
+from librecharts.core.other import parse_threshold
 from librecharts.core.picking import PickSession, annotation_kind, supports
 from librecharts.core.state_io import StateError
 from librecharts.lo import agenda as lo_agenda
@@ -735,6 +736,34 @@ def change_chart(ctx: Any, frame: Any, query: str) -> None:
     except ValueError:
         ui.show_info(ctx, frame, text("option_unsupported", ui.ui_locale(ctx)))
         return
+    if changed != state:
+        chart.redraw(frame.getController().getModel(), group, changed)
+
+
+def combine_other(ctx: Any, frame: Any, query: str) -> None:
+    """Combine small Mekko segments into an *Other* series (M34); one undo step.
+
+    Without a query this opens the threshold dialog; ``other_threshold=5`` applies the value
+    directly (tests, deck-style automation), 0 turns the combining off.
+    """
+    found = _annotatable_chart(ctx, frame, None)
+    if found is None:
+        return
+    group, state = found
+    locale = ui.ui_locale(ctx)
+    if state.kind != "mekko":
+        ui.show_info(ctx, frame, text("option_unsupported", locale))
+        return
+    if not query:
+        formatdialog.request_other(ctx, frame, group, state)
+        return
+    args = {key: values[-1] for key, values in parse_qs(query).items()}
+    try:
+        threshold = parse_threshold(args["other_threshold"])
+    except (KeyError, ValueError):
+        ui.show_info(ctx, frame, text("other_threshold_invalid", locale))
+        return
+    changed = replace(state, other_threshold=threshold)
     if changed != state:
         chart.redraw(frame.getController().getModel(), group, changed)
 

@@ -37,7 +37,7 @@ expected effort and helps pick the next item.
 | Waterfall with totals and subtotals, segments below baseline | yes | M2 | L | done |
 | Stacked and horizontal waterfall | yes | M15 | M | done |
 | Marimekko (percent and unit axis) | yes | M3 | L | done |
-| Combine small Mekko segments into "Other" | yes | — | M | open |
+| Combine small Mekko segments into "Other" | yes | M34 | M | done |
 | Line charts, missing values (linear interpolation) | yes | gaps by default M7, interpolate switch M32 | S | done |
 | Area and area 100 % | yes | M7 | M | done |
 | Combination column + line, secondary axis | yes | M7 | L | done |

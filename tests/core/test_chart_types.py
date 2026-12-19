@@ -10,6 +10,7 @@ from librecharts.core.datasheet import (
     sample_butterfly_state,
     sample_gantt_state,
     sample_line_state,
+    sample_mekko_state,
     sample_pie_state,
     sample_scatter_state,
     sample_state,
@@ -325,3 +326,15 @@ def test_pie_and_scatter_charts_have_no_scale_to_share() -> None:
     for state in (sample_pie_state(), sample_scatter_state()):
         assert samescale.orientation(state) is None
         assert not samescale.joinable(state)
+
+
+def test_only_a_mekko_chart_combines_small_segments() -> None:
+    assert replace(sample_mekko_state(), other_threshold=5.0).other_threshold == 5.0
+    with pytest.raises(ValueError, match="cannot combine small segments"):
+        replace(sample_state(), other_threshold=5.0)
+
+
+@pytest.mark.parametrize("threshold", [0.0, -1.0, 100.5, float("nan"), float("inf"), True])
+def test_a_bad_other_threshold_is_rejected(threshold: object) -> None:
+    with pytest.raises(ValueError, match="other_threshold"):
+        replace(sample_mekko_state(), other_threshold=threshold)  # type: ignore[arg-type]

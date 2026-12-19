@@ -26,7 +26,7 @@ from librecharts.core.layout.scatter import layout_scatter
 from librecharts.core.layout.table import layout_table
 from librecharts.core.layout.waterfall import layout_waterfall
 from librecharts.core.matrix import parse as parse_matrix
-from librecharts.core.mekko import parse_mekko
+from librecharts.core.mekko import display as display_mekko
 from librecharts.core.model import Annotation, ChartState, Grouping
 from librecharts.core.primitives import Primitive
 from librecharts.core.scatter import parse_scatter
@@ -81,14 +81,15 @@ def _layout(
             horizontal=state.horizontal,
         )
     if state.kind == "mekko":
+        data, annotations = display_mekko(state)
         return layout_mekko(
-            parse_mekko(state),
+            data,
             width,
             height,
             state.percent,
             state.format,
             length_per_unit,
-            state.annotations,
+            annotations,
         )
     if state.kind == "scatter":
         return layout_scatter(

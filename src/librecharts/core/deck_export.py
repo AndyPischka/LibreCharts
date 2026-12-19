@@ -49,6 +49,8 @@ def state_to_entry(placeholder: str, state: ChartState) -> dict[str, object]:
         entry["secondary"] = list(state.secondary)
     if state.colors:
         entry["colors"] = list(state.colors)
+    if state.other_threshold is not None:
+        entry["other_threshold"] = state.other_threshold
     return entry
 
 

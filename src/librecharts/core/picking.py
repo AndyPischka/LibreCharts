@@ -23,12 +23,13 @@ from librecharts.core.layout.mekko import mekko_at
 from librecharts.core.layout.pie import pie_at
 from librecharts.core.layout.scatter import scatter_at
 from librecharts.core.layout.waterfall import step_at
-from librecharts.core.mekko import parse_mekko
+from librecharts.core.mekko import display as display_mekko
 from librecharts.core.model import Annotation, AnnotationKind, ArrowStyle, ChartState
 from librecharts.core.scatter import parse_scatter
 from librecharts.core.waterfall import parse_waterfall
 
-Target = tuple[int, int | None]  # category, series (None: the column as a whole)
+Target = tuple[int, int | None]  # category, series (None: the column as a whole); a picked
+# *Other* segment of a Mekko chart returns the synthetic index past the last series (M34)
 
 
 def target_at(state: ChartState, width: float, height: float, x: float, y: float) -> Target | None:
@@ -94,9 +95,8 @@ def target_at(state: ChartState, width: float, height: float, x: float, y: float
             height=height,
         )
     if state.kind == "mekko":
-        return mekko_at(
-            parse_mekko(state), width, height, state.percent, x, y, state.annotations, state.format
-        )
+        data, annotations = display_mekko(state)
+        return mekko_at(data, width, height, state.percent, x, y, annotations, state.format)
     if state.kind == "pie":
         return pie_at(
             parse(state),
