@@ -62,7 +62,10 @@ def test_a_check_finds_colours_fonts_positions_and_the_scheme_without_changing_a
 
         result = api.check_design(doc, str(_design_file()))
 
-        issues = sorted(finding.issue for finding in result.findings)
+        # Master slides have negative numbers (M30); their placeholders use other fonts as well.
+        on_masters = [f for f in result.findings if f.slide is not None and f.slide < 0]
+        assert {finding.issue for finding in on_masters} == {"font"}
+        issues = sorted(f.issue for f in result.findings if f not in on_masters)
         assert issues == ["fill", "font", "position", "scheme"], issues
         assert box.FillColor == 0x123456
         assert box.Position.X == -1500
