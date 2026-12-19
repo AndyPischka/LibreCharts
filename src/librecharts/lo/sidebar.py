@@ -24,7 +24,7 @@ from com.sun.star.view import XSelectionChangeListener
 from librecharts.core.messages import text
 from librecharts.core.panel import Button, Panel, content
 from librecharts.core.state_io import StateError
-from librecharts.lo import agenda, arrange, commands, scheme, store, templates, ui
+from librecharts.lo import agenda, arrange, commands, scheme, store, templates, textlinks, ui
 from librecharts.lo import elements as lo_elements
 
 _TOOLPANEL = 7  # com.sun.star.ui.UIElementType.TOOLPANEL
@@ -136,6 +136,8 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
                 state = store.read_state(doc, chart_id) if chart_id else None
             except StateError:
                 state = None
+        texts = textlinks.selected(controller) if group is None else []
+        linked = textlinks.target_of(doc, texts[0], claim=False) if len(texts) == 1 else None
         return content(
             state,
             group is not None,
@@ -146,6 +148,8 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
             agenda.stored(doc),
             tuple(name for name, _path in templates.list_templates(self.ctx)),
             scheme.simulation(doc),
+            len(texts) == 1,
+            None if linked is None else linked.stored,
         )
 
     def draw(self) -> None:
@@ -214,6 +218,9 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
         layout.icons(panel.arrange)
         layout.heading("panel_agenda")
         layout.flow(panel.agenda)
+        layout.heading("panel_text_link")
+        layout.label(panel.text_link_status, lines=3)
+        layout.flow(panel.text_link)
         layout.heading("panel_document")
         layout.button(panel.update_all)
         layout.label(f"{text('panel_scheme', self.locale)}: {panel.scheme}")

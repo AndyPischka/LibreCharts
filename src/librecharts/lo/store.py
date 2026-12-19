@@ -107,7 +107,7 @@ def resolve(doc: Any, group: Any) -> str | None:
     """The id of the stored state ``group`` displays (its own, or its origin's for an unclaimed
     copy), without changing anything; ``None`` if orphaned or not a chart."""
     name_id = chart_id_of(group)
-    return None if name_id is None else _origin_id(doc, name_id)
+    return None if name_id is None else origin_id(name_id, stored_ids(doc))
 
 
 def claim(doc: Any, group: Any) -> str | None:
@@ -120,7 +120,7 @@ def claim(doc: Any, group: Any) -> str | None:
     name_id = chart_id_of(group)
     if name_id is None:
         return None
-    origin = _origin_id(doc, name_id)
+    origin = origin_id(name_id, stored_ids(doc))
     if origin is None:
         return None
     shared = any(other != group and other.Name == group.Name for other, _ in all_charts(doc))
@@ -132,14 +132,16 @@ def claim(doc: Any, group: Any) -> str | None:
     return new_id
 
 
-def _stored_ids(doc: Any) -> list[str]:
+def stored_ids(doc: Any, prefix: str = PREFIX) -> list[str]:
+    """The ids of all charts (or, with another ``prefix``, linked texts) that ``doc`` stores."""
     props = doc.getDocumentProperties().getUserDefinedProperties()
     names = [p.Name for p in props.getPropertySetInfo().getProperties()]
-    return [n[len(PREFIX) :] for n in names if n.startswith(PREFIX) and n not in _NOT_CHARTS]
+    return [n[len(prefix) :] for n in names if n.startswith(prefix) and n not in _NOT_CHARTS]
 
 
-def _origin_id(doc: Any, name_id: str) -> str | None:
-    ids = _stored_ids(doc)
+def origin_id(name_id: str, ids: list[str]) -> str | None:
+    """Which of the stored ``ids`` a shape named after ``name_id`` belongs to: its own, or that of
+    the shape it is a renamed copy of."""
     if name_id in ids:
         return name_id
     if " " not in name_id:

@@ -122,6 +122,8 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.edit_data(self.ctx, self.frame)
             elif url.Path.startswith("LinkShared"):
                 commands.share_link(self.ctx, self.frame, _query(url))
+            elif url.Path.startswith("LinkText"):
+                commands.link_text(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("LinkData"):
                 commands.link_data(self.ctx, self.frame, _query(url))
             elif url.Path == "UpdateLink":
@@ -267,7 +269,7 @@ def _is_presentation(frame):
 
 class DocumentJob(unohelper.Base, XJob, XServiceInfo):
     """Runs for every opened document (Jobs.xcu): resize watcher, double-click handler, context
-    menu, and info bars if the sources of linked charts changed (never an update by itself) or a
+    menu, and info bars if the sources of links changed (never an update by itself) or a
     colour-blindness simulation is on.
 
     LibreOffice runs document-event jobs for visible documents only; hidden ones are not watched.

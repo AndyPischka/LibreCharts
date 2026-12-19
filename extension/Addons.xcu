@@ -429,6 +429,19 @@
               <node oor:name="m05_02" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
+                  <value xml:lang="en-US">Link text...</value>
+                  <value xml:lang="de">Text verknüpfen...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:LinkText</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m05_03" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
                   <value xml:lang="en-US">Update link</value>
                   <value xml:lang="de">Verknüpfung aktualisieren</value>
                 </prop>
@@ -439,7 +452,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m05_03" oor:op="replace">
+              <node oor:name="m05_04" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Update all links</value>
@@ -452,12 +465,12 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m05_04" oor:op="replace">
+              <node oor:name="m05_05" oor:op="replace">
                 <prop oor:name="URL" oor:type="xs:string">
                   <value>private:separator</value>
                 </prop>
               </node>
-              <node oor:name="m05_05" oor:op="replace">
+              <node oor:name="m05_06" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Import data...</value>
@@ -470,7 +483,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m05_06" oor:op="replace">
+              <node oor:name="m05_07" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Import from CSV...</value>
@@ -483,7 +496,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m05_07" oor:op="replace">
+              <node oor:name="m05_08" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Import from ProjectLibre...</value>
@@ -496,12 +509,12 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m05_08" oor:op="replace">
+              <node oor:name="m05_09" oor:op="replace">
                 <prop oor:name="URL" oor:type="xs:string">
                   <value>private:separator</value>
                 </prop>
               </node>
-              <node oor:name="m05_09" oor:op="replace">
+              <node oor:name="m05_10" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Export chart data as CSV...</value>

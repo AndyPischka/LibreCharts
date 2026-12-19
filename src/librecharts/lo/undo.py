@@ -40,5 +40,16 @@ def recording_locked(doc: Any) -> Iterator[None]:
         manager.unlock()
 
 
+@contextmanager
+def grouped(doc: Any, title: str) -> Iterator[None]:
+    """Make the undo actions added inside the block one step of the undo list."""
+    manager = doc.getUndoManager()
+    manager.enterUndoContext(title)
+    try:
+        yield
+    finally:
+        manager.leaveUndoContext()
+
+
 def add_action(doc: Any, title: str, undo: Callable[[], None], redo: Callable[[], None]) -> None:
     doc.getUndoManager().addUndoAction(_Action(title, undo, redo))

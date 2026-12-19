@@ -11,13 +11,24 @@ message key, so a caller can show the reason in its own language.
 
 from __future__ import annotations
 
+import contextlib
 from typing import Any
 
 from librecharts.core import deck as core_deck
 from librecharts.core import designcheck as core_design
 from librecharts.core import links as core_links
 from librecharts.core.deck import DeckError
-from librecharts.lo import chart, datasheet, deck, designcheck, links, store, templates
+from librecharts.lo import (
+    chart,
+    datasheet,
+    deck,
+    designcheck,
+    links,
+    store,
+    templates,
+    textlinks,
+    undo,
+)
 
 
 def build_deck(
@@ -42,25 +53,34 @@ def build_deck(
 
 
 def update_links(ctx: Any, doc: Any, ids: set[str] | None = None, locale: str = "") -> str:
-    """Read the sources of the linked charts of ``doc`` again and redraw what changed.
+    """Read the sources of the linked charts and texts of ``doc`` again and redraw what changed.
 
-    ``ids`` limits the update to these chart ids; ``None`` updates every linked chart. All changes
-    are one undo step; a chart whose data did not change only gets its new update time.
+    ``ids`` limits the update to these charts and texts; ``None`` updates every one. All changes
+    are one undo step; a chart or text that did not change only gets its new update time.
 
     Returns what to tell the user, ``""`` if there is nothing to say (see ``core/links.report``).
     """
     targets = links.targets(doc, ids)
-    outcome = links.update(ctx, doc, targets)
-    chart.apply_changes(doc, dict(outcome.changed.values()))
+    texts = [target for target in textlinks.find(doc) if ids is None or target.link_id in ids]
+    outcome = links.update(ctx, doc, targets, texts)
+    changes = links.text_changes(outcome)
+    title = "Update LibreCharts links"
+    both = undo.grouped(doc, title) if changes and outcome.changed else contextlib.nullcontext()
+    with both:
+        chart.apply_changes(doc, dict(outcome.changed.values()))
+        textlinks.apply(ctx, doc, changes, title)
     # Same data: only the link's times are new. Not worth an undo step; nothing is redrawn.
     for chart_id, state in outcome.unchanged.items():
         store.write_state(doc, chart_id, state)
     for chart_id in (*outcome.changed, *outcome.unchanged):
         datasheet.refresh(doc, chart_id)
-    count = len(outcome.changed) + len(outcome.unchanged)
+    for changed, target in outcome.texts:
+        if not changed:
+            textlinks.write(doc, target.link_id, target.stored)
+    count = len(outcome.changed) + len(outcome.unchanged) + len(outcome.texts)
     return core_links.report(
         count,
-        len(outcome.changed),
+        len(outcome.changed) + len(changes),
         outcome.problems,
         locale,
         single=ids is not None and len(ids) == 1,

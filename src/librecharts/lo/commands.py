@@ -46,6 +46,7 @@ from librecharts.core.model import (
     Annotation,
     AnnotationKind,
     ChartState,
+    Link,
     MatrixSpec,
     TableSpec,
     Trend,
@@ -77,6 +78,7 @@ from librecharts.lo import (
     store,
     tabledialog,
     textdialog,
+    textlinks,
     themedialog,
     trenddialog,
     ui,
@@ -401,6 +403,45 @@ def link_data(ctx: Any, frame: Any, query: str) -> None:
     _refresh_datasheet(doc, group)
 
 
+def link_text(ctx: Any, frame: Any, query: str) -> None:
+    """Make the selected text shape show a cell of a spreadsheet file (ADR 0044); one undo step.
+
+    Asks with a dialog; scripts and tests pass ``url=...&sheet=...&range=...`` like for a chart.
+    """
+    controller = frame.getController()
+    locale = ui.ui_locale(ctx)
+    shapes = textlinks.selected(controller)
+    if len(shapes) != 1:
+        ui.show_info(ctx, frame, text("select_text", locale))
+        return
+    if not query:
+        linkdialog.request_text(ctx, frame, shapes[0])
+        return
+    args = {key: values[-1] for key, values in parse_qs(query).items()}
+    checked = core_links.cell_target(args.get("sheet", ""), args.get("range", ""))
+    if isinstance(checked, str):
+        ui.show_info(ctx, frame, text(checked, locale, range=args.get("range", "")))
+        return
+    doc = controller.getModel()
+    url, auto = links.as_url(args.get("url", "")), args.get("auto") == "true"
+    try:
+        change = links.link_text(ctx, doc, shapes[0], url, *checked, auto=auto)
+    except links.LinkError as exc:
+        ui.show_info(ctx, frame, exc.message(locale))
+        return
+    textlinks.apply(ctx, doc, [change], linkdialog.LINK_TEXT_ACTION)
+
+
+def _linked_text(frame: Any) -> textlinks.TextTarget | None:
+    """The link of the text shape a link command is for; ``None`` if it is for a chart."""
+    controller = frame.getController()
+    doc = controller.getModel()
+    if not doc.supportsService("com.sun.star.presentation.PresentationDocument"):
+        return None  # a data sheet: the command is for its chart
+    shapes = [] if selected_charts(controller) else textlinks.selected(controller)
+    return textlinks.target_of(doc, shapes[0]) if len(shapes) == 1 else None
+
+
 def share_link(ctx: Any, frame: Any, query: str) -> None:
     """Link every selected chart to the same range (M28); one undo step."""
     controller = frame.getController()
@@ -436,18 +477,20 @@ def share_link(ctx: Any, frame: Any, query: str) -> None:
 
 
 def update_link(ctx: Any, frame: Any) -> None:
-    """Update the selected linked charts from their sources; one undo step."""
+    """Update the selected linked charts and texts from their sources; one undo step."""
     frame = _presentation_frame(frame)
     doc = frame.getController().getModel()
     locale = ui.ui_locale(ctx)
     groups = selected_charts(frame.getController())
-    if not groups:
-        ui.show_info(ctx, frame, text("select_chart", locale))
+    shapes = textlinks.selected(frame.getController())
+    if not groups and not shapes:
+        ui.show_info(ctx, frame, text("select_link", locale))
         return
     states = _claimed_states(ctx, frame, doc, groups, locale)
     if states is None:
         return
-    ids = {
+    texts = (textlinks.target_of(doc, shape) for shape in shapes)
+    ids = {target.link_id for target in texts if target is not None} | {
         chart_id
         for group, state in states
         if state.link is not None and (chart_id := store.chart_id_of(group)) is not None
@@ -459,14 +502,14 @@ def update_link(ctx: Any, frame: Any) -> None:
 
 
 def update_all_links(ctx: Any, frame: Any) -> None:
-    """Update every linked chart of the presentation; one undo step, each source opened once."""
+    """Update every linked chart and text; one undo step, each source opened once."""
     doc = frame.getController().getModel()
     links.withdraw_offer(doc)
     _update_links(ctx, frame, doc, None)
 
 
 def _update_links(ctx: Any, frame: Any, doc: Any, ids: set[str] | None) -> None:
-    """Update the linked charts with ids in ``ids`` (or all) and tell the user about problems."""
+    """Update the charts and texts with ids in ``ids`` (or all); tell the user about problems."""
     message = api.update_links(ctx, doc, ids, ui.ui_locale(ctx))
     if message:
         ui.show_info(ctx, frame, message)
@@ -492,24 +535,39 @@ def build_deck(ctx: Any, frame: Any, query: str) -> None:
 
 
 def open_source(ctx: Any, frame: Any) -> None:
-    """Open the linked chart's source and select the linked range in it."""
+    """Open the source of the linked chart or text and select the linked range in it."""
+    target = _linked_text(frame)
+    if target is not None:
+        _show_source(ctx, frame, target.link)
+        return
     found = _link_chart(ctx, frame)
     if found is None:
         return
-    doc, frame, _, state = found
+    _, frame, _, state = found
     locale = ui.ui_locale(ctx)
     if state.link is None:
         ui.show_info(ctx, frame, text("link_not_linked", locale))
         return
+    _show_source(ctx, frame, state.link)
+
+
+def _show_source(ctx: Any, frame: Any, link: Link) -> None:
     hidden = not frame.getContainerWindow().isVisible()
     try:
-        links.show_source(ctx, doc, state.link, hidden)
+        links.show_source(ctx, frame.getController().getModel(), link, hidden)
     except links.LinkError as exc:
-        ui.show_info(ctx, frame, exc.message(locale))
+        ui.show_info(ctx, frame, exc.message(ui.ui_locale(ctx)))
 
 
 def remove_link(ctx: Any, frame: Any) -> None:
-    """Give the linked chart its own data again (the last fetched values); one undo step."""
+    """Give the linked chart its own data again (the last fetched values), or make the linked text
+    an ordinary one; one undo step."""
+    target = _linked_text(frame)
+    if target is not None:
+        change = textlinks.Change(target.shape, target.link_id, None)
+        doc = frame.getController().getModel()
+        textlinks.apply(ctx, doc, [change], "Remove LibreCharts text link")
+        return
     found = _link_chart(ctx, frame)
     if found is None:
         return
@@ -1268,7 +1326,7 @@ def audit_deck(ctx: Any, frame: Any, query: str) -> None:
     """Report unreadable charts, links, stale sources and design deviations (M29)."""
     locale = ui.ui_locale(ctx)
     doc = frame.getController().getModel()
-    findings = list(lo_audit.inspect(doc))
+    findings = list(lo_audit.inspect(ctx, doc))
     location = _query_arg(query, "file")
     if location:
         try:

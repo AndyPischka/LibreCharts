@@ -272,7 +272,7 @@ def to_json(state: ChartState) -> str:
             "colors": list(state.colors),
             "scale_group": state.scale_group,
             "doughnut": state.doughnut,
-            "link": None if state.link is None else _link_to_raw(state.link),
+            "link": None if state.link is None else link_to_raw(state.link),
             "labels": [_label_to_raw(offset) for offset in state.labels],
             "range": state.range,
             "errors": state.errors,
@@ -316,7 +316,7 @@ def from_json(text: str) -> ChartState:
             colors=_as_colors(_get(raw, "colors")),
             scale_group=_as_optional_text(_get(raw, "scale_group")),
             doughnut=_as_flag(_get(raw, "doughnut"), "doughnut"),
-            link=_as_link(_get(raw, "link")),
+            link=link_from_raw(_get(raw, "link")),
             labels=tuple(_as_label(item) for item in _as_labels(_get(raw, "labels"))),
             range=_as_flag(_get(raw, "range"), "range"),
             errors=_as_flag(_get(raw, "errors"), "errors"),
@@ -383,7 +383,7 @@ def _calendar_to_raw(calendar: Calendar) -> _Raw:
     }
 
 
-def _link_to_raw(link: Link) -> _Raw:
+def link_to_raw(link: Link) -> _Raw:
     return {
         "url": link.url,
         "relative": link.relative,
@@ -723,7 +723,7 @@ def _as_trend(value: object) -> Trend:
     )
 
 
-def _as_link(value: object) -> Link | None:
+def link_from_raw(value: object) -> Link | None:
     if value is None:
         return None
     raw = _as_object(value)

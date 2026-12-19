@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from librecharts.core import annotations as notes
-from librecharts.core import colorblind, links, options, style
+from librecharts.core import colorblind, links, options, style, textlinks
 from librecharts.core import format as formats
 from librecharts.core import labels as core_labels
 from librecharts.core.alttext import kind_key
@@ -76,6 +76,7 @@ class Panel:
     """What both sidebar panels show. The charts panel: insert, selected chart (``status``,
     edit, data link with ``link_status``, ``options``, ``format``), annotations (``add``,
     ``rows``, ``remove_all``). The presentation panel: ``elements``, ``arrange``, ``agenda``,
+    the selected text's data link (``text_link`` with ``text_link_status``),
     document (``update_all``, ``schemes``, ``scheme``, ``templates``, ``design``: the corporate
     design check)."""
 
@@ -99,6 +100,8 @@ class Panel:
     design: tuple[Button, ...] = ()
     templates: tuple[Button, ...] = ()
     simulation: tuple[Button, ...] = ()
+    text_link_status: str = ""
+    text_link: tuple[Button, ...] = ()
 
 
 def content(
@@ -111,6 +114,8 @@ def content(
     has_agenda: bool = False,
     templates: tuple[str, ...] = (),
     simulation: colorblind.Kind | None = None,
+    text_selected: bool = False,
+    text_link: textlinks.TextLink | None = None,
 ) -> Panel:
     """The panel for a selection: ``selected`` is whether a LibreCharts chart is selected and
     ``state`` its stored state (``None`` if the chart is orphaned or nothing is selected).
@@ -119,7 +124,8 @@ def content(
     ``element_selected`` is whether a Harvey ball or check mark is selected and ``shapes_selected``
     how many shapes are, for the Elements and Arrange sections. ``has_agenda`` is whether the
     presentation has an agenda, for the Agenda section. ``simulation`` is the colour-blindness
-    simulation the charts are drawn with.
+    simulation the charts are drawn with. ``text_selected`` is whether a single text shape is
+    selected and ``text_link`` its link to a cell, if it has one.
     """
     usable = selected and state is not None
     gantt = state is not None and state.kind == "gantt"
@@ -199,6 +205,8 @@ def content(
         ),
         link_status=links.status(state.link, locale) if state and state.link else "",
         link=_link(linked, usable, locale),
+        text_link_status=textlinks.status(text_link, text_selected, locale),
+        text_link=_link(text_link is not None, text_selected, locale, "LinkText"),
         options=_options(state, usable, locale),
         format=_format(state, usable, locale),
         add=(
@@ -339,12 +347,13 @@ def content(
     )
 
 
-def _link(linked: bool, usable: bool, locale: str) -> tuple[Button, ...]:
+def _link(linked: bool, usable: bool, locale: str, command: str = "LinkData") -> tuple[Button, ...]:
     if not linked:
-        return (_button("menu_link_data", "LinkData", "", locale, usable),)
+        key = "menu_link_text" if command == "LinkText" else "menu_link_data"
+        return (_button(key, command, "", locale, usable),)
     return (
         _button("menu_update_link", "UpdateLink", "", locale, usable),
-        _button("menu_change_link", "LinkData", "", locale, usable),
+        _button("menu_change_link", command, "", locale, usable),
         _button("menu_open_source", "OpenSource", "", locale, usable),
         _button("menu_remove_link", "RemoveLink", "", locale, usable),
     )
