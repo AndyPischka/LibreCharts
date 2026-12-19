@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Changed
+- **Inserting a chart** (M38, ADR 0045): a new chart takes the place of an empty content placeholder
+  (the selected one, else the largest), and charts without one no longer cover each other. Its data
+  sheet opens right away; to switch that off, clear *Open the data after inserting* in the sidebar.
 - The sidebar is split into two decks: *LibreCharts* (insert, selected chart, annotations) and
   *LibreCharts Presentation* (elements, arrange, agenda, document).
 - **Menu and messages** (M36): the *LibreCharts* menu is grouped into submenus and now also holds
@@ -16,6 +19,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   ends it, also after reopening the presentation, and the sidebar offers all three kinds.
 
 ### Added
+- **The data sheet explains itself** (M38): headings are set off and stay in view, and an info bar
+  says what the rows and columns mean for this kind of chart. Closing it hides it for that kind.
 - **Mekko "Other"** (M34, ADR 0043): *Combine small segments...* in the context menu and the
   sidebar's *Format* section combines the series of a Marimekko chart whose share of their column
   is below a threshold in every column into one *Other* segment, drawn in the scheme's neutral
@@ -32,6 +37,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   Bridged points get no marker and no label; the ends of a series are never extrapolated.
 
 ### Fixed
+- *Undo* in a data sheet that has just opened no longer empties it.
+- The last age group of a new butterfly chart lost its "+" with the first edit of the data.
 - The deck audit reported the source of every linked chart as changed since the last update.
 - The real colours were lost when a presentation was saved and closed during the colour-blindness
   simulation.

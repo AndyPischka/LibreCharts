@@ -58,7 +58,9 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `messages.py` | All user-visible strings in English and German (a test enforces both); further languages from `locales/<lang>.json` with English as fallback; the message of every add-on menu entry (`ADDON_KEYS`) (ADR 0031) |
 | `locales/*.json` | Translations, one flat key -> text object per language; `en.json` and `de.json` are generated from `messages.py` as the sources of the translation platform (ADR 0031) |
 | `locale_format.py` | Numeric dates per language: `30.06.2026`, `30/06/2026` or ISO (ADR 0031) |
-| `datasheet.py` | Data sheet conventions: cell grid -> `ChartData` (categories, series), row-paired grids for floating bars and error bars (`ranged`/`errored`); sample data |
+| `datasheet.py` | Data sheet conventions: cell grid -> `ChartData` (categories, series), row-paired grids for floating bars and error bars (`ranged`/`errored`); `SAMPLES`, what a new chart of each kind shows |
+| `sheetguide.py` | What a data sheet says about itself: headings, column widths and the hint for the chart's state (ADR 0045) |
+| `placement.py` | Where a new chart goes: an empty placeholder, else the middle beside other charts (ADR 0045) |
 | `scale.py` | "Nice" value axis ranges |
 | `primitives.py` | `Rect`, `Line`, `Polyline`, `Polygon`, `Marker`, `Bubble`, `Text`: layout output in 1/100 mm, styling left to the renderer (`BACKGROUND`, `SHADE` and `NEUTRAL` fills, bold `heading` text) |
 | `elements.py` | Harvey ball and check mark names (state in the group name, ending in a letter), the cycle of states and the primitives of each (ADR 0021) |
@@ -129,7 +131,9 @@ so every released schema version must stay readable (`state_io.py`).
 | `arrange.py` | The selected shapes and the undo action for same size, grid and swap; the geometry is `core/arrange.py` |
 | `agenda.py` | Finds the agenda slides by their list shapes, inserts and removes slides, writes the lists; every command is one undo action that re-applies the agenda before or after it (ADR 0022) |
 | `chart.py` | Insert (with the UI locale for number formats), `redraw`, `add_annotation`, `apply_changes`, `set_scheme`, `fit_to_size`: chart operations on a presentation |
-| `datasheet.py` | Calc window as a transient view: write stored cells (Gantt date columns in a date format), sync every committed edit back; a protected read-only view for linked charts |
+| `datasheet.py` | Calc window as a transient view: write stored cells (Gantt date columns in a date format), sync every committed edit back; a protected read-only view for linked charts; sets off the headings and shows the guide, whole rows and columns only (ADR 0045) |
+| `placement.py` | Finds the empty content placeholders of the current slide and replaces one by a new chart, in one undo step (ADR 0045) |
+| `settings.py` | Reads and writes the user's settings (`extension/Config.xcs`): default scheme, opening the data after inserting, closed guides |
 | `links.py` | Data links: find, open (hidden, read-only, no macros) and read the sources of linked charts, each once per update; the info bar when sources changed (ADR 0020) |
 | `textlinks.py` | Linked text: finds linked shapes on slides and in groups, claims copies, writes text with the old look, one undo step per change (ADR 0044) |
 | `richtext.py` | A shape's text with its direct formatting as plain values, for undo (ADR 0044) |
@@ -151,9 +155,9 @@ so every released schema version must stay readable (`state_io.py`).
 | `textdialog.py` | The group bracket label dialog (modal, built in code); asks for the text after the picks and for *Change text...* |
 | `formatdialog.py` | The number-format, value-line and *Other*-threshold dialogs (modal, built in code); validation lives in `core/format.py`, `core/value_line.py` and `core/other.py` |
 | `pick.py` | Pick mode: enters the chart group, turns selected shapes into an annotation; a group bracket asks for its label (ADRs 0010, 0024) |
-| `sidebar.py` | The two LibreCharts sidebar panels (charts, presentation): window with buttons, follows selection and document (ADR 0011, 0041) |
+| `sidebar.py` | The two LibreCharts sidebar panels (charts, presentation): window with buttons and a checkbox, follows selection and document (ADR 0011, 0041) |
 | `contextmenu.py` | One interceptor per presentation: the LibreCharts submenu in a chart's context menu |
-| `ui.py` | UI locale; messages in an info bar, with a box as fallback; `when_ready` retries info bars while a document opens; texts come from `core/messages.py` (ADR 0042) |
+| `ui.py` | UI locale; messages in an info bar, with a box as fallback; `when_ready` retries info bars while a document opens; `later` runs something after the current command; texts come from `core/messages.py` (ADR 0042) |
 
 Further invariants of the adapter:
 

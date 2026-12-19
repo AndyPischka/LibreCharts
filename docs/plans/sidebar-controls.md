@@ -146,7 +146,8 @@ Rules:
 
 `read(name, default)` and `write(name, value)` for `/org.librecharts.Settings`; both catch errors and
 fall back to the default. `scheme.configured_default` uses it. New property `CollapsedSections`
-(string list) in `Config.xcs`. M38 uses the same module; whichever milestone comes first creates it.
+(string list) in `Config.xcs`. The module exists since M38, and so does the first checkbox
+(`Toggle` in `core/panel.py`).
 
 ## Work packages
 

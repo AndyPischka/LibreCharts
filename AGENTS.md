@@ -104,6 +104,13 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
   closed. Keep ids, names or positions and look the shape up again (`lo/textlinks.py`, ADR 0044).
 - Text written over a shape's text loses its character formatting, is not recorded for undo, and is
   discarded while the user edits that text. Use `textlinks.apply` / `set_text`.
+- Delete a placeholder with `.uno:Delete` (select it first, after `ui.end_text_editing`), never with
+  `page.remove()`: undo would bring it back 1 mm high, next to a new one (ADR 0045).
+- Format whole rows and whole columns of the data sheet only. A formatted cell range below the data
+  and cell notes extend the used area, which is read back as data. Calc records API writes for undo
+  even while its undo manager is locked: call `clear()` afterwards.
+- A text such as `60+`, `1/2` or `10%` becomes a number when it is written to the data sheet. Keep
+  sample names free of them; `test_every_kind_reads_back_...` finds them.
 - Setting `IsEmptyPresentationObject` on a placeholder without text aborts LibreOffice: set a text
   first. Placeholder names, titles and descriptions do not survive PPTX.
 - Setting `Name` on a shape is recorded for undo unless recording is locked (`undo.py`).

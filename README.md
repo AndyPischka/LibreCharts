@@ -55,8 +55,11 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
    [release](https://github.com/AndyPischka/LibreCharts/releases).
 2. In LibreOffice: *Tools → Extension Manager → Add…* and pick the `.oxt`; restart LibreOffice.
 3. In Impress, use the **LibreCharts** menu (*Insert chart*) or toolbar to insert a column, bar, line, area,
-   pie, scatter, butterfly, waterfall, Marimekko or Gantt chart; double-click a chart (or select it and choose *Edit chart data*)
-   to change its data in Calc. The **LibreCharts** deck in the sidebar (icon with the difference
+   pie, scatter, butterfly, waterfall, Marimekko or Gantt chart. It takes the place of an empty
+   content placeholder, if the slide has one, and its data sheet opens in Calc; an info bar there
+   says what the rows and columns mean. Later, double-click a chart (or select it and choose *Edit
+   chart data*) to change its data. *Open the data after inserting* in the sidebar switches the
+   automatic opening off. The **LibreCharts** deck in the sidebar (icon with the difference
    arrow; *View → Sidebar*) offers the same commands, shows the selected chart and lists its
    annotations; the **LibreCharts Presentation** deck (align icon) holds elements, arrange, agenda
    and document commands.
