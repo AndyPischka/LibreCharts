@@ -17,6 +17,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   Bridged points get no marker and no label; the ends of a series are never extrapolated.
 
 ### Fixed
+- *Reset label positions* puts all moved labels of a chart back again, in one undo step; in 7.0 it
+  asked to click a single label instead.
 - In a vertical dumbbell chart, the label of the lower point now sits below that point instead of
   between the two points; the plot reserves the room it needs above the category names.
 - The icons of *Category gap* and *Group bracket* were solid black squares; they now show two

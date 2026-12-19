@@ -142,6 +142,8 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.set_label(self.ctx, self.frame, _query(url), "SetLabelText")
             elif url.Path.startswith("SetLabel"):
                 commands.set_label(self.ctx, self.frame, _query(url))
+            elif url.Path == "ResetLabels":  # before its prefix "ResetLabel"
+                commands.reset_labels(self.ctx, self.frame)
             elif url.Path.startswith("ResetLabel"):
                 commands.set_label(self.ctx, self.frame, _query(url), "ResetLabel")
             elif url.Path.startswith("SetSource"):
@@ -156,8 +158,6 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.change_format(self.ctx, self.frame, _query(url))
             elif url.Path == "MoveLabels":
                 commands.move_labels(self.ctx, self.frame)
-            elif url.Path == "ResetLabels":
-                commands.reset_labels(self.ctx, self.frame)
             elif url.Path == "NumberFormat":
                 commands.number_format(self.ctx, self.frame)
             elif url.Path == "AltTextAll":
