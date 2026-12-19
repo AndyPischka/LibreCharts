@@ -29,9 +29,9 @@ def ensure(ctx: Any) -> Path:
     return path
 
 
-def list_templates(ctx: Any) -> list[tuple[str, Path]]:
-    """``(display name, path)`` for every readable template, sorted by name."""
-    found: list[tuple[str, Path]] = []
+def list_templates(ctx: Any) -> list[tuple[templates.Template, Path]]:
+    """Every readable template with its path, sorted by file name."""
+    found: list[tuple[templates.Template, Path]] = []
     root = folder(ctx)
     if not root.is_dir():
         return found
@@ -40,7 +40,7 @@ def list_templates(ctx: Any) -> list[tuple[str, Path]]:
             template = templates.from_json(path.read_text(encoding="utf-8"))
         except (OSError, templates.TemplateError):
             continue
-        found.append((template.name, path))
+        found.append((template, path))
     return found
 
 
@@ -90,7 +90,7 @@ def find(ctx: Any, name: str) -> Path | None:
     direct = root / templates.file_name(name)
     if direct.is_file():
         return direct
-    for _display, path in list_templates(ctx):
-        if path.stem == name or _display == name:
+    for template, path in list_templates(ctx):
+        if name in (path.stem, template.name):
             return path
     return None

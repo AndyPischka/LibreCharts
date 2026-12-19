@@ -1,80 +1,33 @@
 """Draw the sidebar icons that have no hand-made PNG (16 and 26 px, no dependencies).
 
 Run with ``uv run python scripts/make_icons.py``; it only writes missing files, so hand-made
-icons are never overwritten. Shapes are given in a 0..1 square and anti-aliased by supersampling.
+icons are never overwritten. Shapes are given in a 0..1 square and anti-aliased by
+``raster.py``.
 """
 
-import struct
-import zlib
 from collections.abc import Callable
 from pathlib import Path
 
+import raster
+from raster import Color, Shape
+
 IMAGES = Path(__file__).resolve().parent.parent / "extension" / "images"
-Color = tuple[int, int, int]
 LIGHT: Color = (143, 180, 227)
 MID: Color = (94, 138, 199)
 GREY: Color = (96, 96, 96)
 WHITE: Color = (255, 255, 255)
-SS = 4
-
-Shape = tuple[str, tuple[float, ...], Color]
 
 
 def rect(x: float, y: float, w: float, h: float, c: Color = MID) -> Shape:
-    return ("rect", (x, y, x + w, y + h), c)
+    return raster.rect(x, y, w, h, c)
 
 
 def dot(x: float, y: float, r: float, c: Color = MID) -> Shape:
-    return ("dot", (x, y, r), c)
+    return raster.dot(x, y, r, c)
 
 
 def poly(points: list[tuple[float, float]], c: Color = MID) -> Shape:
-    return ("poly", tuple(v for p in points for v in p), c)
-
-
-def _inside(shape: Shape, x: float, y: float) -> bool:
-    kind, v, _ = shape
-    if kind == "rect":
-        return v[0] <= x < v[2] and v[1] <= y < v[3]
-    if kind == "dot":
-        return (x - v[0]) ** 2 + (y - v[1]) ** 2 <= v[2] ** 2
-    pts = list(zip(v[0::2], v[1::2], strict=True))
-    result = False
-    for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1], strict=True):
-        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
-            result = not result
-    return result
-
-
-def render(shapes: list[Shape], size: int) -> bytes:
-    rows = b""
-    for py in range(size):
-        rows += b"\x00"
-        for px in range(size):
-            acc = [0, 0, 0, 0]
-            for sy in range(SS):
-                for sx in range(SS):
-                    x, y = (px + (sx + 0.5) / SS) / size, (py + (sy + 0.5) / SS) / size
-                    for shape in reversed(shapes):  # later shapes are on top
-                        if _inside(shape, x, y):
-                            acc[0] += shape[2][0]
-                            acc[1] += shape[2][1]
-                            acc[2] += shape[2][2]
-                            acc[3] += 1
-                            break
-            n = acc[3]
-            if n:
-                rows += bytes((acc[0] // n, acc[1] // n, acc[2] // n, 255 * n // (SS * SS)))
-            else:
-                rows += bytes(4)
-
-    def chunk(tag: bytes, data: bytes) -> bytes:
-        body = tag + data
-        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
-
-    header = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
-    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows, 9))
-    return png + chunk(b"IEND", b"")
+    return raster.poly(points, c)
 
 
 def _frame() -> list[Shape]:
@@ -242,6 +195,13 @@ ICONS: dict[str, Callable[[], list[Shape]]] = {
         poly([(0.2, 0.34), (0.8, 0.34), (0.66, 0.59), (0.34, 0.59)]),
         poly([(0.36, 0.64), (0.64, 0.64), (0.5, 0.92)], LIGHT),
     ],
+    "insert_gallery": lambda: [
+        *(rect(x, y, 0.4, 0.4, LIGHT) for x in (0.07, 0.53) for y in (0.07, 0.53)),
+        *(rect(x, 0.4 - h, 0.07, h) for x, h in ((0.13, 0.14), (0.235, 0.26), (0.34, 0.2))),
+        dot(0.73, 0.27, 0.14),
+        *(rect(0.12, y, w, 0.07) for y, w in ((0.59, 0.28), (0.695, 0.18), (0.8, 0.23))),
+        poly([(0.57, 0.87), (0.57, 0.75), (0.7, 0.64), (0.8, 0.72), (0.89, 0.59), (0.89, 0.87)]),
+    ],
     "insert_icon": lambda: [
         poly(
             [
@@ -273,7 +233,7 @@ def main() -> None:
         for size in (16, 26):
             path = IMAGES / f"{name}_{size}.png"
             if not path.exists():
-                path.write_bytes(render(shapes, size))
+                path.write_bytes(raster.render(shapes, size, size, size))
                 print("wrote", path.name)
 
 

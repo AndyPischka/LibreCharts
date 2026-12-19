@@ -22,6 +22,11 @@
             <value xml:lang="en-US">org.librecharts:SameScale</value>
           </prop>
         </node>
+        <node oor:name="I_SHIFT_MOD1" oor:op="replace">
+          <prop oor:name="Command">
+            <value xml:lang="en-US">org.librecharts:InsertChart</value>
+          </prop>
+        </node>
         <node oor:name="L_SHIFT_MOD1" oor:op="replace">
           <prop oor:name="Command">
             <value xml:lang="en-US">org.librecharts:UpdateAllLinks</value>

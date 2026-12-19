@@ -19,6 +19,7 @@ from librecharts.core import (
     csvexport,
     deck_export,
     elements,
+    gallery,
     gantt,
     gantt_import,
     icons,
@@ -39,6 +40,7 @@ from librecharts.core import notes as core_notes
 from librecharts.core import samescale as core_samescale
 from librecharts.core import table as core_table
 from librecharts.core import templates as core_templates
+from librecharts.core.datasheet import SAMPLES
 from librecharts.core.deck import DeckError
 from librecharts.core.layout.chart import layout_chart
 from librecharts.core.messages import text
@@ -66,6 +68,7 @@ from librecharts.lo import (
     datasheet,
     designcheck,
     formatdialog,
+    gallerydialog,
     labelpick,
     labels,
     linkdialog,
@@ -100,13 +103,40 @@ from librecharts.lo.datasheet import OrphanedChartError, open_datasheet
 
 # The format copied by "Copy chart format", shared by the menu and the sidebar in this process.
 _format_slot: ChartState | None = None
+# The command of the chart or template inserted last in this session: the gallery starts with it.
+_last_inserted = ""
 
 
 def insert_chart(ctx: Any, frame: Any, kind: ChartKind) -> None:
     """Insert a chart of ``kind`` with sample data (the ``Insert...Chart`` commands) and open its
     data sheet, unless the user switched that off."""
+    global _last_inserted
     group = _insert_state(ctx, frame, chart.new_state(kind, ui.ui_locale(ctx)))
+    _last_inserted = gallery.command_of(kind)
     _open_new_data(ctx, frame, group)
+
+
+def insert_from_gallery(ctx: Any, frame: Any, query: str) -> None:
+    """Pick a chart or template in the gallery and insert it (M40); ``kind=gantt`` inserts that
+    chart without the dialog."""
+    locale = ui.ui_locale(ctx)
+    if query:
+        kinds: dict[str, ChartKind] = {str(known): known for known in SAMPLES}
+        kind = kinds.get(_query_arg(query, "kind"))
+        if kind is None:
+            ui.show_info(ctx, frame, text("option_unsupported", locale))
+        else:
+            insert_chart(ctx, frame, kind)
+        return
+    templates = [template for template, _path in lo_templates.list_templates(ctx)]
+    item = gallerydialog.ask(ctx, frame, gallery.items(templates, locale), _last_inserted)
+    if item is None:
+        return
+    command, _, arguments = item.command.partition("?")
+    if command == "InsertTemplate":
+        insert_template(ctx, frame, arguments)
+    else:
+        insert_chart(ctx, frame, item.preview)
 
 
 def _insert_state(ctx: Any, frame: Any, state: ChartState) -> Any:
@@ -1509,7 +1539,7 @@ def insert_template(ctx: Any, frame: Any, query: str) -> None:
     name = args.get("name", "")
     locale = ui.ui_locale(ctx)
     if not name:
-        names = [known for known, _ in lo_templates.list_templates(ctx)]
+        names = [known.name for known, _ in lo_templates.list_templates(ctx)]
         if not names:
             ui.show_info(ctx, frame, text("template_none", locale))
             return
@@ -1526,7 +1556,10 @@ def insert_template(ctx: Any, frame: Any, query: str) -> None:
     except (OSError, core_templates.TemplateError) as exc:
         ui.show_info(ctx, frame, text("template_load_failed", locale, detail=str(exc)))
         return
-    _open_new_data(ctx, frame, _insert_state(ctx, frame, template.state))
+    global _last_inserted
+    group = _insert_state(ctx, frame, template.state)
+    _last_inserted = gallery.template_command(template.name)
+    _open_new_data(ctx, frame, group)
 
 
 def export_csv(ctx: Any, frame: Any, query: str) -> None:

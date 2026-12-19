@@ -32,6 +32,12 @@ def test_the_menu_is_grouped_and_keeps_its_order(ctx):
         assert entry.getByName("Submenu").getElementNames(), name
 
 
+def test_the_gallery_is_the_first_chart_entry(ctx):
+    charts = _entries(ctx, MENU).getByName("m03").getByName("Submenu")
+    first = charts.getByName(charts.getElementNames()[0])
+    assert first.URL == "org.librecharts:InsertChart"
+
+
 def test_submenus_can_hold_submenus(ctx):
     arrange = _entries(ctx, MENU).getByName("m08").getByName("Submenu")
     align = arrange.getByName("m08_10").getByName("Submenu")
@@ -43,8 +49,8 @@ def test_submenus_can_hold_submenus(ctx):
 def test_the_toolbar_starts_with_the_charts_side_by_side(ctx):
     toolbar = _entries(ctx, TOOLBAR)
     urls = [toolbar.getByName(name).URL for name in toolbar.getElementNames()]
-    assert urls[:2] == ["org.librecharts:InsertColumnChart", "org.librecharts:InsertBarChart"]
-    assert urls[9:12] == [
+    assert urls[:2] == ["org.librecharts:InsertChart", "org.librecharts:InsertColumnChart"]
+    assert urls[10:13] == [
         "org.librecharts:InsertGanttChart",
         "private:separator",
         "org.librecharts:EditData",

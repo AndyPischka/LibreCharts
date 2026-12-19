@@ -5,6 +5,10 @@ import re
 from html import unescape
 from pathlib import Path
 
+from librecharts.core.datasheet import sample_pie_state
+from librecharts.core.gallery import items
+from librecharts.core.templates import Template
+
 ENTRY = Path(__file__).parent.parent / "extension" / "entry.py"
 ADDONS = ENTRY.with_name("Addons.xcu")
 
@@ -46,6 +50,16 @@ def test_no_command_is_hidden_by_an_earlier_prefix() -> None:
         if command == earlier or (is_prefix and command.startswith(earlier))
     ]
     assert hidden == []
+
+
+def test_every_command_of_the_gallery_is_known() -> None:
+    branches = _branches()
+    offered = items((Template("A & B", sample_pie_state()),), "en")
+    for command in (item.command for item in offered):
+        assert any(
+            command.startswith(known) if is_prefix else command == known
+            for known, is_prefix in branches
+        ), command
 
 
 def test_every_menu_and_toolbar_command_is_known() -> None:

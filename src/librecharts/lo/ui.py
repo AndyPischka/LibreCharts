@@ -21,6 +21,7 @@ _BUTTONS_YES_NO = 3  # com.sun.star.awt.MessageBoxButtons.BUTTONS_YES_NO
 _RESULT_YES = 2  # com.sun.star.awt.MessageBoxResults.YES
 _BAR_INFO, _BAR_SUCCESS = 0, 1  # com.sun.star.frame.InfobarType
 MESSAGE_BAR = "org.librecharts.message"
+_EXTENSION_ID = "org.librecharts.extension"
 _DONE_SECONDS = 6.0  # how long a success message stays
 _READY_ATTEMPTS, _READY_RETRY_S = 20, 0.25
 
@@ -40,6 +41,17 @@ def ui_locale(ctx: Any) -> str:
             (prop("nodepath", "/org.openoffice.Setup/L10N"),),
         )
         return str(access.ooLocale or "")
+    except Exception:
+        return ""
+
+
+def extension_url(ctx: Any) -> str:
+    """The extension's folder as a URL, or empty if it cannot be found."""
+    try:
+        provider = ctx.getValueByName(
+            "/singletons/com.sun.star.deployment.PackageInformationProvider"
+        )
+        return str(provider.getPackageLocation(_EXTENSION_ID)).rstrip("/")
     except Exception:
         return ""
 

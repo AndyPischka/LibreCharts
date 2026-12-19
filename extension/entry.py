@@ -64,7 +64,9 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
             if _is_presentation(self.frame):
                 doubleclick.attach(self.ctx, self.frame)
                 contextmenu.attach(self.ctx, self.frame)
-            if url.Path == "InsertColumnChart":
+            if url.Path.startswith("InsertChart"):
+                commands.insert_from_gallery(self.ctx, self.frame, _query(url))
+            elif url.Path == "InsertColumnChart":
                 commands.insert_chart(self.ctx, self.frame, "column")
             elif url.Path == "InsertBarChart":
                 commands.insert_chart(self.ctx, self.frame, "bar")

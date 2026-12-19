@@ -6,7 +6,7 @@ from helpers import prop
 from librecharts.core.messages import ADDON_GROUPS, text
 
 MENU = "/org.openoffice.Office.Addons/AddonUI/OfficeMenuBar/org.librecharts.menu/Submenu"
-INSERT_COLUMN = "m03/Submenu/m03_01"
+INSERT_COLUMN = "m03/Submenu/m03_02"
 EXPORT_CSV = "m05/Submenu/m05_10"
 
 

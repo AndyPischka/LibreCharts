@@ -69,7 +69,6 @@ from librecharts.lo import elements as lo_elements
 
 _TOOLPANEL = 7  # com.sun.star.ui.UIElementType.TOOLPANEL
 _POSSIZE = 15  # com.sun.star.awt.PosSize.POSSIZE
-_EXTENSION_ID = "org.librecharts.extension"
 CHARTS, PRESENTATION = "Panel", "Presentation"  # the last part of the resource URL
 
 MARGIN, GAP, BUTTON_HEIGHT, LABEL_HEIGHT, HEADING_HEIGHT = 8, 4, 26, 18, 26
@@ -117,7 +116,7 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
         self.series = 0  # picked in the lists of the panel
         self.template = 0
         self.chart_id: str | None = None
-        self.images = _extension_url(ctx)
+        self.images = ui.extension_url(ctx)
         self.graphics: dict[tuple[int, bool], Any] = {}
         self.disposers: list[Any] = []
 
@@ -204,7 +203,7 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
             element_selected=bool(lo_elements.selected_elements(controller)),
             shapes_selected=len(arrange.selected_shapes(controller)),
             has_agenda=agenda.stored(doc),
-            templates=tuple(name for name, _path in templates.list_templates(self.ctx)),
+            templates=tuple(t.name for t, _path in templates.list_templates(self.ctx)),
             simulation=scheme.simulation(doc),
             text_selected=len(texts) == 1,
             text_link=None if linked is None else linked.stored,
@@ -842,14 +841,3 @@ class _Resized(unohelper.Base, XWindowListener):
 
     def disposing(self, event: Any) -> None:
         pass
-
-
-def _extension_url(ctx: Any) -> str:
-    """The extension's folder as a URL, or empty if it cannot be found."""
-    try:
-        provider = ctx.getValueByName(
-            "/singletons/com.sun.star.deployment.PackageInformationProvider"
-        )
-        return str(provider.getPackageLocation(_EXTENSION_ID)).rstrip("/")
-    except Exception:
-        return ""

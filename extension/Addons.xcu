@@ -45,6 +45,19 @@
               <node oor:name="m03_01" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
+                  <value xml:lang="en-US">Insert chart...</value>
+                  <value xml:lang="de">Diagramm einfügen...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_02" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
                   <value xml:lang="en-US">Insert column chart</value>
                   <value xml:lang="de">Säulendiagramm einfügen</value>
                 </prop>
@@ -55,7 +68,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_02" oor:op="replace">
+              <node oor:name="m03_03" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert bar chart</value>
@@ -68,7 +81,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_03" oor:op="replace">
+              <node oor:name="m03_04" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert waterfall chart</value>
@@ -81,7 +94,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_04" oor:op="replace">
+              <node oor:name="m03_05" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert Marimekko chart</value>
@@ -94,7 +107,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_05" oor:op="replace">
+              <node oor:name="m03_06" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert line chart</value>
@@ -107,7 +120,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_06" oor:op="replace">
+              <node oor:name="m03_07" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert area chart</value>
@@ -120,7 +133,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_07" oor:op="replace">
+              <node oor:name="m03_08" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert pie chart</value>
@@ -133,7 +146,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_08" oor:op="replace">
+              <node oor:name="m03_09" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert scatter chart</value>
@@ -146,7 +159,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_09" oor:op="replace">
+              <node oor:name="m03_10" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert butterfly chart</value>
@@ -159,7 +172,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_10" oor:op="replace">
+              <node oor:name="m03_11" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert Gantt chart</value>
@@ -172,7 +185,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_11" oor:op="replace">
+              <node oor:name="m03_12" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert dumbbell chart</value>
@@ -185,7 +198,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_12" oor:op="replace">
+              <node oor:name="m03_13" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert bullet chart</value>
@@ -198,7 +211,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_13" oor:op="replace">
+              <node oor:name="m03_14" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert funnel chart</value>
@@ -211,7 +224,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_14" oor:op="replace">
+              <node oor:name="m03_15" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert box plot</value>
@@ -224,7 +237,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_15" oor:op="replace">
+              <node oor:name="m03_16" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert table</value>
@@ -237,7 +250,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_16" oor:op="replace">
+              <node oor:name="m03_17" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert 2x2 matrix</value>
@@ -250,12 +263,12 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_17" oor:op="replace">
+              <node oor:name="m03_18" oor:op="replace">
                 <prop oor:name="URL" oor:type="xs:string">
                   <value>private:separator</value>
                 </prop>
               </node>
-              <node oor:name="m03_18" oor:op="replace">
+              <node oor:name="m03_19" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert from template</value>
@@ -268,7 +281,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_19" oor:op="replace">
+              <node oor:name="m03_20" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Chart from clipboard</value>
@@ -1425,6 +1438,22 @@
     <node oor:name="OfficeToolBar">
       <node oor:name="org.librecharts.toolbar" oor:op="replace">
       <node oor:name="t01" oor:op="replace">
+        <prop oor:name="Title" oor:type="xs:string">
+          <value/>
+          <value xml:lang="en-US">Insert chart...</value>
+          <value xml:lang="de">Diagramm einfügen...</value>
+        </prop>
+        <prop oor:name="URL" oor:type="xs:string">
+          <value>org.librecharts:InsertChart</value>
+        </prop>
+        <prop oor:name="Target" oor:type="xs:string">
+          <value>_self</value>
+        </prop>
+        <prop oor:name="Context" oor:type="xs:string">
+          <value>com.sun.star.presentation.PresentationDocument</value>
+        </prop>
+      </node>
+      <node oor:name="t02" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertColumnChart</value>
         </prop>
@@ -1440,7 +1469,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t02" oor:op="replace">
+      <node oor:name="t03" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertBarChart</value>
         </prop>
@@ -1456,7 +1485,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t03" oor:op="replace">
+      <node oor:name="t04" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertWaterfallChart</value>
         </prop>
@@ -1472,7 +1501,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t04" oor:op="replace">
+      <node oor:name="t05" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertMekkoChart</value>
         </prop>
@@ -1488,7 +1517,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t05" oor:op="replace">
+      <node oor:name="t06" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertLineChart</value>
         </prop>
@@ -1504,7 +1533,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t06" oor:op="replace">
+      <node oor:name="t07" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertAreaChart</value>
         </prop>
@@ -1520,7 +1549,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t07" oor:op="replace">
+      <node oor:name="t08" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertPieChart</value>
         </prop>
@@ -1536,7 +1565,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t08" oor:op="replace">
+      <node oor:name="t09" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertScatterChart</value>
         </prop>
@@ -1552,7 +1581,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t09" oor:op="replace">
+      <node oor:name="t10" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertButterflyChart</value>
         </prop>
@@ -1568,7 +1597,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t10" oor:op="replace">
+      <node oor:name="t11" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertGanttChart</value>
         </prop>
@@ -1584,12 +1613,12 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t11" oor:op="replace">
+      <node oor:name="t12" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>private:separator</value>
         </prop>
       </node>
-      <node oor:name="t12" oor:op="replace">
+      <node oor:name="t13" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:EditData</value>
         </prop>
@@ -1605,12 +1634,12 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t13" oor:op="replace">
+      <node oor:name="t14" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>private:separator</value>
         </prop>
       </node>
-      <node oor:name="t14" oor:op="replace">
+      <node oor:name="t15" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:PickAnnotation?kind=difference</value>
         </prop>
@@ -1626,7 +1655,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t15" oor:op="replace">
+      <node oor:name="t16" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:PickAnnotation?kind=difference&amp;style=level</value>
         </prop>
@@ -1642,7 +1671,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t16" oor:op="replace">
+      <node oor:name="t17" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:PickAnnotation?kind=cagr</value>
         </prop>
@@ -1658,7 +1687,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t17" oor:op="replace">
+      <node oor:name="t18" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:AxisBreak</value>
         </prop>
@@ -1674,12 +1703,12 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t18" oor:op="replace">
+      <node oor:name="t19" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>private:separator</value>
         </prop>
       </node>
-      <node oor:name="t19" oor:op="replace">
+      <node oor:name="t20" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:SameScale</value>
         </prop>
@@ -1695,7 +1724,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t20" oor:op="replace">
+      <node oor:name="t21" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:RemoveSameScale</value>
         </prop>
@@ -1711,12 +1740,12 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t21" oor:op="replace">
+      <node oor:name="t22" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>private:separator</value>
         </prop>
       </node>
-      <node oor:name="t22" oor:op="replace">
+      <node oor:name="t23" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:CopyChartFormat</value>
         </prop>
@@ -1732,7 +1761,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t23" oor:op="replace">
+      <node oor:name="t24" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:ApplyChartFormat</value>
         </prop>
@@ -1751,6 +1780,19 @@
       </node>
     </node>
     <node oor:name="Images">
+      <node oor:name="org.librecharts.gallery" oor:op="replace">
+        <prop oor:name="URL" oor:type="xs:string">
+          <value>org.librecharts:InsertChart</value>
+        </prop>
+        <node oor:name="UserDefinedImages">
+          <prop oor:name="ImageSmallURL" oor:type="xs:string">
+            <value>%origin%/images/insert_gallery_16.png</value>
+          </prop>
+          <prop oor:name="ImageBigURL" oor:type="xs:string">
+            <value>%origin%/images/insert_gallery_26.png</value>
+          </prop>
+        </node>
+      </node>
       <node oor:name="org.librecharts.image1" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertColumnChart</value>

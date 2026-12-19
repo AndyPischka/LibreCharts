@@ -2580,6 +2580,158 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Note: {text}",
         "de": "Notiz: {text}",
     },
+    "menu_insert_gallery": {
+        "en": "Insert chart...",
+        "de": "Diagramm einfügen...",
+    },
+    "gallery_title": {
+        "en": "Insert chart",
+        "de": "Diagramm einfügen",
+    },
+    "gallery_search": {
+        "en": "Search:",
+        "de": "Suchen:",
+    },
+    "gallery_none": {
+        "en": "No chart or template matches.",
+        "de": "Kein Diagramm und keine Vorlage passt.",
+    },
+    "gallery_template": {
+        "en": "Template: {name}",
+        "de": "Vorlage: {name}",
+    },
+    "gallery_template_hint": {
+        "en": "Your saved template.",
+        "de": "Deine gespeicherte Vorlage.",
+    },
+    "gallery_hint_column": {
+        "en": "Compares values of a few categories, also as parts of a whole.",
+        "de": "Vergleicht Werte weniger Kategorien, auch als Teile eines Ganzen.",
+    },
+    "gallery_keywords_column": {
+        "en": "stacked, clustered, 100 percent, Pareto, floating, histogram, combination",
+        "de": "gestapelt, gruppiert, 100 Prozent, Pareto, schwebend, Balken senkrecht, Kombination",
+    },
+    "gallery_hint_bar": {
+        "en": "Ranks many categories or ones with long names.",
+        "de": "Ordnet viele Kategorien oder solche mit langen Namen.",
+    },
+    "gallery_keywords_bar": {
+        "en": "ranking, horizontal, stacked, clustered, 100 percent, Pareto, floating",
+        "de": "Rangliste, Ranking, waagerecht, gestapelt, gruppiert, 100 Prozent, Pareto",
+    },
+    "gallery_hint_waterfall": {
+        "en": "Explains how increases and decreases lead from one value to another.",
+        "de": "Erklärt, wie Zu- und Abnahmen von einem Wert zum anderen führen.",
+    },
+    "gallery_keywords_waterfall": {
+        "en": "bridge, cascade, build-up, variance, EBIT",
+        "de": "Brücke, Überleitung, Kaskade, Abweichung, EBIT",
+    },
+    "gallery_hint_mekko": {
+        "en": "Shows the size of markets and the shares in them in one picture.",
+        "de": "Zeigt die Größe von Märkten und die Anteile darin in einem Bild.",
+    },
+    "gallery_keywords_mekko": {
+        "en": "Mekko, mosaic, market map, market share, segment",
+        "de": "Mekko, Mosaik, Marktkarte, Marktanteil, Segment",
+    },
+    "gallery_hint_line": {
+        "en": "Shows how values develop over many points in time.",
+        "de": "Zeigt die Entwicklung von Werten über viele Zeitpunkte.",
+    },
+    "gallery_keywords_line": {
+        "en": "trend, time series, development, curve, forecast",
+        "de": "Trend, Zeitreihe, Verlauf, Kurve, Prognose",
+    },
+    "gallery_hint_area": {
+        "en": "Shows how a total and its parts develop over time.",
+        "de": "Zeigt, wie sich eine Summe und ihre Teile über die Zeit entwickeln.",
+    },
+    "gallery_keywords_area": {
+        "en": "stacked, 100 percent, volume, time series, development",
+        "de": "gestapelt, 100 Prozent, Volumen, Zeitreihe, Verlauf",
+    },
+    "gallery_hint_pie": {
+        "en": "Shows the shares of two to five parts in a whole.",
+        "de": "Zeigt die Anteile von zwei bis fünf Teilen an einem Ganzen.",
+    },
+    "gallery_keywords_pie": {
+        "en": "doughnut, donut, ring, share, proportion",
+        "de": "Torte, Doughnut, Donut, Ring, Anteil",
+    },
+    "gallery_hint_scatter": {
+        "en": "Shows whether two measures are related; bubbles add a third.",
+        "de": "Zeigt, ob zwei Größen zusammenhängen; Blasen ergänzen eine dritte.",
+    },
+    "gallery_keywords_scatter": {
+        "en": "bubble, correlation, XY, portfolio, regression",
+        "de": "Blasen, Punktwolke, Korrelation, XY, Portfolio, Regression",
+    },
+    "gallery_hint_butterfly": {
+        "en": "Compares two groups side by side across the same categories.",
+        "de": "Stellt zwei Gruppen über dieselben Kategorien gegenüber.",
+    },
+    "gallery_keywords_butterfly": {
+        "en": "tornado, population pyramid, mirror, before after",
+        "de": "Tornado, Alterspyramide, Bevölkerungspyramide, gespiegelt, vorher nachher",
+    },
+    "gallery_hint_gantt": {
+        "en": "Shows tasks, phases and milestones of a project over time.",
+        "de": "Zeigt Aufgaben, Phasen und Meilensteine eines Projekts im Zeitverlauf.",
+    },
+    "gallery_keywords_gantt": {
+        "en": "project, schedule, timeline, roadmap, milestone, plan",
+        "de": "Projekt, Zeitplan, Terminplan, Zeitstrahl, Roadmap, Meilenstein",
+    },
+    "gallery_hint_dumbbell": {
+        "en": "Shows the gap between two values per category, such as before and after.",
+        "de": "Zeigt den Abstand zweier Werte je Kategorie, etwa vorher und nachher.",
+    },
+    "gallery_keywords_dumbbell": {
+        "en": "dot plot, gap, range, before after, lollipop",
+        "de": "Punktdiagramm, Abstand, Spanne, vorher nachher, Lollipop",
+    },
+    "gallery_hint_bullet": {
+        "en": "Compares key figures with their targets.",
+        "de": "Vergleicht Kennzahlen mit ihren Zielwerten.",
+    },
+    "gallery_keywords_bullet": {
+        "en": "KPI, target, plan actual, gauge, performance",
+        "de": "KPI, Kennzahl, Ziel, Plan Ist, Soll Ist, Tacho",
+    },
+    "gallery_hint_funnel": {
+        "en": "Shows how many remain from step to step of a process.",
+        "de": "Zeigt, wie viele von Schritt zu Schritt eines Prozesses übrig bleiben.",
+    },
+    "gallery_keywords_funnel": {
+        "en": "conversion, sales pipeline, process, stages",
+        "de": "Konversion, Vertrieb, Pipeline, Prozess, Stufen",
+    },
+    "gallery_hint_boxplot": {
+        "en": "Compares how values are spread: median, quartiles and outliers.",
+        "de": "Vergleicht die Streuung von Werten: Median, Quartile und Ausreißer.",
+    },
+    "gallery_keywords_boxplot": {
+        "en": "distribution, quartile, median, outlier, statistics, whisker",
+        "de": "Verteilung, Quartil, Median, Ausreißer, Statistik, Kastengrafik",
+    },
+    "gallery_hint_table": {
+        "en": "Shows exact values and texts, with Harvey balls, check marks and small lines.",
+        "de": "Zeigt genaue Werte und Texte, mit Harvey Balls, Häkchen und kleinen Linien.",
+    },
+    "gallery_keywords_table": {
+        "en": "grid, Harvey ball, check mark, sparkline, scorecard",
+        "de": "Raster, Harvey Ball, Häkchen, Sparkline, Scorecard, Übersicht",
+    },
+    "gallery_hint_matrix": {
+        "en": "Places options in four fields by two criteria.",
+        "de": "Ordnet Optionen nach zwei Kriterien in vier Felder ein.",
+    },
+    "gallery_keywords_matrix": {
+        "en": "portfolio, quadrant, BCG, prioritisation, SWOT, effort impact",
+        "de": "Portfolio, Quadrant, Vier-Felder-Matrix, BCG, Priorisierung, SWOT, Aufwand Nutzen",
+    },
     "shortcut_ctrl_shift": {
         "en": "Ctrl+Shift+{letter}",
         "de": "Strg+Umschalt+{letter}",
@@ -2781,6 +2933,7 @@ ADDON_KEYS: dict[str, str] = {
     "UpdateAgenda": "menu_update_agenda",
     "ExportCsv": "menu_export_csv",
     "CheckDesign": "menu_check_design",
+    "InsertChart": "menu_insert_gallery",
     "InsertColumnChart": "addon_insert_column",
     "InsertBarChart": "addon_insert_bar",
     "InsertWaterfallChart": "addon_insert_waterfall",

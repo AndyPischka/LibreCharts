@@ -12,6 +12,7 @@ import sys
 from librecharts.core.messages import text
 
 SHORTCUTS: dict[str, str] = {  # command -> letter
+    "InsertChart": "I",
     "EditData": "D",
     "CopyChartFormat": "T",
     "ApplyChartFormat": "A",

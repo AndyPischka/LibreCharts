@@ -12,11 +12,12 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from librecharts.core import annotations as notes
-from librecharts.core import colorblind, links, options, shortcuts, style, textlinks
+from librecharts.core import colorblind, gallery, links, options, shortcuts, style, textlinks
 from librecharts.core import format as formats
 from librecharts.core import labels as core_labels
 from librecharts.core.alttext import kind_key
 from librecharts.core.calendar import active as calendar_active
+from librecharts.core.datasheet import SAMPLES
 from librecharts.core.menu import (
     GRID_COLUMNS,
     PROTOCOL,
@@ -32,10 +33,6 @@ LOCAL = "panel:"  # commands the panel carries out itself
 # the sections a new user sees closed
 DEFAULT_COLLAPSED = ("data", "axes", "labels")
 
-_INSERT_KINDS = (
-    "column", "bar", "line", "area", "waterfall", "mekko", "pie", "scatter", "butterfly",
-    "gantt", "dumbbell", "bullet", "funnel", "boxplot", "table", "matrix",
-)  # fmt: skip
 _FONT_SIZES = (None, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0, 24.0)
 _LEGEND = ("top", "right", "bottom", "left")
 _SERIES_NAMES = ("none", "labels", "legend")
@@ -343,15 +340,16 @@ def _insert(locale: str, context: Context, section: _Section) -> Section:
     buttons = tuple(
         _button(
             f"insert_{kind}",
-            f"Insert{kind.capitalize()}Chart",
+            gallery.command_of(kind),
             "insert" if kind == "column" else f"insert_{kind}",
             locale,
         )
-        for kind in _INSERT_KINDS
+        for kind in SAMPLES
     )
     return section(
         "insert",
         "panel_insert",
+        _button("menu_insert_gallery", "InsertChart", "insert_gallery", locale),
         Icons("insert", buttons),
         Toggle(
             "open_data",
@@ -817,7 +815,7 @@ def _templates(locale: str, context: Context, section: _Section) -> Section:
             tuple(Option(name, f"{LOCAL}template={i}") for i, name in enumerate(names)),
             index,
         ),
-        _button("panel_insert_button", f"InsertTemplate?name={names[index]}", "", locale),
+        _button("panel_insert_button", gallery.template_command(names[index]), "", locale),
     )
 
 

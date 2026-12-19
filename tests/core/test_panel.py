@@ -6,6 +6,7 @@ import pytest
 from librecharts.core import format as formats
 from librecharts.core import options, style
 from librecharts.core.datasheet import (
+    SAMPLES,
     sample_gantt_state,
     sample_mekko_state,
     sample_scatter_state,
@@ -13,6 +14,7 @@ from librecharts.core.datasheet import (
     sample_waterfall_state,
     state_from_table,
 )
+from librecharts.core.gallery import command_of
 from librecharts.core.menu import PROTOCOL
 from librecharts.core.model import (
     Annotation,
@@ -35,11 +37,6 @@ from librecharts.core.panel import (
     toggled,
 )
 from tests.core.panel_views import buttons, choice, commands, entries, every_command, label, toggle
-
-_INSERT = (
-    "Column", "Bar", "Line", "Area", "Waterfall", "Mekko", "Pie", "Scatter", "Butterfly",
-    "Gantt", "Dumbbell", "Bullet", "Funnel", "Boxplot", "Table", "Matrix",
-)  # fmt: skip
 
 
 def _series_table(kind: ChartKind) -> ChartState:
@@ -141,8 +138,12 @@ def test_pareto_is_offered_for_a_single_series_only() -> None:
 
 def test_insert_buttons_are_always_enabled() -> None:
     panel = content(None, False, "en-US")
-    found = [b for b in buttons(panel, "insert") if b.command.endswith("Chart")]
-    assert [b.command for b in found] == [f"{PROTOCOL}Insert{kind}Chart" for kind in _INSERT]
+    first = buttons(panel, "insert")[0]
+    assert first.command == PROTOCOL + "InsertChart"
+    assert first.shortcut
+    icons = panel.find("insert")
+    assert icons is not None
+    assert commands(icons) == [PROTOCOL + command_of(kind) for kind in SAMPLES]
     assert all(b.enabled for b in buttons(panel, "insert"))
 
 
