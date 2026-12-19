@@ -970,6 +970,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Link data...",
         "de": "Daten verknüpfen...",
     },
+    "menu_link_text": {
+        "en": "Link text...",
+        "de": "Text verknüpfen...",
+    },
     "menu_data_link": {
         "en": "Data link",
         "de": "Datenverknüpfung",
@@ -1022,6 +1026,24 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Link data",
         "de": "Daten verknüpfen",
     },
+    "link_text_title": {
+        "en": "Link text",
+        "de": "Text verknüpfen",
+    },
+    "link_cell": {
+        "en": "Cell or name:",
+        "de": "Zelle oder Name:",
+    },
+    "link_text_hint": {
+        "en": (
+            "The text shows the cell as the file formats it. Every update replaces the whole "
+            "text of the shape."
+        ),
+        "de": (
+            "Der Text zeigt die Zelle so, wie die Datei sie formatiert. Jede Aktualisierung "
+            "ersetzt den ganzen Text der Form."
+        ),
+    },
     "link_file": {
         "en": "File:",
         "de": "Datei:",
@@ -1068,6 +1090,53 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "'{range}' is neither a range such as B2:F6 nor the name of a named range.",
         "de": "'{range}' ist weder ein Bereich wie B2:F6 noch der Name eines benannten Bereichs.",
     },
+    "link_no_cell_given": {
+        "en": "Please enter a cell such as B2 or the name of a named cell.",
+        "de": "Bitte eine Zelle wie B2 oder den Namen einer benannten Zelle eingeben.",
+    },
+    "link_bad_cell": {
+        "en": "'{range}' is neither a cell such as B2 nor the name of a named cell.",
+        "de": "'{range}' ist weder eine Zelle wie B2 noch der Name einer benannten Zelle.",
+    },
+    "link_not_a_cell": {
+        "en": "A text can only be linked to a single cell, but '{range}' has several.",
+        "de": "Ein Text lässt sich nur mit einer Zelle verknüpfen, '{range}' hat mehrere.",
+    },
+    "link_cell_empty": {
+        "en": "The cell '{range}' in {file} is empty.",
+        "de": "Die Zelle '{range}' in {file} ist leer.",
+    },
+    "link_cell_error": {
+        "en": "The cell '{range}' in {file} contains an error.",
+        "de": "Die Zelle '{range}' in {file} enthält einen Fehler.",
+    },
+    "select_text": {
+        "en": "Please select a single text box, title or shape with text on a slide.",
+        "de": (
+            "Bitte ein einzelnes Textfeld, einen Titel oder eine Form mit Text auf einer Folie "
+            "auswählen."
+        ),
+    },
+    "select_link": {
+        "en": "Please select a linked chart or text first.",
+        "de": "Bitte zuerst ein verknüpftes Diagramm oder einen verknüpften Text auswählen.",
+    },
+    "panel_text_link": {
+        "en": "Linked text",
+        "de": "Verknüpfter Text",
+    },
+    "placeholder_prompt": {
+        "en": "Click to add text",
+        "de": "Text durch Klicken hinzufügen",
+    },
+    "text_link_none": {
+        "en": "Select a text box or title to link it to a cell.",
+        "de": "Ein Textfeld oder einen Titel auswählen, um ihn mit einer Zelle zu verknüpfen.",
+    },
+    "text_link_ready": {
+        "en": "The selected text is not linked.",
+        "de": "Der ausgewählte Text ist nicht verknüpft.",
+    },
     "link_missing": {
         "en": "The file {file} was not found.",
         "de": "Die Datei {file} wurde nicht gefunden.",
@@ -1097,16 +1166,16 @@ MESSAGES: dict[str, dict[str, str]] = {
         "de": "Die verknüpften Daten haben sich nicht geändert.",
     },
     "link_not_linked": {
-        "en": "This chart is not linked to a file.",
-        "de": "Dieses Diagramm ist nicht mit einer Datei verknüpft.",
+        "en": "The selection is not linked to a file.",
+        "de": "Die Auswahl ist nicht mit einer Datei verknüpft.",
     },
     "links_none": {
-        "en": "This presentation has no linked charts.",
-        "de": "Diese Präsentation hat keine verknüpften Diagramme.",
+        "en": "This presentation has no linked charts or texts.",
+        "de": "Diese Präsentation hat keine verknüpften Diagramme oder Texte.",
     },
     "links_summary": {
-        "en": "{changed} of {count} linked charts changed.",
-        "de": "{changed} von {count} verknüpften Diagrammen geändert.",
+        "en": "{changed} of {count} linked charts and texts changed.",
+        "de": "{changed} von {count} verknüpften Diagrammen und Texten geändert.",
     },
     "links_problems": {
         "en": "Not updated:",
@@ -1121,8 +1190,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "de": "Verknüpfte Daten dieser Präsentation wurden geändert.",
     },
     "infobar_links_question": {
-        "en": "Update the linked charts now?",
-        "de": "Die verknüpften Diagramme jetzt aktualisieren?",
+        "en": "Update the linked charts and texts now?",
+        "de": "Die verknüpften Diagramme und Texte jetzt aktualisieren?",
     },
     "infobar_update_now": {
         "en": "Update now",
@@ -1747,8 +1816,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "de": "ein Template mit den Diagrammen einer Deck-Beschreibung füllen",
     },
     "cli_update": {
-        "en": "update every linked chart of a presentation",
-        "de": "jedes verknüpfte Diagramm einer Präsentation aktualisieren",
+        "en": "update every linked chart and text of a presentation",
+        "de": "verknüpfte Diagramme und Texte einer Präsentation aktualisieren",
     },
     "cli_template": {
         "en": "template presentation with librecharts-placeholder shapes",
@@ -1888,6 +1957,10 @@ MESSAGES: dict[str, dict[str, str]] = {
     "audit_linked": {
         "en": "The chart is linked to an external source.",
         "de": "Das Diagramm ist mit einer externen Quelle verknüpft.",
+    },
+    "audit_linked_text": {
+        "en": "A text is linked to an external source.",
+        "de": "Ein Text ist mit einer externen Quelle verknüpft.",
     },
     "audit_stale_link": {
         "en": "The linked source {detail} changed since the last update.",
@@ -2414,6 +2487,7 @@ MESSAGES: dict[str, dict[str, str]] = {
 ADDON_KEYS: dict[str, str] = {
     "EditData": "menu_edit_data",
     "LinkData": "menu_link_data",
+    "LinkText": "menu_link_text",
     "UpdateAllLinks": "menu_update_all_links",
     "SameScale": "menu_same_scale",
     "RemoveSameScale": "menu_remove_same_scale",

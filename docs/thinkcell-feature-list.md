@@ -96,7 +96,8 @@ expected effort and helps pick the next item.
 | Info bar when linked sources changed | yes | M11 | S | done |
 | Slide workbook: one shared dataset for several elements on a slide | yes | M28 (shared source for several charts) | M | done |
 | Import CSV / ODS / XLSX into a datasheet; chart from copied cells | yes | M28 | M | done |
-| Link arbitrary text fields / in-line data fields to cells | yes | — | M | open |
+| Link text boxes and titles to cells | yes | M33 | M | done |
+| In-line data fields: a cell inside a longer text | yes | — | M | open |
 | Tableau links | yes | — | — | non-goal (proprietary service) |
 | Chart scanner: rebuild a chart from an image | yes | — | — | non-goal (needs OCR; ADR 0001 rules out runtime dependencies) |
 | Export chart data as CSV | (via datasheet) | M20 | S | done |

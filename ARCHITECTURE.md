@@ -93,6 +93,7 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `bullet.py`, `boxplot.py` | Fixed-column data sheets of the bullet and box plot charts (ADR 0034) |
 | `importdata.py` | CSV tables and replacing a chart's data sheet (ADR 0038) |
 | `audit.py`, `deck_export.py` | Deck audit findings and exporting a deck specification (ADR 0039) |
+| `textlinks.py` | Linked text: the stored link, recognising a placeholder that lost its name in a PPTX, which cells cannot be shown (ADR 0044) |
 | `colorblind.py` | Colour-blindness simulation of a scheme (ADR 0040) |
 | `graphics.py`, `icons.py` | Process, chevron and pyramid graphics and the built-in icon set (ADR 0036) |
 
@@ -130,9 +131,11 @@ so every released schema version must stay readable (`state_io.py`).
 | `chart.py` | Insert (with the UI locale for number formats), `redraw`, `add_annotation`, `apply_changes`, `set_scheme`, `fit_to_size`: chart operations on a presentation |
 | `datasheet.py` | Calc window as a transient view: write stored cells (Gantt date columns in a date format), sync every committed edit back; a protected read-only view for linked charts |
 | `links.py` | Data links: find, open (hidden, read-only, no macros) and read the sources of linked charts, each once per update; the info bar when sources changed (ADR 0020) |
+| `textlinks.py` | Linked text: finds linked shapes on slides and in groups, claims copies, writes text with the old look, one undo step per change (ADR 0044) |
+| `richtext.py` | A shape's text with its direct formatting as plain values, for undo (ADR 0044) |
 | `deck.py` | A deck from a template: find the placeholder shapes, insert the charts of a specification at their boxes (without undo actions), save as `.odp` or `.pptx` (ADR 0028) |
 | `worker.py` | The command line's UNO side: connect to a headless LibreOffice on a pipe, build, update or check, save, shut down (ADRs 0028, 0029) |
-| `linkdialog.py` | The link dialog (modal, built in code): file, sheet, range or name; reads the range before it links |
+| `linkdialog.py` | The link dialog (modal, built in code) for charts and texts: file, sheet, range or name; reads the range before it links |
 | `commands.py` | Menu commands (selection handling, messages, same scale, copy format, scheme files, data links, Gantt import, `BuildDeck`, `CheckDesign`, `ExportCsv`); called by `extension/entry.py` |
 | `resize.py` | One watcher per presentation: after a resize, re-lays charts out in place, including their scale group (ADRs 0007, 0017); looks for moved labels where one can have moved (ADR 0023) |
 | `labels.py` | Moved labels: reads the shapes' boxes, stores the offsets `core/labels.moved` finds (no undo action) and puts other dragged shapes back; the *Move labels* session (ADR 0023) |

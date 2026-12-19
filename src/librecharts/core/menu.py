@@ -173,6 +173,21 @@ def element_menu(element: Element, locale: str) -> MenuItem:
     )
 
 
+def text_menu(linked: bool, locale: str) -> MenuItem:
+    """The "LibreCharts" submenu for a text shape: link it to a cell, or use its link (M33)."""
+    if not linked:
+        return MenuItem("LibreCharts", children=(_command("menu_link_text", "LinkText", locale),))
+    return MenuItem(
+        "LibreCharts",
+        children=(
+            _command("menu_update_link", "UpdateLink", locale),
+            _command("menu_change_link", "LinkText", locale),
+            _command("menu_open_source", "OpenSource", locale),
+            _command("menu_remove_link", "RemoveLink", locale),
+        ),
+    )
+
+
 def arrange_items(locale: str) -> tuple[MenuItem, ...]:
     """The commands that arrange the selected shapes (size, grid, distribute, align, swap)."""
     return (

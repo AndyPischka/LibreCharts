@@ -15,8 +15,8 @@ import uno
 import unohelper
 from com.sun.star.ui import XContextMenuInterceptor
 
-from librecharts.core.menu import MenuItem, chart_menu, element_menu
-from librecharts.lo import commands, scheme, store, ui
+from librecharts.core.menu import MenuItem, chart_menu, element_menu, text_menu
+from librecharts.lo import commands, scheme, store, textlinks, ui
 from librecharts.lo import elements as lo_elements
 
 _IGNORED = uno.Enum("com.sun.star.ui.ContextMenuInterceptorAction", "IGNORED")
@@ -45,7 +45,7 @@ class _Interceptor(unohelper.Base, XContextMenuInterceptor):
             if group is None:
                 selected = lo_elements.selected_elements(self.controller)
                 if not selected:
-                    return _IGNORED
+                    return self._text_menu(event.ActionTriggerContainer)
                 container = event.ActionTriggerContainer
                 _insert(container, 0, element_menu(selected[0][1], ui.ui_locale(self.ctx)))
                 _insert(container, 1, MenuItem())
@@ -64,6 +64,17 @@ class _Interceptor(unohelper.Base, XContextMenuInterceptor):
             # Never let an exception escape into LibreOffice's menu handling.
             traceback.print_exc()
             return _IGNORED
+
+    def _text_menu(self, container: Any) -> Any:
+        """Below LibreOffice's own entries: most texts are not linked."""
+        shapes = textlinks.selected(self.controller)
+        if len(shapes) != 1:
+            return _IGNORED
+        linked = textlinks.target_of(self.controller.getModel(), shapes[0], claim=False)
+        _insert(container, container.getCount(), MenuItem())
+        menu = text_menu(linked is not None, ui.ui_locale(self.ctx))
+        _insert(container, container.getCount(), menu)
+        return _EXECUTE_MODIFIED
 
 
 def _insert(container: Any, index: int, item: MenuItem) -> None:

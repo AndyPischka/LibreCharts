@@ -48,6 +48,49 @@ def test_anything_else_is_no_range(typed: str) -> None:
     assert links.parse_reference(typed) is None
 
 
+@pytest.mark.parametrize(
+    ("typed", "expected"),
+    [
+        ("B2", ("", "B2")),
+        (" $b$2 ", ("", "B2")),
+        ("B2:B2", ("", "B2")),
+        ("Sheet1!B2", ("Sheet1", "B2")),
+        ("$Sheet1.$B$2", ("Sheet1", "B2")),
+        ("'My sheet'!B2", ("My sheet", "B2")),
+        ("Sheet1!B2:B2", ("Sheet1", "B2")),
+        ("B2:C3", None),
+        ("Sales", None),
+        ("Sales2026", None),
+        ("A0", None),
+        ("!B2", None),
+        ("", None),
+    ],
+)
+def test_a_single_cell_is_read_as_typed_or_pasted(
+    typed: str, expected: tuple[str, str] | None
+) -> None:
+    assert links.parse_cell(typed) == expected
+
+
+@pytest.mark.parametrize(
+    ("sheet", "typed", "expected"),
+    [
+        ("Sheet1", "B2", ("Sheet1", "B2")),
+        ("Sheet1", "Data!B2", ("Data", "B2")),
+        ("Sheet1", "Revenue", ("", "Revenue")),
+        ("Sheet1", "Sales2026", ("", "Sales2026")),
+        ("", "B2", "link_no_sheet_given"),
+        ("Sheet1", " ", "link_no_cell_given"),
+        ("Sheet1", "B2:C3", "link_not_a_cell"),
+        ("Sheet1", "2024 sales", "link_bad_cell"),
+    ],
+)
+def test_the_dialog_fields_give_a_cell_or_what_is_wrong(
+    sheet: str, typed: str, expected: tuple[str, str] | str
+) -> None:
+    assert links.cell_target(sheet, typed) == expected
+
+
 def test_addresses_are_built_from_indices() -> None:
     assert links.address(1, 1, 5, 5) == "B2:F6"
     assert links.address(0, 0, 25, 0) == "A1:Z1"
@@ -262,11 +305,11 @@ def test_the_report_of_a_single_update_says_only_what_the_user_cannot_see() -> N
 
 
 def test_the_report_of_all_updates_counts_and_lists_the_problems() -> None:
-    assert links.report(0, 0, [], "en") == "This presentation has no linked charts."
-    assert links.report(3, 2, [], "en") == "2 of 3 linked charts changed."
+    assert links.report(0, 0, [], "en") == "This presentation has no linked charts or texts."
+    assert links.report(3, 2, [], "en") == "2 of 3 linked charts and texts changed."
     problems = [Problem(2, LINK, "link_missing"), Problem(5, LINK, "link_too_small")]
     assert links.report(1, 1, problems, "de").splitlines() == [
-        "1 von 1 verknüpften Diagrammen geändert.",
+        "1 von 1 verknüpften Diagrammen und Texten geändert.",
         "Nicht aktualisiert:",
         "Folie 2: Die Datei Sales 2026.xlsx wurde nicht gefunden.",
         "Folie 5: Der Bereich braucht mindestens zwei Zeilen und zwei Spalten.",

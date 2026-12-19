@@ -20,11 +20,14 @@ from typing import Any
 import uno
 
 from librecharts.core import links
+from librecharts.core import textlinks as core_textlinks
 from librecharts.core.links import Problem
 from librecharts.core.messages import text
 from librecharts.core.model import ChartState, Link
 from librecharts.core.state_io import StateError
-from librecharts.lo import store, ui
+from librecharts.core.textlinks import TextLink
+from librecharts.lo import store, textlinks, ui
+from librecharts.lo.textlinks import TextTarget
 
 _NEVER_EXECUTE = 0  # com.sun.star.document.MacroExecMode.NEVER_EXECUTE
 _NO_UPDATE = 0  # com.sun.star.document.UpdateDocMode.NO_UPDATE: keep the source's own links
@@ -61,10 +64,12 @@ class Target:
 @dataclass(slots=True)
 class Outcome:
     """What an update found, by chart id: new data, the same data (only the link's times are
-    new), and the charts that could not be read."""
+    new), and the charts and texts that could not be read. ``texts`` are the linked texts with
+    their new link; the first of each pair tells whether the shape has to change."""
 
     changed: dict[str, tuple[Any, ChartState]] = field(default_factory=dict)
     unchanged: dict[str, ChartState] = field(default_factory=dict)
+    texts: list[tuple[bool, TextTarget]] = field(default_factory=list)
     problems: list[Problem] = field(default_factory=list)
 
 
@@ -100,11 +105,13 @@ def targets(doc: Any, ids: set[str] | None = None, *, claim: bool = True) -> lis
     return found
 
 
-def update(ctx: Any, doc: Any, charts: list[Target]) -> Outcome:
-    """Read the sources of ``charts``; nothing is stored or drawn here."""
+def update(
+    ctx: Any, doc: Any, charts: list[Target], texts: list[TextTarget] | None = None
+) -> Outcome:
+    """Read the sources of ``charts`` and ``texts``; nothing is stored or drawn here."""
     outcome = Outcome()
-    sources: dict[str, list[Target]] = {}
-    for target in charts:
+    sources: dict[str, list[Target | TextTarget]] = {}
+    for target in (*charts, *(texts or ())):
         try:
             url = locate(ctx, doc, target.link)
         except LinkError as exc:
@@ -119,11 +126,6 @@ def update(ctx: Any, doc: Any, charts: list[Target]) -> Outcome:
             with opened(ctx, url) as source:
                 modified = modification_time(ctx, url)
                 for target in group:
-                    try:
-                        results, shown = read(source, target.link)
-                    except LinkError as exc:
-                        outcome.problems.append(Problem(target.slide, target.link, exc.key))
-                        continue
                     fresh = replace(
                         target.link,
                         url=url,
@@ -131,14 +133,28 @@ def update(ctx: Any, doc: Any, charts: list[Target]) -> Outcome:
                         updated=now,
                         modified=modified,
                     )
-                    state = links.fetched(target.state, fresh, results, shown)
-                    if links.same_data(state, target.state):
-                        outcome.unchanged[target.chart_id] = state
-                    else:
-                        outcome.changed[target.chart_id] = (target.group, state)
+                    try:
+                        _fetch(source, target, fresh, outcome)
+                    except LinkError as exc:
+                        outcome.problems.append(Problem(target.slide, target.link, exc.key))
         except LinkError as exc:
             outcome.problems += [Problem(t.slide, t.link, exc.key) for t in group]
     return outcome
+
+
+def _fetch(source: Any, target: Target | TextTarget, fresh: Link, outcome: Outcome) -> None:
+    """Read what ``target`` shows from its open ``source`` into ``outcome``."""
+    if isinstance(target, TextTarget):
+        shown = read_cell(source, target.link)
+        stored = replace(target.stored, link=fresh, shown=shown)
+        outcome.texts.append((str(target.shape.String) != shown, replace(target, stored=stored)))
+        return
+    results, texts = read(source, target.link)
+    state = links.fetched(target.state, fresh, results, texts)
+    if links.same_data(state, target.state):
+        outcome.unchanged[target.chart_id] = state
+    else:
+        outcome.changed[target.chart_id] = (target.group, state)
 
 
 def link(
@@ -160,6 +176,37 @@ def link(
     if outcome.problems:
         raise LinkError(outcome.problems[0].key, draft)
     return next(iter([*(new for _, new in outcome.changed.values()), *outcome.unchanged.values()]))
+
+
+def link_text(
+    ctx: Any, doc: Any, shape: Any, url: str, sheet: str, reference: str, *, auto: bool = False
+) -> textlinks.Change:
+    """The change that makes ``shape`` show the cell ``reference`` on ``sheet`` (``""``: a named
+    cell) of the source at ``url``. Raises ``LinkError``."""
+    if not url.strip():
+        raise LinkError("link_no_file")
+    known = textlinks.target_of(doc, shape)
+    draft = Link(url=url, sheet=sheet, range=reference, auto=auto)
+    wanted = TextTarget(
+        shape,
+        known.link_id if known is not None else textlinks.new_id(),
+        TextLink(draft, name=known.stored.name if known is not None else str(shape.Name)),
+        0,
+    )
+    outcome = update(ctx, doc, [], [wanted])
+    if outcome.problems:
+        raise LinkError(outcome.problems[0].key, draft)
+    return _change(*outcome.texts[0])
+
+
+def _change(changed: bool, target: TextTarget) -> textlinks.Change:
+    shown = target.stored.shown if changed else None
+    return textlinks.Change(target.shape, target.link_id, target.stored, shown)
+
+
+def text_changes(outcome: Outcome) -> list[textlinks.Change]:
+    """What to write to the linked texts whose cell shows something new."""
+    return [_change(True, target) for changed, target in outcome.texts if changed]
 
 
 def locate(ctx: Any, doc: Any, link: Link) -> str:
@@ -252,6 +299,20 @@ def read(source: Any, link: Link) -> tuple[Any, tuple[tuple[str, ...], ...]]:
     return cells.getDataArray(), shown
 
 
+def read_cell(source: Any, link: Link) -> str:
+    """The linked cell of ``source`` as the source displays it, number format included."""
+    cells = _cell_range(source, link)
+    area = cells.getRangeAddress()
+    if area.StartRow != area.EndRow or area.StartColumn != area.EndColumn:
+        raise LinkError("link_not_a_cell")
+    cell = cells.getCellByPosition(0, 0)
+    shown = str(cell.getString())
+    problem = core_textlinks.problem(shown, cell.getError())
+    if problem is not None:
+        raise LinkError(problem)
+    return shown
+
+
 def _cell_range(source: Any, link: Link) -> Any:
     if link.sheet:
         sheets = source.getSheets()
@@ -324,24 +385,28 @@ def show_source(ctx: Any, doc: Any, link: Link, hidden: bool) -> Any:
 
 
 def changed_sources(ctx: Any, doc: Any) -> list[str]:
-    """Ids of the linked charts whose source was saved since their last update.
+    """Ids of the linked charts and texts whose source was saved since their last update.
 
     Compares modification times only; nothing is opened. Missing sources are left to the update
     to report.
     """
-    changed: list[str] = []
-    for target in targets(doc, claim=False):  # runs when a deck opens: change nothing
-        try:
-            url = locate(ctx, doc, target.link)
-        except LinkError:
-            continue
-        if modification_time(ctx, url) != target.link.modified:
-            changed.append(target.chart_id)
-    return changed
+    # runs when a deck opens: change nothing
+    linked = [(target.chart_id, target.link) for target in targets(doc, claim=False)]
+    linked += [(target.link_id, target.link) for target in textlinks.find(doc, claim=False)]
+    return [link_id for link_id, link in linked if is_stale(ctx, doc, link)]
+
+
+def is_stale(ctx: Any, doc: Any, link: Link) -> bool:
+    """Whether the source of ``link`` was saved since the last update; not if it is missing."""
+    try:
+        url = locate(ctx, doc, link)
+    except LinkError:
+        return False
+    return modification_time(ctx, url) != link.modified
 
 
 def has_auto(doc: Any) -> bool:
-    """Whether any linked chart asks to update itself when the presentation opens (M28)."""
+    """Whether any linked chart or text asks to update itself when the presentation opens (M28)."""
     from librecharts.core.state_io import StateError
 
     for _, chart_id in store.all_charts(doc):
@@ -351,7 +416,7 @@ def has_auto(doc: Any) -> bool:
             continue
         if state is not None and state.link is not None and state.link.auto:
             return True
-    return False
+    return any(target.link.auto for target in textlinks.find(doc, claim=False))
 
 
 def offer_update(ctx: Any, doc: Any) -> None:

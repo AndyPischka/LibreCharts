@@ -29,6 +29,7 @@ MAX_COLUMNS, MAX_ROWS = 16_384, 1_048_576  # XFD1048576, the largest address in 
 CSV_FILTER = "Text - txt - csv (StarCalc)"
 
 _ADDRESS = re.compile(r"\$?([A-Za-z]{1,3})\$?(\d{1,7}):\$?([A-Za-z]{1,3})\$?(\d{1,7})$")
+_CELL = re.compile(r"\$?([A-Za-z]{1,3})\$?(\d{1,7})$")
 _NAME = re.compile(
     r"[^\W\d][\w.]*"
 )  # a named range: a letter or "_", then letters, digits, "_", "."
@@ -45,19 +46,40 @@ def parse_reference(reference: str) -> tuple[str, str] | None:
     match = _ADDRESS.search(reference)
     if match is None:
         return None
-    prefix = reference[: match.start()]
-    sheet = ""
-    if prefix:
-        if prefix[-1] not in ".!":
-            return None
-        sheet = _sheet_name(prefix[:-1])
-        if not sheet:
-            return None
+    sheet = _sheet_before(reference[: match.start()])
+    if sheet is None:
+        return None
     columns = sorted((_column_index(match[1]), _column_index(match[3])))
     rows = sorted((int(match[2]), int(match[4])))
     if columns[1] >= MAX_COLUMNS or rows[0] < 1 or rows[1] > MAX_ROWS:
         return None
     return sheet, address(columns[0], rows[0] - 1, columns[1], rows[1] - 1)
+
+
+def parse_cell(reference: str) -> tuple[str, str] | None:
+    """A single cell as typed or pasted, as ``(sheet, address)``: ``$Sheet1.$B$2``, ``Sheet1!B2``
+    and ``Sheet1!B2:B2`` give ``("Sheet1", "B2")``. ``None`` if it is no single cell."""
+    reference = reference.strip()
+    if _ADDRESS.search(reference) is None:
+        match = _CELL.search(reference)
+        if match is None:
+            return None
+        corner = reference[match.start() :]
+        reference = f"{reference}:{corner}"
+    parsed = parse_reference(reference)
+    if parsed is None:
+        return None
+    sheet, (first, last) = parsed[0], parsed[1].split(":")
+    return (sheet, first) if first == last else None
+
+
+def _sheet_before(prefix: str) -> str | None:
+    """The sheet named by what precedes an address: ``""`` for nothing, ``None`` if it is wrong."""
+    if not prefix:
+        return ""
+    if prefix[-1] not in ".!":
+        return None
+    return _sheet_name(prefix[:-1]) or None
 
 
 def _sheet_name(prefix: str) -> str:
@@ -106,6 +128,20 @@ def target(sheet: str, reference: str) -> tuple[str, str] | str:
     if _NAME.fullmatch(reference):
         return "", reference
     return "link_bad_range"
+
+
+def cell_target(sheet: str, reference: str) -> tuple[str, str] | str:
+    """Like :func:`target`, for a text that shows a single cell (M33)."""
+    reference = reference.strip()
+    if not reference:
+        return "link_no_cell_given"
+    cell = parse_cell(reference)
+    if cell is not None:
+        chosen = cell[0] or sheet.strip()
+        return (chosen, cell[1]) if chosen else "link_no_sheet_given"
+    if parse_reference(reference) is not None:
+        return "link_not_a_cell"
+    return ("", reference) if _NAME.fullmatch(reference) else "link_bad_cell"
 
 
 def check_size(rows: int, columns: int) -> str | None:
@@ -305,7 +341,7 @@ def reason(key: str, link: Link, locale: str) -> str:
 
 @dataclass(frozen=True, slots=True)
 class Problem:
-    """Why one linked chart could not be updated: the message key, the chart's slide (from 1)
+    """Why one linked chart or text could not be updated: the message key, its slide (from 1)
     and its link."""
 
     slide: int
@@ -316,10 +352,10 @@ class Problem:
 def report(
     count: int, changed: int, problems: Sequence[Problem], locale: str, *, single: bool = False
 ) -> str:
-    """What to tell the user after updating: ``count`` charts read, ``changed`` of them with new
-    data, ``problems`` with the charts left unchanged.
+    """What to tell the user after updating: ``count`` charts and texts read, ``changed`` of them
+    with new data, ``problems`` with those left unchanged.
 
-    For a single chart (``single``) only what needs saying: its problem or that nothing changed,
+    For a single one (``single``) only what needs saying: its problem or that nothing changed,
     and nothing if its data changed (the user sees that).
     """
     if single:

@@ -100,6 +100,13 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
   Keep test documents hidden; data sheets of hidden presentations open hidden too.
 - In `tests/lo`, trigger undo/redo with `helpers.uno_command(ctx, doc, ".uno:Undo")`, never
   `XUndoManager.undo()` (aborted LibreOffice; enforced by `tests/test_lo_conventions.py`).
+- An undo action must not hold a shape: LibreOffice aborts when it is released after its document
+  closed. Keep ids, names or positions and look the shape up again (`lo/textlinks.py`, ADR 0044).
+- Text written over a shape's text loses its character formatting, is not recorded for undo, and is
+  discarded while the user edits that text. Use `textlinks.apply` / `set_text`.
+- Setting `IsEmptyPresentationObject` on a placeholder without text aborts LibreOffice: set a text
+  first. Placeholder names, titles and descriptions do not survive PPTX.
+- Setting `Name` on a shape is recorded for undo unless recording is locked (`undo.py`).
 - Document-open jobs run for visible documents only; reload with `hidden=False` to test them.
   They run before the view is complete: add info bars through `ui.when_ready` (`lo/links.py`,
   `offer_update`).

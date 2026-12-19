@@ -3,17 +3,14 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
-
-import uno
 
 from librecharts.core.audit import Finding
 from librecharts.core.state_io import StateError
-from librecharts.lo import store
+from librecharts.lo import links, store, textlinks
 
 
-def inspect(doc: Any) -> tuple[Finding, ...]:
+def inspect(ctx: Any, doc: Any) -> tuple[Finding, ...]:
     findings: list[Finding] = []
     pages = doc.getDrawPages()
     for index in range(pages.getCount()):
@@ -29,16 +26,10 @@ def inspect(doc: Any) -> tuple[Finding, ...]:
                 continue
             if state.link is not None:
                 findings.append(Finding(index + 1, "audit_linked"))
-                if _stale(state.link.url, state.link.modified):
+                if links.is_stale(ctx, doc, state.link):
                     findings.append(Finding(index + 1, "audit_stale_link", state.link.url))
-    return tuple(findings)
-
-
-def _stale(url: str, modified: str) -> bool:
-    try:
-        path = Path(uno.fileUrlToSystemPath(url))
-        if not modified:
-            return False
-        return str(path.stat().st_mtime) != modified
-    except Exception:
-        return False
+    for target in textlinks.find(doc, claim=False):
+        findings.append(Finding(target.slide, "audit_linked_text"))
+        if links.is_stale(ctx, doc, target.link):
+            findings.append(Finding(target.slide, "audit_stale_link", target.link.url))
+    return tuple(sorted(findings, key=lambda finding: finding.slide))
