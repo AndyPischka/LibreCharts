@@ -85,8 +85,8 @@ AXES = MenuItem("Axes...", PROTOCOL + "Axes")
 TRENDS = MenuItem(
     "Trendlines",
     children=tuple(
-        MenuItem("Add trendline...", PROTOCOL + f"AddTrendline?series={index}")
-        for index in range(3)
+        MenuItem(f"Add trendline: {name}", PROTOCOL + f"AddTrendline?series={index}")
+        for index, name in enumerate(s.name for s in notes.measured(sample_state()).series)
     ),
 )
 FORMAT = MenuItem(

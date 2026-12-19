@@ -14,6 +14,9 @@ share threshold (M34).
 
 Switching the layout variant clears the labels the user moved; sorting and colours keep them.
 
+The sidebar offers the column and bar variants as one list and switches them with ``variant=``,
+which also drops what the new variant forbids (M37).
+
 Every switch is one ``ChangeChart`` command with a single argument, so each click is one undo step.
 The two line switches ``line=<index>`` and ``secondary=<index>`` carry ``on=true`` or ``on=false``
 along with the series index.
@@ -29,6 +32,8 @@ from librecharts.core.model import ChartState, Grouping, SortOrder
 from librecharts.core.other import parse_threshold
 
 SORTABLE = frozenset({"column", "bar", "butterfly", "gantt", "pie", "dumbbell"})
+# the values of ``variant=`` for column and bar charts, in the order the UI lists them
+VARIANTS = ("stacked", "clustered", "percent", "floating", "pareto")
 
 
 @dataclass(frozen=True, slots=True)
@@ -211,6 +216,8 @@ def changed(state: ChartState, query: str) -> ChartState:
         key, value = "color", args["color"]
     else:
         raise ValueError(f"expected exactly one chart option, got {sorted(args)}")
+    if key == "variant":
+        return _variant(state, _named(state, value))
     if key == "grouping":
         return _variant(state, _grouping(state, value))
     if key == "percent":
@@ -245,6 +252,60 @@ def _variant(before: ChartState, after: ChartState) -> ChartState:
     if replace(after, labels=before.labels) == before:
         return after
     return replace(after, labels=())
+
+
+def variant_of(state: ChartState) -> str:
+    """The name of a column or bar chart's variant, as ``variant=`` takes it."""
+    if state.pareto:
+        return "pareto"
+    if state.range:
+        return "floating"
+    if state.percent:
+        return "percent"
+    return state.grouping
+
+
+def can_be_pareto(state: ChartState) -> bool:
+    """A Pareto chart ranks exactly one series."""
+    return state.pareto or len(state.cells) <= 2
+
+
+def _named(state: ChartState, value: str) -> ChartState:
+    """A column or bar chart switched to the variant ``value``: grouping, percent, floating and
+    Pareto together, without the options that variant forbids."""
+    if state.kind not in ("column", "bar"):
+        raise ValueError(f"a {state.kind} chart has no variant option")
+    if value not in VARIANTS:
+        raise ValueError(f"variant must be one of {', '.join(VARIANTS)}, not {value!r}")
+    if value == variant_of(state):
+        return state
+    if value == "pareto":
+        return _pareto(state, "true")
+    if value == "percent":
+        return replace(
+            state,
+            grouping="stacked",
+            percent=True,
+            range=False,
+            pareto=False,
+            errors=False,
+            lines=(),
+            secondary=(),
+            trends=(),
+        )
+    if value == "floating":
+        return replace(
+            state,
+            grouping="clustered",
+            percent=False,
+            range=True,
+            pareto=False,
+            errors=False,
+            lines=(),
+            secondary=(),
+        )
+    grouping: Grouping = "clustered" if value == "clustered" else "stacked"
+    return replace(state, grouping=grouping, percent=False, range=False, pareto=False)
 
 
 def _grouping(state: ChartState, value: str) -> ChartState:

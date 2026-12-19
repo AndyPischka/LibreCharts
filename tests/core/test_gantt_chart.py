@@ -17,6 +17,7 @@ from librecharts.core.panel import content
 from librecharts.core.picking import supports as can_annotate
 from librecharts.core.state_io import from_json, to_json
 from librecharts.core.value_line import check_date, date_input
+from tests.core.panel_views import buttons, choice, entries, label
 
 JUNE_30 = float(serial(date(2026, 6, 30)))
 
@@ -153,25 +154,26 @@ def test_a_date_line_is_listed_with_its_date_in_the_chart_language() -> None:
 
 def test_the_panel_counts_rows_and_offers_a_today_line() -> None:
     panel = content(with_date_line(sample_gantt_state()), True, "en-US")
-    assert panel.status == "Gantt chart, 9 rows"
-    assert [(b.title, b.command) for b in panel.add[-2:]] == [
+    add = buttons(panel, "annotations")[:-1]  # the last one removes all
+    assert label(panel, "status") == "Gantt chart, 9 rows"
+    assert [(b.title, b.command) for b in add[-2:]] == [
         ("Add date line...", PROTOCOL + "ValueLine"),
         ("Add today line", PROTOCOL + "TodayLine"),
     ]
-    assert all(b.enabled for b in panel.add[-2:])
-    assert [row.title for row in panel.rows] == ["Date line (30 Jun 2026)"]
-    assert "Number format..." not in [b.title for b in panel.format]
-    assert [b.title for b in panel.options] == [
-        "By start date",
+    assert all(b.enabled for b in add[-2:])
+    assert [row.title for row in entries(panel)] == ["Date line (30 Jun 2026)"]
+    assert "Number format..." not in [b.title for b in buttons(panel, "format")]
+    assert [o.title for o in choice(panel, "working").options] == [
         "All days",
         "Monday to Friday",
-        "Working days",
+        "Custom...",
     ]
-    assert content(sample_gantt_state(), True, "de-DE").status == "Gantt-Diagramm, 9 Zeilen"
+    german = content(sample_gantt_state(), True, "de-DE")
+    assert label(german, "status") == "Gantt-Diagramm, 9 Zeilen"
 
 
 def test_other_charts_get_no_today_line_button() -> None:
-    commands = [b.command for b in content(sample_state(), True, "en-US").add]
+    commands = [b.command for b in buttons(content(sample_state(), True, "en-US"), "annotations")]
     assert PROTOCOL + "TodayLine" not in commands
 
 

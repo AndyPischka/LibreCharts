@@ -27,6 +27,7 @@ from librecharts.core.options import (
     variants,
 )
 from librecharts.core.panel import content
+from tests.core.panel_views import buttons, label
 
 
 def titles(state: ChartState) -> list[str]:
@@ -267,12 +268,16 @@ def test_a_scatter_menu_offers_arrows_and_the_value_line() -> None:
 
 def test_the_panel_names_the_kind_and_its_variant() -> None:
     pie = content(sample_pie_state(), True, "en-US")
-    assert pie.status == "Pie chart, 2 categories"
-    assert content(replace(sample_pie_state(), doughnut=True), True, "en-US").status.startswith(
-        "Doughnut chart"
+    assert label(pie, "status") == "Pie chart, 2 categories"
+    assert label(
+        content(replace(sample_pie_state(), doughnut=True), True, "en-US"), "status"
+    ).startswith("Doughnut chart")
+    assert label(content(sample_scatter_state(), True, "de-DE"), "status").startswith(
+        "Streudiagramm"
     )
-    assert content(sample_scatter_state(), True, "de-DE").status.startswith("Streudiagramm")
-    assert content(sample_butterfly_state(), True, "en-US").status.startswith("Butterfly chart")
+    assert label(content(sample_butterfly_state(), True, "en-US"), "status").startswith(
+        "Butterfly chart"
+    )
 
 
 def test_the_panel_tells_when_a_scatter_chart_has_bubbles() -> None:
@@ -284,7 +289,7 @@ def test_the_panel_tells_when_a_scatter_chart_has_bubbles() -> None:
             row if r == 0 else (*row[:3], 5.0, *row[4:]) for r, row in enumerate(state.values)
         ),
     )
-    assert content(sized, True, "en-US").status.startswith("Bubble chart")
+    assert label(content(sized, True, "en-US"), "status").startswith("Bubble chart")
 
 
 def test_the_panel_says_that_a_butterfly_chart_ignores_further_series() -> None:
@@ -294,12 +299,12 @@ def test_the_panel_says_that_a_butterfly_chart_ignores_further_series() -> None:
         cells=(*state.cells, ("Other", *("1",) * 5)),
         values=(*state.values, (None, *(1.0,) * 5)),
     )
-    assert "Only the first two series" in content(wide, True, "en-US").status
-    assert "Only the first two" not in content(state, True, "en-US").status
+    assert "Only the first two series" in label(content(wide, True, "en-US"), "status")
+    assert "Only the first two" not in label(content(state, True, "en-US"), "status")
 
 
 def test_the_panel_offers_the_three_new_chart_types() -> None:
-    commands = [b.command for b in content(None, False, "en-US").insert]
+    commands = [b.command for b in buttons(content(None, False, "en-US"), "insert")]
     start = commands.index(PROTOCOL + "InsertPieChart")
     assert commands[start : start + 3] == [
         PROTOCOL + "InsertPieChart",

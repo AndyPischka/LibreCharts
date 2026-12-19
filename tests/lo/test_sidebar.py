@@ -9,7 +9,15 @@ tests/core/test_panel.py.
 import datetime
 import time
 
-from helpers import close_datasheets, datasheets, dispatch, first_page, new_impress, prop
+from helpers import (
+    close_datasheets,
+    datasheets,
+    dispatch,
+    first_page,
+    new_impress,
+    prop,
+    uno_command,
+)
 
 from librecharts.core.gantt import serial
 from librecharts.core.messages import text
@@ -47,6 +55,49 @@ def _controls(element):
     return found
 
 
+def _open_all(ctx):
+    """Show every section; a new user sees some of them closed."""
+    settings.write(settings.COLLAPSED, ("insert+",), ctx)
+
+
+def _find(element, label):
+    """The control with this label (or tooltip)."""
+    for control in element.getRealInterface().getControls():
+        model = control.getModel()
+        if label in (getattr(model, "Label", None), getattr(model, "HelpText", None)):
+            return control
+    raise AssertionError(f"no control {label!r}: {[name for name, _ in _controls(element)]}")
+
+
+def _press(control):
+    control.getAccessibleContext().doAccessibleAction(0)
+
+
+def _shows(element, label):
+    """Wait until the panel has followed the selection."""
+    _wait(lambda: label in dict(_controls(element)), f"the panel does not show {label!r}")
+
+
+def _wait(condition, message):
+    deadline = time.monotonic() + 10
+    while not condition():
+        assert time.monotonic() < deadline, message
+        time.sleep(0.05)
+
+
+def _state(doc, index=0):
+    group, _ = store.find_charts(first_page(doc))[index]
+    chart_id = store.resolve(doc, group)
+    assert chart_id
+    state = store.read_state(doc, chart_id)
+    assert state is not None
+    return state
+
+
+def _undo_steps(doc):
+    return len(doc.getUndoManager().getAllUndoActionTitles())
+
+
 def test_deck_and_panel_are_registered(ctx):
     content = _configuration(ctx, "/org.openoffice.Office.UI.Sidebar/Content")
     deck = content.getByName("DeckList").getByName("org.librecharts.deck")
@@ -70,9 +121,8 @@ def test_the_decks_split_the_sections(ctx):
         presentation_element = _panel(ctx, doc, PRESENTATION_URL)
         assert presentation_element is not None, "factory not found for the presentation URL"
         presentation = dict(_controls(presentation_element))
-        assert say("menu_edit_data") in charts
-        assert say("menu_add_break") in charts
-        assert say("menu_edit_data") not in presentation
+        assert say("menu_insert_template") in charts
+        assert say("menu_insert_template") not in presentation
         assert say("menu_insert_agenda") in presentation
         assert say("menu_insert_agenda") not in charts
         assert say("menu_update_all_links") in presentation
@@ -86,15 +136,15 @@ def test_panel_follows_the_selected_chart(ctx):
     doc = new_impress(ctx)
     try:
         say = lambda key: text(key, ui.ui_locale(ctx))  # noqa: E731 - the profile's language varies
+        _open_all(ctx)
         element = _panel(ctx, doc)
         assert element is not None, "factory not found for the panel URL"
         labels = dict(_controls(element))
         assert labels[say("status_none")]
-        assert labels[say("menu_edit_data")] is False
-        assert labels[say("menu_add_break")] is False
-        assert labels[say("menu_link_data")] is False
+        assert say("menu_edit_data") not in labels
 
         dispatch(ctx, doc, "org.librecharts:InsertColumnChart")  # selects the new chart
+        _shows(element, say("menu_edit_data"))
         labels = dict(_controls(element))
         assert any(label.startswith(say("kind_column") + ", ") for label in labels)
         assert labels[say("menu_edit_data")] is True
@@ -106,8 +156,11 @@ def test_panel_follows_the_selected_chart(ctx):
         dispatch(ctx, doc, "org.librecharts:AddAnnotation?kind=difference&start=0&end=1")
         group, _ = store.find_charts(first_page(doc))[0]
         doc.getCurrentController().select(group)
+        _wait(
+            lambda: dict(_controls(element)).get(say("menu_remove_all")) is True,
+            "the annotation is not listed",
+        )
         labels = dict(_controls(element))
-        assert labels[say("menu_remove_all")] is True
         difference = text("menu_bracket", ui.ui_locale(ctx), start="", end="").split(" ")[0]
         assert any(label.startswith(difference) for label in labels)
     finally:
@@ -188,5 +241,119 @@ def test_the_checkbox_switches_opening_the_data_after_inserting(ctx):
                 assert time.monotonic() < deadline, "the setting did not follow the checkbox"
                 time.sleep(0.05)
             assert box.getModel().State == int(expected)  # still the same control
+    finally:
+        doc.close(True)
+
+
+def test_another_chart_of_the_same_kind_keeps_the_controls(ctx):
+    doc = new_impress(ctx)
+    try:
+        say = lambda key: text(key, ui.ui_locale(ctx))  # noqa: E731 - the profile's language varies
+        _open_all(ctx)
+        element = _panel(ctx, doc)
+        dispatch(ctx, doc, "org.librecharts:InsertColumnChart")
+        dispatch(ctx, doc, "org.librecharts:InsertColumnChart")
+        first, _ = store.find_charts(first_page(doc))[0]
+        _shows(element, say("menu_edit_data"))
+        before = _find(element, say("menu_edit_data"))
+        doc.getCurrentController().select(first)
+        time.sleep(0.5)  # nothing to wait for: the panel should not change
+        assert _find(element, say("menu_edit_data")) == before
+
+        dispatch(ctx, doc, "org.librecharts:InsertPieChart")
+        pie = say("kind_pie")
+        _wait(
+            lambda: any(name.startswith(pie + ", ") for name, _ in _controls(element)),
+            "the panel does not show the pie chart",
+        )
+        assert _find(element, say("menu_edit_data")) != before
+    finally:
+        doc.close(True)
+
+
+def test_a_checkbox_changes_the_chart_in_one_undo_step(ctx):
+    doc = new_impress(ctx)
+    try:
+        say = lambda key: text(key, ui.ui_locale(ctx))  # noqa: E731 - the profile's language varies
+        _open_all(ctx)
+        element = _panel(ctx, doc)
+        dispatch(ctx, doc, "org.librecharts:InsertColumnChart")
+        _shows(element, say("panel_patterns"))
+        box = _find(element, say("panel_patterns"))
+        steps = _undo_steps(doc)
+
+        _press(box)
+        _wait(lambda: _state(doc).format.patterns, "the checkbox did not switch the patterns")
+        _wait(lambda: _undo_steps(doc) == steps + 1, "not one undo step")
+        assert _find(element, say("panel_patterns")) == box
+        assert box.getModel().State == 1
+
+        uno_command(ctx, doc, ".uno:Undo")
+        _wait(lambda: box.getModel().State == 0, "undo is not shown in the panel")
+    finally:
+        doc.close(True)
+
+
+def test_a_list_applies_the_choice_and_only_then(ctx):
+    doc = new_impress(ctx)
+    try:
+        say = lambda key: text(key, ui.ui_locale(ctx))  # noqa: E731 - the profile's language varies
+        _open_all(ctx)
+        element = _panel(ctx, doc)
+        dispatch(ctx, doc, "org.librecharts:InsertColumnChart")
+        steps = _undo_steps(doc)
+        box = _find(element, say("panel_variant"))
+        assert box.getModel().SelectedItems == (0,)
+        assert box.getItem(1) == say("menu_clustered")
+
+        # moving through the list: only where it stops counts
+        box.selectItemPos(2, True)
+        box.selectItemPos(1, True)
+        _wait(lambda: _state(doc).grouping == "clustered", "the list did not change the chart")
+        assert not _state(doc).percent
+        _wait(lambda: _undo_steps(doc) == steps + 1, "not one undo step")
+        assert box.getModel().SelectedItems == (1,)
+        assert _find(element, say("panel_variant")) == box
+    finally:
+        doc.close(True)
+
+
+def test_the_series_list_and_its_swatches_colour_one_series(ctx):
+    doc = new_impress(ctx)
+    try:
+        say = lambda key: text(key, ui.ui_locale(ctx))  # noqa: E731 - the profile's language varies
+        _open_all(ctx)
+        element = _panel(ctx, doc)
+        dispatch(ctx, doc, "org.librecharts:InsertColumnChart")
+        steps = _undo_steps(doc)
+        _shows(element, say("panel_series"))
+        _find(element, say("panel_series")).selectItemPos(1, True)
+        assert _undo_steps(doc) == steps  # picking a series changes nothing
+
+        swatch_title = text("menu_color", ui.ui_locale(ctx), index="4")
+        assert _find(element, swatch_title).getModel().Graphic is not None
+        _press(_find(element, swatch_title))
+        _wait(lambda: _state(doc).colors[1:2] == (3,), "the swatch did not colour the series")
+        _wait(lambda: _undo_steps(doc) == steps + 1, "not one undo step")
+    finally:
+        doc.close(True)
+
+
+def test_a_section_opens_closes_and_stays_that_way(ctx):
+    doc = new_impress(ctx)
+    try:
+        say = lambda key: text(key, ui.ui_locale(ctx))  # noqa: E731 - the profile's language varies
+        settings.write(settings.COLLAPSED, ("data",), ctx)
+        element = _panel(ctx, doc)
+        dispatch(ctx, doc, "org.librecharts:InsertColumnChart")
+        closed = chr(0x25B8) + " " + say("panel_data")
+        _shows(element, closed)
+        assert say("menu_link_data") not in dict(_controls(element))
+
+        _press(_find(element, closed))
+        _wait(lambda: say("menu_link_data") in dict(_controls(element)), "the section stays closed")
+        assert "data" not in settings.read(settings.COLLAPSED, (), ctx)
+        other = _panel(ctx, doc)  # a panel built later, as after a restart
+        assert say("menu_link_data") in dict(_controls(other))
     finally:
         doc.close(True)

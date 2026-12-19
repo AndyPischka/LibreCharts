@@ -8,9 +8,10 @@ import pytest
 from librecharts.core import textlinks
 from librecharts.core.menu import PROTOCOL, text_menu
 from librecharts.core.model import Link
-from librecharts.core.panel import content
+from librecharts.core.panel import Context, content
 from librecharts.core.state_io import StateError
 from librecharts.core.textlinks import TextLink
+from tests.core.panel_views import buttons, label
 
 LINK = Link("file:///C:/Reports/Sales.xlsx", "Sheet1", "B2", updated="2026-12-19T10:00")
 STORED = TextLink(LINK, "12.3 Mio. €", "Title 1")
@@ -73,14 +74,15 @@ def test_the_context_menu_offers_linking_or_the_link() -> None:
 
 def test_the_sidebar_shows_the_link_of_the_selected_text() -> None:
     nothing = content(None, False, "en")
-    assert [(b.command, b.enabled) for b in nothing.text_link] == [(PROTOCOL + "LinkText", False)]
+    offered = buttons(nothing, "text_link")
+    assert [(b.command, b.enabled) for b in offered] == [(PROTOCOL + "LinkText", False)]
 
-    plain = content(None, False, "en", text_selected=True)
-    assert plain.text_link[0].enabled
-    assert plain.text_link_status == "The selected text is not linked."
+    plain = content(None, False, "en", Context(text_selected=True))
+    assert buttons(plain, "text_link")[0].enabled
+    assert label(plain, "text_link_status") == "The selected text is not linked."
 
-    linked = content(None, False, "en", text_selected=True, text_link=STORED)
-    assert "Sales.xlsx, Sheet1!B2" in linked.text_link_status
-    assert [b.command for b in linked.text_link] == [
+    linked = content(None, False, "en", Context(text_selected=True, text_link=STORED))
+    assert "Sales.xlsx, Sheet1!B2" in label(linked, "text_link_status")
+    assert [b.command for b in buttons(linked, "text_link")] == [
         PROTOCOL + command for command in ("UpdateLink", "LinkText", "OpenSource", "RemoveLink")
     ]

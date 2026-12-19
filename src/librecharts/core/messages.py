@@ -2464,6 +2464,122 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Remove trendline",
         "de": "Trendlinie entfernen",
     },
+    "menu_add_trendline_for": {
+        "en": "Add trendline: {name}",
+        "de": "Trendlinie hinzufügen: {name}",
+    },
+    "menu_remove_trendline_for": {
+        "en": "Remove trendline: {name}",
+        "de": "Trendlinie entfernen: {name}",
+    },
+    "panel_data": {
+        "en": "Data",
+        "de": "Daten",
+    },
+    "panel_axes": {
+        "en": "Axes",
+        "de": "Achsen",
+    },
+    "panel_series": {
+        "en": "Series",
+        "de": "Datenreihe",
+    },
+    "panel_labels": {
+        "en": "Labels and notes",
+        "de": "Beschriftungen und Notizen",
+    },
+    "panel_variant": {
+        "en": "Variant",
+        "de": "Variante",
+    },
+    "panel_sort": {
+        "en": "Sort order",
+        "de": "Sortierung",
+    },
+    "panel_working": {
+        "en": "Working days",
+        "de": "Arbeitstage",
+    },
+    "panel_series_names": {
+        "en": "Series names",
+        "de": "Reihennamen",
+    },
+    "panel_legend": {
+        "en": "Legend position",
+        "de": "Legendenposition",
+    },
+    "panel_font_size": {
+        "en": "Font size",
+        "de": "Schriftgröße",
+    },
+    "panel_horizontal": {
+        "en": "Horizontal",
+        "de": "Horizontal",
+    },
+    "panel_running_total": {
+        "en": "Stacked running total",
+        "de": "Gestapelte Zwischensumme",
+    },
+    "panel_errors": {
+        "en": "Error bars",
+        "de": "Fehlerbalken",
+    },
+    "panel_interpolate": {
+        "en": "Bridge empty values",
+        "de": "Leere Werte überbrücken",
+    },
+    "panel_axis": {
+        "en": "Value axis",
+        "de": "Größenachse",
+    },
+    "panel_gridlines": {
+        "en": "Gridlines",
+        "de": "Gitternetzlinien",
+    },
+    "panel_markers": {
+        "en": "Markers",
+        "de": "Datenpunkte",
+    },
+    "panel_patterns": {
+        "en": "Patterns",
+        "de": "Muster",
+    },
+    "panel_as_line": {
+        "en": "Draw as line",
+        "de": "Als Linie darstellen",
+    },
+    "panel_secondary": {
+        "en": "Secondary axis",
+        "de": "Sekundärachse",
+    },
+    "panel_focus": {
+        "en": "Focus",
+        "de": "Hervorheben",
+    },
+    "panel_trendline": {
+        "en": "Trendline",
+        "de": "Trendlinie",
+    },
+    "panel_trend_options": {
+        "en": "Trendline options...",
+        "de": "Trendlinienoptionen...",
+    },
+    "panel_color": {
+        "en": "Colour",
+        "de": "Farbe",
+    },
+    "panel_template": {
+        "en": "Template",
+        "de": "Vorlage",
+    },
+    "panel_insert_button": {
+        "en": "Insert",
+        "de": "Einfügen",
+    },
+    "panel_note": {
+        "en": "Note: {text}",
+        "de": "Notiz: {text}",
+    },
     "axis_title": {
         "en": "Value axis",
         "de": "Werteachse",

@@ -115,14 +115,52 @@ def _build(ctx: Any, frame: Any, locale: str, state: ChartState, series: int | N
         for prop, value in props.items():
             setattr(control, prop, value)
 
+    present = next((item for item in state.trends if item.series == series), None)
+    exponential = present is not None and present.kind == "exponential"
     add("FixedText", "series_label", 10, 10, 80, 10, Label=text("trend_series", locale))
     add("Edit", "series", 100, 8, 80, 12, Text=str(series or 0))
-    add("RadioButton", "linear", 10, 28, 80, 10, Label=text("trend_linear", locale), State=1)
-    add("RadioButton", "exponential", 100, 28, 80, 10, Label=text("trend_exponential", locale))
+    add(
+        "RadioButton",
+        "linear",
+        10,
+        28,
+        80,
+        10,
+        Label=text("trend_linear", locale),
+        State=int(not exponential),
+    )
+    add(
+        "RadioButton",
+        "exponential",
+        100,
+        28,
+        80,
+        10,
+        Label=text("trend_exponential", locale),
+        State=int(exponential),
+    )
     add("FixedText", "forecast_label", 10, 46, 80, 10, Label=text("trend_forecast", locale))
-    add("Edit", "forecast", 100, 44, 80, 12, Text="0")
-    add("CheckBox", "r2", 10, 62, 80, 10, Label=text("trend_show_r2", locale), State=1)
-    add("CheckBox", "equation", 100, 62, 80, 10, Label=text("trend_show_equation", locale))
+    add("Edit", "forecast", 100, 44, 80, 12, Text=str(present.forecast if present else 0))
+    add(
+        "CheckBox",
+        "r2",
+        10,
+        62,
+        80,
+        10,
+        Label=text("trend_show_r2", locale),
+        State=int(present.show_r2 if present else True),
+    )
+    add(
+        "CheckBox",
+        "equation",
+        100,
+        62,
+        80,
+        10,
+        Label=text("trend_show_equation", locale),
+        State=int(present.show_equation if present else False),
+    )
     add("FixedText", "error", 10, 78, 170, 20, Label="", TextColor=_RED, MultiLine=True)
     add("Button", "ok", 80, 110, 50, 14, Label=text("button_ok", locale), DefaultButton=True)
     add(

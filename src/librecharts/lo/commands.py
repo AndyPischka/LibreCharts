@@ -948,6 +948,19 @@ def add_trendline(ctx: Any, frame: Any, query: str) -> None:
     chart.redraw(frame.getController().getModel(), group, changed)
 
 
+def edit_trendline(ctx: Any, frame: Any, query: str) -> None:
+    """Ask for the trendline of ``series=...`` (the dialog), then add or change it (M37)."""
+    found = _annotatable_chart(ctx, frame, None)
+    if found is None:
+        return
+    group, state = found
+    try:
+        series = int(_query_arg(query, "series"))
+    except ValueError:
+        return
+    trenddialog.request(ctx, frame, group, state, series)
+
+
 def remove_trendline(ctx: Any, frame: Any, query: str) -> None:
     """Remove the trendline of ``series=...``; one undo step (M23)."""
     found = _annotatable_chart(ctx, frame, None)

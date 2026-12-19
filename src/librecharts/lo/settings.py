@@ -12,6 +12,7 @@ from librecharts.lo import ui
 
 OPEN_DATA = "OpenDataOnInsert"  # boolean: a new chart opens its data sheet
 HIDDEN_GUIDES = "HiddenGuides"  # chart kinds whose data sheet hint the user closed
+COLLAPSED = "CollapsedSections"  # closed sections of the sidebar (core/panel.py)
 _PATH = "/org.librecharts.Settings"
 _READ, _UPDATE = "ConfigurationAccess", "ConfigurationUpdateAccess"
 

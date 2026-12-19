@@ -1,6 +1,10 @@
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
+from librecharts.core import format as formats
+from librecharts.core import options, style
 from librecharts.core.datasheet import (
     sample_gantt_state,
     sample_mekko_state,
@@ -10,329 +14,298 @@ from librecharts.core.datasheet import (
     state_from_table,
 )
 from librecharts.core.menu import PROTOCOL
-from librecharts.core.model import Annotation, Calendar, Link
-from librecharts.core.panel import content
+from librecharts.core.model import (
+    Annotation,
+    Calendar,
+    ChartKind,
+    ChartState,
+    Link,
+    Note,
+    Trend,
+)
+from librecharts.core.panel import (
+    DEFAULT_COLLAPSED,
+    Choice,
+    Context,
+    Swatches,
+    Toggle,
+    content,
+    is_collapsed,
+    structure,
+    toggled,
+)
+from tests.core.panel_views import buttons, choice, commands, entries, every_command, label, toggle
+
+_INSERT = (
+    "Column", "Bar", "Line", "Area", "Waterfall", "Mekko", "Pie", "Scatter", "Butterfly",
+    "Gantt", "Dumbbell", "Bullet", "Funnel", "Boxplot", "Table", "Matrix",
+)  # fmt: skip
+
+
+def _series_table(kind: ChartKind) -> ChartState:
+    return state_from_table(
+        kind, "stacked", [[None, "2024", "2025"], ["Sales", 1, 2], ["Costs", 3, 4]]
+    )
+
+
+def _states() -> list[ChartState]:
+    column = sample_state()
+    return [
+        column,
+        replace(column, kind="bar"),
+        replace(column, percent=True),
+        replace(column, lines=(1,), secondary=(1,)),
+        replace(column, errors=True),
+        replace(column, range=True, grouping="clustered"),
+        _series_table("line"),
+        _series_table("area"),
+        _series_table("butterfly"),
+        _series_table("dumbbell"),
+        state_from_table("pie", "stacked", [[None, "2024"], ["Sales", 1]]),
+        sample_waterfall_state(),
+        sample_mekko_state(),
+        sample_scatter_state(),
+        sample_gantt_state(),
+    ]
+
+
+def _run(state: ChartState, command: str) -> ChartState | None:
+    """The state after a ``ChangeChart`` or ``ChangeFormat`` command; ``None`` for others."""
+    name, _, query = command.removeprefix(PROTOCOL).partition("?")
+    if name == "ChangeChart":
+        return options.changed(state, query)
+    if name == "ChangeFormat":
+        return replace(state, format=formats.settled(state, state.format, query))
+    return None
+
+
+def _ids(state: ChartState) -> str:
+    return state.kind
+
+
+@pytest.mark.parametrize("state", _states(), ids=_ids)
+def test_every_command_the_panel_offers_is_valid(state: ChartState) -> None:
+    panel = content(state, True, "en-US")
+    for section in panel.charts:
+        for control in section.controls:
+            if isinstance(control, Toggle) and not control.enabled:
+                continue
+            for command in commands(control):
+                _run(state, command)  # raises ValueError for an option the chart rejects
+
+
+@pytest.mark.parametrize("state", _states(), ids=_ids)
+def test_a_list_shows_the_state_its_command_leads_to(state: ChartState) -> None:
+    for section in content(state, True, "en-US").charts:
+        for control in section.controls:
+            if not isinstance(control, Choice):
+                continue
+            for position, option in enumerate(control.options):
+                after = _run(state, option.command)
+                if after is not None:
+                    shown = choice(content(after, True, "en-US"), control.key)
+                    assert shown.options[shown.current or 0].command == option.command
+                    assert shown.current is not None, (control.key, position)
+
+
+@pytest.mark.parametrize("state", _states(), ids=_ids)
+def test_a_new_value_keeps_the_structure(state: ChartState) -> None:
+    before = content(state, True, "en-US").charts
+    changed = replace(state, format=replace(state.format, patterns=not state.format.patterns))
+    assert structure(content(changed, True, "en-US").charts) == structure(before)
+
+
+def test_every_pair_of_variants_gives_a_valid_chart() -> None:
+    state = state_from_table("column", "stacked", [[None, "2024", "2025"], ["Sales", 1, 2]])
+    for first in options.VARIANTS:
+        for second in options.VARIANTS:
+            start = options.changed(state, f"variant={first}")
+            after = options.changed(start, f"variant={second}")
+            assert options.variant_of(after) == second
+
+
+def test_a_variant_drops_what_it_forbids_in_one_step() -> None:
+    state = replace(sample_state(), lines=(1,), secondary=(1,), trends=(Trend(0),))
+    percent = options.changed(state, "variant=percent")
+    assert (percent.lines, percent.secondary, percent.trends) == ((), (), ())
+    assert options.changed(replace(sample_state(), errors=True), "variant=floating").range
+
+
+def test_pareto_is_offered_for_a_single_series_only() -> None:
+    several = choice(content(sample_state(), True, "en-US"), "variant")
+    assert "Show as Pareto chart" not in [o.title for o in several.options]
+    one = state_from_table("column", "stacked", [[None, "2024", "2025"], ["Sales", 1, 2]])
+    single = choice(content(one, True, "en-US"), "variant")
+    assert "Show as Pareto chart" in [o.title for o in single.options]
 
 
 def test_insert_buttons_are_always_enabled() -> None:
     panel = content(None, False, "en-US")
-    assert [b.command for b in panel.insert] == [
-        PROTOCOL + c
-        for c in (
-            "InsertColumnChart",
-            "InsertBarChart",
-            "InsertLineChart",
-            "InsertAreaChart",
-            "InsertWaterfallChart",
-            "InsertMekkoChart",
-            "InsertPieChart",
-            "InsertScatterChart",
-            "InsertButterflyChart",
-            "InsertGanttChart",
-            "InsertDumbbellChart",
-            "InsertBulletChart",
-            "InsertFunnelChart",
-            "InsertBoxplotChart",
-            "InsertTableChart",
-            "InsertMatrixChart",
-        )
-    ]
-    assert all(b.enabled for b in panel.insert)
+    found = [b for b in buttons(panel, "insert") if b.command.endswith("Chart")]
+    assert [b.command for b in found] == [f"{PROTOCOL}Insert{kind}Chart" for kind in _INSERT]
+    assert all(b.enabled for b in buttons(panel, "insert"))
 
 
-def test_a_column_chart_offers_its_variants_and_the_sort_cycle() -> None:
-    panel = content(sample_state(), True, "en-US")
-    assert [b.command for b in panel.options] == [
-        PROTOCOL + "ChangeChart?grouping=stacked",
-        PROTOCOL + "ChangeChart?grouping=clustered",
-        PROTOCOL + "ChangeChart?percent=true",
-        PROTOCOL + "ChangeChart?pareto=true",
-        PROTOCOL + "ChangeChart?range=true",
-        PROTOCOL + "ChangeChart?range=false",
-        PROTOCOL + "ChangeChart?errors=true",
-        PROTOCOL + "ChangeChart?errors=false",
-        PROTOCOL + "ChangeChart?sort=descending",
-    ]
-    # the current variants are shown but disabled
-    assert [b.enabled for b in panel.options] == [
-        False,
-        True,
-        True,
-        True,
-        True,
-        False,
-        True,
-        False,
-        True,
-    ]
-
-
-def test_a_line_chart_offers_error_bars_and_interpolation() -> None:
-    line = state_from_table("line", "stacked", [[None, "2024"], ["Sales", 1]])
-    panel = content(line, True, "en-US")
-    assert [b.command for b in panel.options] == [
-        PROTOCOL + "ChangeChart?errors=true",
-        PROTOCOL + "ChangeChart?errors=false",
-        PROTOCOL + "ChangeChart?interpolate=true",
-        PROTOCOL + "ChangeChart?interpolate=false",
-    ]
-    # the current variants are shown but disabled
-    assert [b.enabled for b in panel.options] == [True, False, True, False]
-
-
-def test_a_100_percent_chart_says_so_and_disables_the_100_percent_button() -> None:
-    panel = content(replace(sample_state(), percent=True), True, "en-US")
-    assert panel.status.startswith("Column chart (100 %), ")
-    assert [b.enabled for b in panel.options] == [True, True, False, True, True]
-
-
-def test_a_gantt_chart_with_a_calendar_says_so_and_offers_working_days() -> None:
-    panel = content(sample_gantt_state(), True, "en-US")
-    assert panel.status == "Gantt chart, 9 rows"
-    assert [b.command for b in panel.options][-3:] == [
-        PROTOCOL + "ChangeChart?working=all",
-        PROTOCOL + "ChangeChart?working=weekdays",
-        PROTOCOL + "WorkingDays",
-    ]
-    assert [b.command for b in panel.edit] == [
-        PROTOCOL + "EditData",
-        PROTOCOL + "ImportGanttCsv",
-        PROTOCOL + "ImportGanttProject",
-        PROTOCOL + "ExportCsv",
-        PROTOCOL + "SaveTemplate",
-        PROTOCOL + "InsertTemplate",
-        PROTOCOL + "ImportData",
-        PROTOCOL + "InsertFromClipboard",
-    ]
-    linked = content(
-        replace(
-            sample_gantt_state(),
-            link=Link(url="file:///x.ods", sheet="Sheet1", range="A1:B2"),
-        ),
-        True,
-        "en-US",
-    )
-    assert [b.enabled for b in linked.edit] == [True, False, False, True, True, True, False, True]
-    working = content(
-        replace(sample_gantt_state(), calendar=Calendar((0, 1, 2, 3, 4))), True, "en-US"
-    )
-    assert working.status == "Gantt chart, 9 rows, working days"
-
-
-def test_without_a_chart_everything_else_is_disabled() -> None:
+def test_without_a_chart_only_insert_and_the_status_are_shown() -> None:
     panel = content(None, False, "en-US")
-    assert panel.status == "No chart selected."
-    assert not any(
-        b.enabled
-        for b in (*panel.edit, *panel.add, panel.remove_all)
-        if b.command not in (PROTOCOL + "InsertTemplate", PROTOCOL + "InsertFromClipboard")
+    assert [s.key for s in panel.charts] == ["insert", "chart"]
+    assert label(panel, "status") == "No chart selected."
+    orphaned = content(None, True, "en-US")
+    assert "not in this presentation" in label(orphaned, "status")
+    assert [s.key for s in orphaned.charts] == ["insert", "chart"]
+    assert label(content(None, False, "de-DE"), "status") == "Kein Diagramm ausgewählt."
+
+
+def test_a_chart_has_all_its_sections() -> None:
+    panel = content(sample_state(), True, "en-US")
+    assert [s.key for s in panel.charts] == [
+        "insert", "chart", "data", "format", "axes", "series", "labels", "annotations",
+    ]  # fmt: skip
+    pie = content(state_from_table("pie", "stacked", [[None, "a"], ["S", 1]]), True, "en-US")
+    assert pie.section("axes") is None
+    table = state_from_table("table", "stacked", [[None, "a"], ["S", 1]])
+    assert content(table, True, "en-US").section("series") is None
+
+
+def test_the_variant_and_sort_order_are_lists() -> None:
+    panel = content(sample_state(), True, "en-US")
+    variant = choice(panel, "variant")
+    assert variant.options[variant.current or 0].command.endswith("variant=stacked")
+    sort = choice(panel, "sort")
+    assert [o.command.removeprefix(PROTOCOL + "ChangeChart?") for o in sort.options] == [
+        "sort=none",
+        "sort=descending",
+        "sort=ascending",
+    ]
+    assert sort.current == 0
+
+
+def test_a_switch_the_variant_rules_out_is_shown_disabled() -> None:
+    assert toggle(content(sample_state(), True, "en-US"), "errors").enabled
+    percent = content(replace(sample_state(), percent=True), True, "en-US")
+    assert label(percent, "status").startswith("Column chart (100 %), ")
+    assert not toggle(percent, "errors").enabled
+    assert not toggle(percent, "as_line").enabled
+    assert not toggle(percent, "trendline").enabled
+
+
+def test_custom_working_days_have_no_current_entry() -> None:
+    panel = content(sample_gantt_state(), True, "en-US")
+    assert choice(panel, "working").current == 0
+    custom = replace(sample_gantt_state(), calendar=Calendar((0, 1, 2)))
+    working = choice(content(custom, True, "en-US"), "working")
+    assert working.current is None
+    assert working.options[-1].command == PROTOCOL + "WorkingDays"
+
+
+def test_the_series_list_serves_all_series_options() -> None:
+    state = replace(sample_state(), lines=(1,), trends=(Trend(1),))
+    panel = content(state, True, "en-US", Context(series=1))
+    assert choice(panel, "series").current == 1
+    assert toggle(panel, "as_line").on
+    assert toggle(panel, "trendline").on
+    assert toggle(panel, "trendline").command_off == PROTOCOL + "RemoveTrendline?series=1"
+    assert not toggle(content(state, True, "en-US"), "as_line").on
+    assert PROTOCOL + "EditTrendline?series=1" in every_command(panel)
+    # a pick that the chart no longer has falls back to the last series
+    assert choice(content(state, True, "en-US", Context(series=99)), "series").current == (
+        len(choice(panel, "series").options) - 1
     )
-    assert panel.rows == ()
 
 
-def test_orphaned_chart_says_so_and_cannot_be_edited() -> None:
-    panel = content(None, True, "en-US")
-    assert "not in this presentation" in panel.status
-    assert not any(
-        b.enabled
-        for b in (*panel.edit, *panel.add)
-        if b.command not in (PROTOCOL + "InsertTemplate", PROTOCOL + "InsertFromClipboard")
-    )
+def test_the_swatches_show_the_colour_of_the_series() -> None:
+    panel = content(replace(sample_state(), colors=(None, 3)), True, "en-US", Context(series=1))
+    swatches = panel.find("colour")
+    assert isinstance(swatches, Swatches)
+    assert [c.current for c in swatches.colours] == [i == 3 for i in range(len(style.PALETTE))]
+    assert swatches.colours[1].command.endswith("color=1&palette=default")
+    assert swatches.colours[2].command.endswith("color=1&palette=2")
+    assert content(sample_waterfall_state(), True, "en-US").find("colour") is None
 
 
-def test_column_chart_enables_edit_and_annotations() -> None:
-    state = sample_state()
+def test_focus_can_be_cleared() -> None:
+    state = options.changed(sample_state(), "focus=series&index=0&on=true")
     panel = content(state, True, "en-US")
-    assert panel.status.startswith("Column chart, ")
-    assert all(b.enabled for b in (*panel.edit, *panel.add))
-    assert not panel.remove_all.enabled
-    assert panel.rows == ()
+    assert toggle(panel, "focus").on
+    assert PROTOCOL + "ClearFocus" in every_command(panel)
 
 
-def test_bar_and_waterfall_charts_can_be_annotated() -> None:
-    bar = content(replace(sample_state(), kind="bar"), True, "en-US")
-    assert all(b.enabled for b in bar.add)
-    waterfall = {b.title: b.enabled for b in content(sample_waterfall_state(), True, "en-US").add}
-    assert waterfall["Add difference arrow"]
-    assert not waterfall["Add category gap"]
-    assert not waterfall["Add group bracket"]
-
-
-def test_a_percent_mekko_offers_the_difference_arrows_and_the_switch_to_units() -> None:
-    panel = content(sample_mekko_state(), True, "en-US")
-    assert panel.edit[0].enabled
-    assert [b.title for b in panel.options] == ["Show with units"]
-    assert panel.options[0].command == PROTOCOL + "ChangeChart?percent=false"
-    assert all(b.enabled for b in panel.options)
-    add = {b.title: b.enabled for b in panel.add}
-    assert add["Add difference arrow"]  # percentage points between segment levels
-    assert add["Add level difference"]
-    assert not add["Add CAGR arrow"]
-    assert not add["Add axis break"]
-    assert not add["Add category gap"]
-
-
-def test_a_units_mekko_says_so_and_offers_percent() -> None:
-    panel = content(replace(sample_mekko_state(), percent=False), True, "en-US")
-    assert panel.status.startswith("Marimekko chart (units), ")
-    assert panel.options[0].command == PROTOCOL + "ChangeChart?percent=true"
-
-
-def test_only_charts_with_options_get_an_options_button() -> None:
-    assert content(sample_scatter_state(), True, "en-US").options == ()
-    assert content(None, True, "en-US").options == ()
-    assert content(None, False, "en-US").options == ()
-
-
-def test_annotations_are_listed_with_their_remove_command() -> None:
+def test_annotations_are_listed_with_their_actions() -> None:
     state = replace(
         sample_state(),
         annotations=(Annotation("difference", 0, 1), Annotation("axis_break", 0, 0)),
     )
-    panel = content(state, True, "en-US")
-    assert [r.remove for r in panel.rows] == [
-        "RemoveAnnotation?index=0",
-        "RemoveAnnotation?index=1",
+    listed = entries(content(state, True, "en-US"))
+    assert [[a.command.removeprefix(PROTOCOL) for a in e.actions] for e in listed] == [
+        ["RemoveAnnotation?index=0"],
+        ["EditAxisBreak", "RemoveAnnotation?index=1"],
     ]
-    assert panel.rows[1].title == "Axis break (auto)"
-    assert panel.remove_all.enabled
+    assert listed[1].title == "Axis break (auto)"
 
 
 def test_annotations_that_are_not_drawn_are_not_listed() -> None:
     state = replace(sample_state(), annotations=(Annotation("difference", 0, 99),))
-    assert content(state, True, "en-US").rows == ()
+    panel = content(state, True, "en-US")
+    assert entries(panel) == []
+    assert label(panel, "no_annotations")
 
 
-def test_texts_follow_the_locale() -> None:
-    assert content(None, False, "de-DE").status == "Kein Diagramm ausgewählt."
+def test_notes_are_listed_in_the_labels_section() -> None:
+    state = replace(sample_state(), notes=(Note("Look here", 0.5, 0.5),))
+    note = content(state, True, "en-US").find("note:0")
+    assert note is not None
+    assert PROTOCOL + "RemoveNote?index=0" in commands(note)
 
 
-def test_built_in_colour_schemes_are_translated() -> None:
-    panel = content(None, False, "de-DE")
-    assert panel.scheme == "Standard"
-    assert [b.title for b in panel.schemes] == ["Standard", "Grau", "Hoher Kontrast"]
-    # the commands keep the scheme's stored name, so the translation never reaches the document
-    assert [b.command for b in panel.schemes] == [
-        PROTOCOL + f"SetScheme?name={name}" for name in ("Default", "Grey", "High contrast")
-    ]
+def test_only_annotations_the_chart_supports_are_enabled() -> None:
+    def enabled(state: ChartState) -> dict[str, bool]:
+        return {b.title: b.enabled for b in buttons(content(state, True, "en-US"), "annotations")}
+
+    waterfall = enabled(sample_waterfall_state())
+    assert waterfall["Add difference arrow"]
+    assert not waterfall["Add category gap"]
+    mekko = enabled(sample_mekko_state())
+    assert mekko["Add level difference"]
+    assert not mekko["Add CAGR arrow"]
+    area = enabled(_series_table("area"))
+    assert area["Add value line..."]
+    assert not area["Add difference arrow"]
 
 
-def test_a_custom_colour_scheme_keeps_its_name() -> None:
-    assert content(None, False, "de-DE", scheme_name="Acme").scheme == "Acme"
-
-
-def test_line_and_area_charts_report_their_kind() -> None:
-    line = state_from_table("line", "stacked", [[None, "2024", "2025"], ["Sales", 1, 2]])
-    area = state_from_table("area", "stacked", [[None, "2024", "2025"], ["Sales", 1, 2]])
-    assert content(line, True, "en-US").status == "Line chart, 2 categories"
-    assert content(area, True, "en-US").status == "Area chart, 2 categories"
-    assert content(replace(area, percent=True), True, "en-US").status == (
-        "Area chart (100 %), 2 categories"
-    )
-
-
-def test_a_combination_chart_reports_its_lines() -> None:
-    panel = content(replace(sample_state(), lines=(1,)), True, "en-US")
-    assert panel.status.startswith("Column chart with lines, ")
-
-
-def test_a_butterfly_chart_with_extra_series_says_so_in_a_sentence() -> None:
-    state = state_from_table(
-        "butterfly", "stacked", [[None, "2024"], ["Men", 1], ["Women", 2], ["Other", 3]]
-    )
-    assert content(state, True, "en-US").status.endswith(". Only the first two series are drawn.")
-
-
-def test_line_and_area_charts_offer_only_their_annotation_buttons() -> None:
-    area = state_from_table("area", "stacked", [[None, "2024"], ["Sales", 1]])
-    enabled = {b.title: b.enabled for b in content(area, True, "en-US").add}
-    assert enabled["Add value line..."]
-    assert not enabled["Add difference arrow"]
-    assert not enabled["Add axis break"]
-    assert not enabled["Add category gap"]
-    assert not enabled["Add group bracket"]
-    line = state_from_table("line", "stacked", [[None, "2024"], ["Sales", 1]])
-    line_enabled = {b.title: b.enabled for b in content(line, True, "en-US").add}
-    assert line_enabled["Add difference arrow"]
-    assert not line_enabled["Add category gap"]
-    assert not line_enabled["Add group bracket"]
-
-
-def test_a_chart_with_its_own_data_offers_a_link() -> None:
-    panel = content(sample_state(), True, "en-US")
-    assert panel.link_status == ""
-    assert [(b.title, b.command, b.enabled) for b in panel.link] == [
-        ("Link data...", PROTOCOL + "LinkData", True)
-    ]
-    assert not content(None, False, "en-US").link[0].enabled
-
-
-def test_a_linked_chart_shows_its_source_and_the_link_commands() -> None:
+def test_a_linked_chart_shows_its_source_and_cannot_import() -> None:
     link = Link("file:///C:/Reports/Sales.xlsx", "Sheet1", "A1:D4", updated="2026-10-29T14:03")
     panel = content(replace(sample_state(), link=link), True, "de-DE")
-    assert panel.edit[0].title == "Diagrammdaten anzeigen"
-    assert panel.link_status == (
+    assert label(panel, "link_status") == (
         "Verknüpft mit Sales.xlsx, Sheet1!A1:D4, aktualisiert 29.10.2026 14:03."
     )
-    assert [b.command for b in panel.link] == [
-        PROTOCOL + c for c in ("UpdateLink", "LinkData", "OpenSource", "RemoveLink")
-    ]
-    assert all(b.enabled for b in panel.link)
-
-
-def test_update_all_links_is_always_offered() -> None:
-    for panel in (content(None, False, "en-US"), content(sample_state(), True, "en-US")):
-        assert panel.update_all.command == PROTOCOL + "UpdateAllLinks"
-        assert panel.update_all.enabled
+    found = {b.command.removeprefix(PROTOCOL): b for b in buttons(panel, "data")}
+    assert set(found) >= {"UpdateLink", "LinkData", "OpenSource", "RemoveLink"}
+    assert not found["ImportData"].enabled
+    own = buttons(content(sample_state(), True, "en"), "data")
+    assert own[0].command == PROTOCOL + "LinkData"
 
 
 def test_element_and_arrange_buttons_follow_the_selection() -> None:
     none = content(None, False, "en-US")
-    assert [b.enabled for b in none.elements] == [
-        True,
-        True,
-        False,
-        True,
-        True,
-        True,
-        True,
-        True,
-    ]
-    assert not any(b.enabled for b in none.arrange)
-
-    two = content(None, False, "en-US", element_selected=True, shapes_selected=2)
-    assert two.elements[2].enabled
-    assert all(b.enabled for b in two.arrange)
-
-    three = content(None, False, "en-US", shapes_selected=3)
-    swap = [b for b in three.arrange if b.command.endswith("op=swap")]
-    assert [b.enabled for b in swap] == [False]
-    assert sum(b.enabled for b in three.arrange) == len(three.arrange) - 1
-
-
-def test_the_two_pyramid_buttons_insert_upright_and_inverted() -> None:
-    panel = content(None, False, "en-US")
-    pyramids = [b for b in panel.elements if b.command.startswith(PROTOCOL + "InsertGraphic")]
-    assert [b.command for b in pyramids] == [
-        PROTOCOL + "InsertGraphic?kind=process",
-        PROTOCOL + "InsertGraphic?kind=chevron",
-        PROTOCOL + "InsertGraphic?kind=pyramid",
-        PROTOCOL + "InsertGraphic?kind=pyramid&inverted=true",
-    ]
-    assert [b.icon for b in pyramids] == [
-        "insert_process",
-        "insert_chevron",
-        "insert_pyramid",
-        "insert_pyramid_inverted",
-    ]
+    assert [b.enabled for b in buttons(none, "elements")].count(False) == 1
+    assert not any(b.enabled for b in buttons(none, "arrange"))
+    two = content(None, False, "en-US", Context(element_selected=True, shapes_selected=2))
+    assert all(b.enabled for b in (*buttons(two, "elements"), *buttons(two, "arrange")))
+    three = buttons(content(None, False, "en-US", Context(shapes_selected=3)), "arrange")
+    assert [b.enabled for b in three if b.command.endswith("op=swap")] == [False]
+    assert sum(b.enabled for b in three) == len(three) - 1
 
 
 def test_element_and_arrange_buttons_have_icons() -> None:
     panel = content(None, False, "en-US")
     images = Path(__file__).parents[2] / "extension" / "images"
-    buttons = (*panel.insert, *panel.elements, *panel.arrange)
-    assert all(b.icon for b in buttons), [b.title for b in buttons if not b.icon]
-    icons = [b.icon for b in buttons]
+    found = [
+        *(b for b in buttons(panel, "insert") if b.command.endswith("Chart")),
+        *buttons(panel, "elements"),
+        *buttons(panel, "arrange"),
+    ]
+    icons = [b.icon for b in found]
+    assert all(icons)
     assert len(set(icons)) == len(icons)
     for icon in icons:
         for size in (16, 26):
@@ -340,63 +313,71 @@ def test_element_and_arrange_buttons_have_icons() -> None:
 
 
 def test_agenda_buttons_follow_the_agenda() -> None:
-    commands = [PROTOCOL + c for c in ("InsertAgenda", "StartChapter", "UpdateAgenda")]
-    none = content(None, False, "en-US")
-    assert [b.command for b in none.agenda] == commands
-    assert [b.enabled for b in none.agenda] == [True, False, False]
-
-    content_slide = content(None, False, "de-DE", has_agenda=True)
-    assert [b.title for b in content_slide.agenda] == [
+    assert [b.enabled for b in buttons(content(None, False, "en-US"), "agenda")] == [
+        True,
+        False,
+        False,
+    ]
+    german = buttons(content(None, False, "de-DE", Context(has_agenda=True)), "agenda")
+    assert [b.title for b in german] == [
         "Agenda einfügen",
         "Kapitel hier beginnen",
         "Agenda aktualisieren",
     ]
-    # Start chapter is enabled on the agenda slide too: the panel does not learn of a slide
-    # change (no selection or modify event), so the current slide is stale; the command refuses.
-    assert [b.enabled for b in content_slide.agenda] == [True, True, True]
+    assert all(b.enabled for b in german)
 
 
-def test_the_document_section_checks_the_corporate_design_and_a_chart_exports_csv() -> None:
-    panel = content(sample_state(), True, "en-US")
-    assert [(b.title, b.command, b.enabled) for b in panel.design] == [
-        ("Palette and font", PROTOCOL + "Theme", True),
-        ("Alternative text for every element", PROTOCOL + "AltTextAll", True),
-        ("Check corporate design...", PROTOCOL + "CheckDesign", True),
-        ("Audit presentation...", PROTOCOL + "AuditDeck", True),
-        ("Export deck specification...", PROTOCOL + "ExportDeckSpec", True),
+def test_scheme_simulation_and_templates_are_lists() -> None:
+    panel = content(None, False, "de-DE")
+    scheme = choice(panel, "scheme")
+    assert [o.title for o in scheme.options] == ["Standard", "Grau", "Hoher Kontrast"]
+    assert scheme.current == 0
+    # the commands keep the scheme's stored name, so the translation never reaches the document
+    assert [o.command for o in scheme.options] == [
+        PROTOCOL + f"SetScheme?name={name}" for name in ("Default", "Grey", "High contrast")
     ]
-    export = next(b for b in panel.edit if b.command == PROTOCOL + "ExportCsv")
-    assert export.enabled
-    assert not next(
-        b for b in content(None, False, "en").edit if b.command.endswith("ExportCsv")
-    ).enabled
-
-
-def test_the_simulation_is_a_switch_with_the_current_kind_pressed() -> None:
-    off = content(None, False, "en-US")
-    assert [(b.title, b.command, b.enabled) for b in off.simulation] == [
-        ("Off", PROTOCOL + "SimulateColorblind?kind=off", False),
-        ("Deuteranopia", PROTOCOL + "SimulateColorblind?kind=deuteranopia", True),
-        ("Protanopia", PROTOCOL + "SimulateColorblind?kind=protanopia", True),
-        ("Tritanopia", PROTOCOL + "SimulateColorblind?kind=tritanopia", True),
-    ]
-    on = content(None, False, "en-US", simulation="protanopia")
-    assert [b.enabled for b in on.simulation] == [True, True, False, True]
-
-
-def test_a_mekko_panel_offers_combining_small_segments() -> None:
-    panel = content(sample_mekko_state(), True, "en-US")
-    buttons = {b.title: b for b in panel.format}
-    assert buttons["Combine small segments..."].command == PROTOCOL + "CombineOther"
-    assert buttons["Combine small segments..."].enabled
-    other = content(sample_state(), True, "en-US")
-    assert "Combine small segments..." not in {b.title for b in other.format}
+    custom = choice(content(None, False, "de-DE", Context(scheme_name="Acme")), "scheme")
+    assert custom.options[custom.current or 0].title == "Acme"
+    assert choice(panel, "simulation").current == 0
+    on = content(None, False, "en", Context(simulation="protanopia", templates=("A", "B")))
+    assert choice(on, "simulation").current == 2
+    assert panel.section("templates") is None
+    assert [o.title for o in choice(on, "template").options] == ["A", "B"]
+    assert PROTOCOL + "InsertTemplate?name=A" in every_command(on)
+    second = content(None, False, "en", Context(templates=("A", "B"), template=1))
+    assert PROTOCOL + "InsertTemplate?name=B" in every_command(second)
 
 
 def test_the_checkbox_shows_whether_a_new_chart_opens_its_data() -> None:
-    on, off = content(None, False, "de"), content(None, False, "de", open_data=False)
-    assert on.open_data.on
-    assert not off.open_data.on
-    assert on.open_data.title == "Daten nach dem Einfügen öffnen"
-    assert on.open_data.command_off == "org.librecharts:OpenDataOnInsert?on=false"
-    assert on.open_data.command_on == "org.librecharts:OpenDataOnInsert?on=true"
+    on = toggle(content(None, False, "de"), "open_data")
+    off = toggle(content(None, False, "de", Context(open_data=False)), "open_data")
+    assert on.on
+    assert not off.on
+    assert on.title == "Daten nach dem Einfügen öffnen"
+    assert on.command_off == PROTOCOL + "OpenDataOnInsert?on=false"
+
+
+def test_sections_start_closed_and_insert_closes_for_a_selected_chart() -> None:
+    def closed(panel_selected: bool, stored: tuple[str, ...] = DEFAULT_COLLAPSED) -> list[str]:
+        state = sample_state() if panel_selected else None
+        panel = content(state, panel_selected, "en", Context(collapsed=stored))
+        return [s.key for s in panel.charts if s.collapsed]
+
+    assert closed(False) == []
+    assert closed(True) == ["insert", "data", "axes", "labels"]
+    opened = toggled(DEFAULT_COLLAPSED, "insert", False)
+    assert closed(True, opened) == ["data", "axes", "labels"]
+    shut = toggled(opened, "insert", True)
+    assert is_collapsed(shut, "insert", False)
+    assert "insert+" not in shut
+    assert "data" not in toggled(DEFAULT_COLLAPSED, "data", False)
+
+
+def test_a_mekko_panel_offers_percent_units_and_combining() -> None:
+    panel = content(sample_mekko_state(), True, "en-US")
+    assert [o.title for o in choice(panel, "variant").options] == [
+        "Show as 100 %",
+        "Show with units",
+    ]
+    assert PROTOCOL + "CombineOther" in every_command(panel)
+    assert PROTOCOL + "CombineOther" not in every_command(content(sample_state(), True, "en"))

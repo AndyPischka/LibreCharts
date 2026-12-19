@@ -31,6 +31,7 @@ from librecharts.core.primitives import (
     Text,
     bounds,
 )
+from tests.core.panel_views import buttons
 
 WIDTH, HEIGHT = 24000.0, 12000.0
 
@@ -384,7 +385,8 @@ def test_a_hidden_label_shows_nothing_but_keeps_its_text() -> None:
 
 def test_the_panel_offers_to_move_labels_and_to_reset_moved_ones() -> None:
     def format_commands(state: ChartState | None, usable: bool = True) -> list[str]:
-        return [b.command.removeprefix(PROTOCOL) for b in content(state, usable, "en-US").format]
+        panel = content(state, usable, "en-US")
+        return [b.command.removeprefix(PROTOCOL) for b in buttons(panel, "labels")]
 
     assert "MoveLabels" in format_commands(sample_state())
     assert "ResetLabels" not in format_commands(sample_state())
@@ -394,6 +396,6 @@ def test_the_panel_offers_to_move_labels_and_to_reset_moved_ones() -> None:
     assert {"SetLabel", "SetLabelText", "ResetLabel"} <= set(commands)
     assert "MoveLabels" not in format_commands(sample_gantt_state())
     assert "MoveLabels" not in format_commands(None)
-    buttons = {b.command.removeprefix(PROTOCOL): b for b in content(moved, False, "de-DE").format}
-    assert not buttons["MoveLabels"].enabled  # an orphaned chart cannot be edited
-    assert buttons["MoveLabels"].title == "Beschriftungen verschieben"
+    german = content(moved, True, "de-DE")
+    titles = {b.command.removeprefix(PROTOCOL): b.title for b in buttons(german, "labels")}
+    assert titles["MoveLabels"] == "Beschriftungen verschieben"

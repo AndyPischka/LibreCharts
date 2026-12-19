@@ -300,7 +300,7 @@ def _colour_menu(
     if state.kind == "waterfall":  # its colours mean increase, decrease and total, not series
         return MenuItem(text("menu_series_color", locale))
     series_items: list[MenuItem] = []
-    for index, name in enumerate(_series_names(state, data, locale)):
+    for index, name in enumerate(series_names(state, data, locale)):
         current = state.colors[index] if index < len(state.colors) else None
         entries: list[MenuItem] = []
         if current is not None:
@@ -323,7 +323,7 @@ def _colour_menu(
     return MenuItem(text("menu_series_color", locale), children=tuple(series_items))
 
 
-def _series_names(state: ChartState, data: ChartData, locale: str) -> list[str]:
+def series_names(state: ChartState, data: ChartData, locale: str) -> list[str]:
     """What gets its own colour: the series, on a scatter chart the groups, on a Gantt chart the
     phases (all bars, if there is no phase)."""
     if state.kind == "scatter":
@@ -353,7 +353,7 @@ def _focus_menu(state: ChartState, data: ChartData, locale: str) -> MenuItem:
     """The "Focus" submenu: series and categories to emphasise, plus clearing (M22)."""
     focus = state.focus
     entries: list[MenuItem] = []
-    for index, name in enumerate(_series_names(state, data, locale)):
+    for index, name in enumerate(series_names(state, data, locale)):
         selected = focus is not None and index in focus.series
         entries.append(
             MenuItem(
@@ -448,17 +448,22 @@ def _format_menu(state: ChartState, locale: str) -> MenuItem:
     if formats.supports(state, "axis_min"):
         entries.append(_command("menu_axis_dialog", "Axes", locale))
     if state.kind in ("line", "scatter", "column") and not state.percent:
+        names = series_names(state, notes.measured(state), locale)
         trend_items: list[MenuItem] = [
             MenuItem(
-                text("menu_add_trendline", locale),
+                text("menu_add_trendline_for", locale, name=name),
                 PROTOCOL + f"AddTrendline?series={index}",
             )
-            for index in range(len(_series_names(state, notes.measured(state), locale)))
+            for index, name in enumerate(names)
             if all(trend.series != index for trend in state.trends)
         ]
         trend_items += [
-            _command("menu_remove_trendline", f"RemoveTrendline?series={trend.series}", locale)
+            MenuItem(
+                text("menu_remove_trendline_for", locale, name=names[trend.series]),
+                PROTOCOL + f"RemoveTrendline?series={trend.series}",
+            )
             for trend in state.trends
+            if trend.series < len(names)
         ]
         entries.append(MenuItem(text("menu_trendlines", locale), children=tuple(trend_items)))
     return MenuItem(text("menu_format", locale), children=tuple(entries))

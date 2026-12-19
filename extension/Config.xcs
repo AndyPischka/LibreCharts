@@ -23,5 +23,12 @@
       </info>
       <value/>
     </prop>
+    <prop oor:name="CollapsedSections" oor:type="oor:string-list" oor:nillable="false">
+      <info>
+        <desc>Sections of the sidebar that are shown closed; "insert+" means that the user opened
+        Insert, which otherwise closes while a chart is selected.</desc>
+      </info>
+      <value>data axes labels</value>
+    </prop>
   </component>
 </oor:component-schema>

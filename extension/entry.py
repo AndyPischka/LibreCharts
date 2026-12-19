@@ -186,6 +186,8 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.axes(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("AddTrendline"):
                 commands.add_trendline(self.ctx, self.frame, _query(url))
+            elif url.Path.startswith("EditTrendline"):
+                commands.edit_trendline(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("RemoveTrendline"):
                 commands.remove_trendline(self.ctx, self.frame, _query(url))
             elif url.Path == "SameScale":
