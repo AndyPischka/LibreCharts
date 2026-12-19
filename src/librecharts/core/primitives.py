@@ -31,6 +31,7 @@ BACKGROUND = -1  # Rect.series of gaps cut into other shapes (axis breaks): slid
 SHADE = -2  # Rect.series of a light band behind the data (Gantt time units)
 POSITIVE = -3  # Polyline.series of a check mark's tick: a fixed "good" colour (slide elements)
 NEGATIVE = -4  # Polyline.series of a check mark's cross: a fixed "bad" colour
+NEUTRAL = -5  # Rect.series/Text.fill of an "Other" segment (M34): the scheme's neutral colour
 
 
 @dataclass(frozen=True, slots=True)

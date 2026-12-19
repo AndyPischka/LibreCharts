@@ -22,6 +22,7 @@ from librecharts.core.gantt import serial
 from librecharts.core.layout.common import format_value
 from librecharts.core.messages import text
 from librecharts.core.model import Annotation, ChartState, ValueLineMode
+from librecharts.core.other import parse_threshold
 from librecharts.core.value_line import check, check_date, date_input
 from librecharts.lo import chart, store, ui
 
@@ -54,6 +55,13 @@ def request_value_line(
     key = f"{frame.getController().getModel().RuntimeUID}:value_line"
     if key not in _requests:
         _requests[key] = _ValueLineRequest(key, ctx, frame, group, state, index)
+
+
+def request_other(ctx: Any, frame: Any, group: Any, state: ChartState) -> None:
+    """Ask for the *Other* threshold of the Mekko chart in ``group``, then store the answer."""
+    key = f"{frame.getController().getModel().RuntimeUID}:other"
+    if key not in _requests:
+        _requests[key] = _OtherRequest(key, ctx, frame, group, state)
 
 
 class _Request(unohelper.Base, XCallback):
@@ -137,6 +145,22 @@ class _ValueLineRequest(_Request):
                 *state.annotations[self.index + 1 :],
             )
             chart.redraw(doc, self.group, replace(state, annotations=notes))
+
+
+class _OtherRequest(_Request):
+    def answer(self) -> None:
+        state = self.current()
+        if state is None:
+            return
+        locale = ui.ui_locale(self.ctx)
+        choice = ask_other(self.ctx, self.frame, state, locale)
+        if isinstance(choice, _Cancelled):
+            return
+        chart.redraw(
+            self.frame.getController().getModel(),
+            self.group,
+            replace(state, other_threshold=choice),
+        )
 
 
 def ask_number(ctx: Any, frame: Any, state: ChartState, locale: str) -> Any | None:
@@ -238,6 +262,32 @@ class _Cancelled:
 CANCELLED = _Cancelled()
 
 
+def ask_other(ctx: Any, frame: Any, state: ChartState, locale: str) -> float | _Cancelled | None:
+    """Show the *Other*-threshold dialog (M34); the threshold, ``None`` for off, or CANCELLED."""
+    current = state.other_threshold
+    builder = _Builder(ctx, frame, text("other_title", locale), 220, 92, locale)
+    builder.label("other_threshold_label", 10, 10, 200, 10)
+    builder.edit("value", 10, 22, 90, 12, "0" if current is None else f"{current:g}")
+    dialog = builder.finish("other", top=48)
+    outcome: list[Any] = []
+    dialog.getControl("ok").addActionListener(
+        _OkListener(dialog, locale, outcome, lambda: _other_outcome(dialog))
+    )
+    try:
+        dialog.execute()
+    finally:
+        dialog.dispose()
+    return outcome[0] if outcome else CANCELLED
+
+
+def _other_outcome(dialog: Any) -> Any:
+    """The dialog's answer; the error message key if the threshold field is bad."""
+    try:
+        return parse_threshold(dialog.getControl("value").getText())
+    except ValueError:
+        return "other_threshold_invalid"
+
+
 def _value_line_outcome(dialog: Any) -> tuple[ValueLineMode | None, float | None] | str:
     """The dialog's answer as ``(mode, value)``; an error message key if the value field is bad."""
     if dialog.getControl("median").getState():
@@ -282,6 +332,7 @@ _MESSAGES = frozenset(
         "format_separator_invalid",
         "value_line_not_a_number",
         "date_line_invalid",
+        "other_threshold_invalid",
     }
 )
 

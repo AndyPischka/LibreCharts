@@ -36,7 +36,7 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 |---|---|
 | `model.py` | `ChartState`: the persisted description of a chart (raw cells, evaluated values, kind, grouping, annotations with their end series and bracket text, Mekko/100 % option `percent`, category `sort`, `format`, Gantt working `calendar`, line series `lines`/`secondary`, series palette overrides `colors`, same-scale group `scale_group`, data `link`, moved-label offsets `labels`, schema version) |
 | `format.py` | Chart format options: defaults for a new chart, `ChangeFormat` arguments, which chart kind supports what, number-format parsing and validation, locale rules, `apply` for "copy chart format" (ADR 0014) |
-| `style.py` | Colour schemes (palette, text, line, background, font), the built-ins, scheme JSON and the black/white text colour for a fill by WCAG relative luminance; hatch and dash patterns by series index (ADRs 0014, 0016, 0030) |
+| `style.py` | Colour schemes (palette, text, line, background, the neutral colour of an *Other* segment, font), the built-ins, scheme JSON and the black/white text colour for a fill by WCAG relative luminance; hatch and dash patterns by series index (ADRs 0014, 0016, 0030, 0043) |
 | `samescale.py` | Same-scale groups: orientation, joinability, the natural length per value unit of every layout and the smallest common one (ADR 0017) |
 | `value_line.py` | Value lines: the average or median of a chart, the level a line marks, validation of the dialog's value or date (Gantt date lines) |
 | `annotations.py` | Which annotations a chart kind supports, the values and labels of arrows (between series, in percentage points on share charts), the bracket label check, command arguments (ADRs 0010, 0024) |
@@ -60,7 +60,7 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `locale_format.py` | Numeric dates per language: `30.06.2026`, `30/06/2026` or ISO (ADR 0031) |
 | `datasheet.py` | Data sheet conventions: cell grid -> `ChartData` (categories, series), row-paired grids for floating bars and error bars (`ranged`/`errored`); sample data |
 | `scale.py` | "Nice" value axis ranges |
-| `primitives.py` | `Rect`, `Line`, `Polyline`, `Polygon`, `Marker`, `Bubble`, `Text`: layout output in 1/100 mm, styling left to the renderer (`BACKGROUND` and `SHADE` fills, bold `heading` text) |
+| `primitives.py` | `Rect`, `Line`, `Polyline`, `Polygon`, `Marker`, `Bubble`, `Text`: layout output in 1/100 mm, styling left to the renderer (`BACKGROUND`, `SHADE` and `NEUTRAL` fills, bold `heading` text) |
 | `elements.py` | Harvey ball and check mark names (state in the group name, ending in a letter), the cycle of states and the primitives of each (ADR 0021) |
 | `arrange.py` | Geometry of same width / height / size, grid and swap on rectangles |
 | `agenda.py` | The agenda: list shape names, chapters and their JSON, titles from the main slide's text, reconciling edits, what *Insert agenda*, *Start chapter here* and *Update agenda* change, the numbered and highlighted list lines (ADR 0022) |
@@ -79,7 +79,8 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `layout/butterfly.py` | Two series as bars mirrored around a band of category names, one common scale, optional axis and gridlines |
 | `waterfall.py` | Waterfall data sheet rules (value row, "Total" marker row; stacked: more value rows) -> steps with running totals and per-row segments |
 | `layout/waterfall.py` | Steps -> floating bars, totals, connectors and signed labels, stacked segments, and the horizontal (bar-oriented) variant |
-| `mekko.py` | Mekko data sheet rules (optional "Width" row, negatives ignored) -> segments, column widths and the segment values an annotation measures (ADR 0024) |
+| `mekko.py` | Mekko data sheet rules (optional "Width" row, negatives ignored) -> segments, column widths and the segment values an annotation measures (ADR 0024); `display` adds the *Other* combining of M34 and remaps the annotations (ADR 0043) |
+| `other.py` | Combining small series into one *Other* series for display: the pure `with_other` transformation, the annotation remap and the threshold parsing (M34, ADR 0043) |
 | `layout/mekko.py` | Variable-width columns, 100 % high (percent) or scaled by their sums (units); value, total and width labels, series names, difference and CAGR arrows over segment levels; `mekko_at` |
 | `layout/common.py` | Number format, value axis and gridlines, series labels and legend, value-line lanes shared by the layouts |
 | `layout/chart.py` | `layout_chart(state, w, h, length_per_unit=None)`: applies sorting, picks the layout by chart kind, passes the shared scale of a same-scale group (ADR 0017) and applies the label offsets |
@@ -145,7 +146,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `axisdialog.py` | The axis break dialog (modal, built in code); asks, then adds or changes the break |
 | `calendardialog.py` | The working-days dialog of a Gantt chart (modal, built in code): weekdays and holidays; validation in `core/calendar.py` (M17) |
 | `textdialog.py` | The group bracket label dialog (modal, built in code); asks for the text after the picks and for *Change text...* |
-| `formatdialog.py` | The number-format and value-line dialogs (modal, built in code); validation lives in `core/format.py` and `core/value_line.py` |
+| `formatdialog.py` | The number-format, value-line and *Other*-threshold dialogs (modal, built in code); validation lives in `core/format.py`, `core/value_line.py` and `core/other.py` |
 | `pick.py` | Pick mode: enters the chart group, turns selected shapes into an annotation; a group bracket asks for its label (ADRs 0010, 0024) |
 | `sidebar.py` | The two LibreCharts sidebar panels (charts, presentation): window with buttons, follows selection and document (ADR 0011, 0041) |
 | `contextmenu.py` | One interceptor per presentation: the LibreCharts submenu in a chart's context menu |

@@ -403,6 +403,8 @@ def _format(state: ChartState | None, usable: bool, locale: str) -> tuple[Button
         buttons += (_button("menu_focus_clear", "ClearFocus", "", locale, usable),)
     if formats.supports(state, "number_format"):
         buttons += (_button("menu_number_format", "NumberFormat", "", locale, usable),)
+    if state.kind == "mekko":
+        buttons += (_button("menu_combine_other", "CombineOther", "", locale, usable),)
     if state.kind == "table":
         buttons += (_button("table_options_title", "TableOptions", "", locale, usable),)
     if state.kind == "matrix":

@@ -16,7 +16,7 @@ from typing import Literal
 
 from librecharts.core.layout import area, bar, butterfly, column, line, mekko, waterfall
 from librecharts.core.layout.chart import display_data, display_errored, display_range
-from librecharts.core.mekko import parse_mekko
+from librecharts.core.mekko import display as display_mekko
 from librecharts.core.model import ChartState
 from librecharts.core.waterfall import parse_waterfall
 
@@ -69,8 +69,9 @@ def natural_length_per_unit(state: ChartState, width: float, height: float) -> f
             state.horizontal,
         )
     if state.kind == "mekko":
+        data, annotations = display_mekko(state)
         return mekko.natural_length_per_unit(
-            parse_mekko(state), width, height, state.percent, state.format, state.annotations
+            data, width, height, state.percent, state.format, annotations
         )
     data, annotations = display_data(state)
     bases: tuple[tuple[float | None, ...], ...] | None = None

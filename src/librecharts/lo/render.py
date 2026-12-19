@@ -21,6 +21,7 @@ from librecharts.core.primitives import (
     BACKGROUND,
     MARKER_SIZE,
     NEGATIVE,
+    NEUTRAL,
     POSITIVE,
     SHADE,
     Bubble,
@@ -81,7 +82,9 @@ class Look:
     size_override: float | None = None  # per-chart font size (M22)
 
     def color(self, series: int) -> int:
-        """The fill colour of a series index."""
+        """The fill colour of a series index; an *Other* segment takes the neutral colour."""
+        if series == NEUTRAL:
+            return self.scheme.neutral
         return self.scheme.color(series, self.colors)
 
     def muted(self, color: int) -> int:

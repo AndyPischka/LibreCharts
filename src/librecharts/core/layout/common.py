@@ -198,22 +198,31 @@ def legend_insets(fmt: Format | None = None) -> tuple[float, float, float, float
 
 
 def legend(
-    names: Sequence[str], width: float, position: str = "top", height: float = 0.0
+    names: Sequence[str],
+    width: float,
+    position: str = "top",
+    height: float = 0.0,
+    tags: Sequence[int] | None = None,
 ) -> list[Primitive]:
     """A legend in ``position``: horizontal above or below the plot, or a vertical column.
 
     The caller reserves the band with :func:`legend_insets`; ``width`` and ``height`` are the full
-    chart box, so the legend lands on the correct edge.
+    chart box, so the legend lands on the correct edge. ``tags`` overrides the series index of
+    each swatch (an *Other* entry passes ``NEUTRAL`` for the scheme's neutral colour, M34).
     """
     if not names:
         return []
+
+    def tag(i: int) -> int:
+        return tags[i] if tags is not None else i
+
     if position in ("left", "right"):
         x = 0.0 if position == "left" else width - LEGEND_COLUMN
         row = min(LEGEND_ROW, height / len(names)) if height else LEGEND_ROW
         out: list[Primitive] = []
         for i, name in enumerate(names):
             top = i * row + (row - SWATCH) / 2
-            out.append(Rect(x, top, SWATCH, SWATCH, i))
+            out.append(Rect(x, top, SWATCH, SWATCH, tag(i)))
             out.append(
                 Text(
                     x + SWATCH + SWATCH_GAP,
@@ -235,7 +244,7 @@ def legend(
     out = []
     for i, name in enumerate(names):
         x = i * entry
-        out.append(Rect(x, top, SWATCH, SWATCH, i))
+        out.append(Rect(x, top, SWATCH, SWATCH, tag(i)))
         out.append(
             Text(
                 x + SWATCH + SWATCH_GAP,

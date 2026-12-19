@@ -7,9 +7,10 @@ like the chart's labels and in the chart's own language. Pure Python, no UNO.
 
 from __future__ import annotations
 
-from librecharts.core.datasheet import parse
+from librecharts.core.datasheet import ChartData, parse
 from librecharts.core.gantt import parse_gantt
 from librecharts.core.layout.common import format_value
+from librecharts.core.mekko import display as display_mekko
 from librecharts.core.messages import text
 from librecharts.core.model import ChartState, Format
 from librecharts.core.scatter import parse_scatter
@@ -53,8 +54,11 @@ def description(state: ChartState) -> str:
         lines = _scatter(state, kind)
     elif state.kind == "gantt":
         lines = _gantt(state, kind)
+    elif state.kind == "mekko":
+        # what you see: the displayed series, with small ones combined into *Other* (M34)
+        lines = _series(display_mekko(state)[0].data, state, kind)
     else:
-        lines = _series(state, kind)
+        lines = _series(parse(state), state, kind)
     if lines is None:
         return text("alt_no_data", language, kind=kind)
     if state.format.axis_title:
@@ -75,8 +79,7 @@ def description(state: ChartState) -> str:
     return _cut(" ".join(lines))
 
 
-def _series(state: ChartState, kind: str) -> list[str] | None:
-    data = parse(state)
+def _series(data: ChartData, state: ChartState, kind: str) -> list[str] | None:
     if not data.categories or not data.series:
         return None
     fmt = state.format

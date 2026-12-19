@@ -234,6 +234,26 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Show as 100 %",
         "de": "Als 100 % anzeigen",
     },
+    "menu_combine_other": {
+        "en": "Combine small segments...",
+        "de": "Kleine Segmente zusammenfassen...",
+    },
+    "other_title": {
+        "en": "Combine small segments",
+        "de": "Kleine Segmente zusammenfassen",
+    },
+    "other_threshold_label": {
+        "en": "Combine series below this share of every column, in percent (0 = off):",
+        "de": "Serien unter diesem Anteil jeder Spalte zusammenfassen, in Prozent (0 = aus):",
+    },
+    "other_threshold_invalid": {
+        "en": "Enter a number from 0 to 100.",
+        "de": "Geben Sie eine Zahl von 0 bis 100 ein.",
+    },
+    "other_series": {
+        "en": "Other",
+        "de": "Sonstige",
+    },
     "menu_stacked": {
         "en": "Show stacked",
         "de": "Gestapelt anzeigen",

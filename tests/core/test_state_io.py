@@ -553,3 +553,34 @@ def test_round_trip_preserves_label_offsets() -> None:
         )
     )
     assert from_json(to_json(state)) == state
+
+
+def test_round_trip_preserves_the_other_threshold() -> None:
+    state = make_state(kind="mekko", other_threshold=5.0)
+    restored = from_json(to_json(state))
+    assert restored == state
+    assert restored.other_threshold == 5.0
+
+
+def test_version_22_states_get_no_other_threshold() -> None:
+    raw = valid_raw()
+    del raw["other_threshold"]
+    raw["v"] = 22
+    restored = from_json(json.dumps(raw))
+    assert restored.version == SCHEMA_VERSION
+    assert restored.other_threshold is None
+
+
+def test_a_current_state_without_the_other_threshold_is_rejected() -> None:
+    raw = valid_raw()
+    del raw["other_threshold"]
+    with pytest.raises(StateError, match="other_threshold"):
+        from_json(json.dumps(raw))
+
+
+@pytest.mark.parametrize("value", ["5", True, [5], 0, -1, 101, 1e999])
+def test_invalid_other_thresholds_are_rejected(value: object) -> None:
+    raw = valid_raw()
+    raw["other_threshold"] = value
+    with pytest.raises(StateError):
+        from_json(json.dumps(raw))

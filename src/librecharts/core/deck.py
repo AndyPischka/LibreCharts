@@ -62,6 +62,7 @@ _CHART_KEYS = frozenset(
         "format",
         "calendar",
         "interpolate",
+        "other_threshold",
     }
 )
 _FLAGS = (
@@ -224,6 +225,8 @@ def chart_state(
         options["colors"] = _colors(raw["colors"])
     if "calendar" in raw:
         options["calendar"] = _calendar(raw["calendar"])
+    if "other_threshold" in raw:
+        options["other_threshold"] = _other_threshold(raw["other_threshold"])
     table = None if base is not None and "data" not in raw else _table(raw.get("data"))
     try:
         if base is not None and "data" not in raw:
@@ -295,6 +298,18 @@ def _sort(value: object) -> str:
     if not isinstance(value, str):
         raise DeckError("deck_invalid_chart", f"sort: {_shown(value)}")
     return value
+
+
+def _other_threshold(value: object) -> float | None:
+    """The *Other* threshold of a Mekko chart (M34): null or a percentage, 0 turns it off."""
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise DeckError("deck_invalid_chart", f"other_threshold: {_shown(value)}")
+    number = float(value)
+    if not math.isfinite(number) or not 0 <= number <= 100:
+        raise DeckError("deck_invalid_chart", f"other_threshold: {_shown(value)}")
+    return None if number == 0 else number
 
 
 def _indices(key: str, value: object) -> tuple[int, ...]:

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal, get_args
 
-SCHEMA_VERSION = 22
+SCHEMA_VERSION = 23
 
 ChartKind = Literal[
     "column",
@@ -513,6 +513,11 @@ class ChartState:
 
     ``interpolate`` bridges empty values of a line chart with a straight line instead of splitting
     the series into several lines (M32); it has no meaning for the other chart kinds.
+
+    ``other_threshold`` combines the series of a Mekko chart whose share of their column is below
+    this percentage in every column into one *Other* series, drawn in the scheme's neutral colour
+    (M34, ``core/other.py``). It is a display option like ``sort``: the data sheet keeps every
+    series. ``None`` (the default) draws every series, so existing charts are unchanged.
     """
 
     kind: ChartKind
@@ -543,6 +548,7 @@ class ChartState:
     table: TableSpec | None = None
     matrix: MatrixSpec | None = None
     interpolate: bool = False
+    other_threshold: float | None = None
     version: int = SCHEMA_VERSION
 
     def __post_init__(self) -> None:
@@ -644,6 +650,13 @@ class ChartState:
             raise ValueError("interpolate must be true or false")
         if self.interpolate and self.kind != "line":
             raise ValueError("only a line chart can interpolate missing values")
+        if self.other_threshold is not None:
+            if isinstance(self.other_threshold, bool) or not math.isfinite(self.other_threshold):
+                raise ValueError("other_threshold must be None or a finite number")
+            if not 0 < self.other_threshold <= 100:
+                raise ValueError("other_threshold must be above 0 and at most 100")
+            if self.kind != "mekko":
+                raise ValueError(f"a {self.kind} chart cannot combine small segments")
         if self.table is not None and self.kind != "table":
             raise ValueError("only a table chart has table options")
         if self.matrix is not None and self.kind != "matrix":

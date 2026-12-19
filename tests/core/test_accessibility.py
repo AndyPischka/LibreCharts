@@ -17,7 +17,7 @@ from librecharts.core.datasheet import (
     state_from_table,
 )
 from librecharts.core.format import changed, format_options, supports
-from librecharts.core.model import Format
+from librecharts.core.model import SCHEMA_VERSION, Format
 from librecharts.core.state_io import from_json, to_json
 
 
@@ -131,7 +131,11 @@ def test_patterns_are_a_format_switch_of_every_chart() -> None:
 def test_patterns_survive_saving_and_old_states_load_without_them() -> None:
     state = replace(sample_state(), format=Format(patterns=True))
     assert from_json(to_json(state)).format.patterns
-    old = to_json(sample_state()).replace('"v":22', '"v":15').replace(',"patterns":false', "")
+    old = (
+        to_json(sample_state())
+        .replace(f'"v":{SCHEMA_VERSION}', '"v":15')
+        .replace(',"patterns":false', "")
+    )
     assert not from_json(old).format.patterns
 
 

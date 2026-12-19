@@ -3,9 +3,12 @@ from itertools import pairwise
 
 import pytest
 
+from librecharts.core.alttext import description
+from librecharts.core.csvexport import to_csv
 from librecharts.core.datasheet import ChartData, Series, sample_mekko_state, state_from_table
 from librecharts.core.layout.chart import layout_chart
 from librecharts.core.layout.column import LANE_HEIGHT, LANE_LINE_GAP
+from librecharts.core.layout.common import SWATCH
 from librecharts.core.layout.mekko import (
     CATEGORY_BAND,
     LABEL_HEIGHT,
@@ -16,9 +19,9 @@ from librecharts.core.layout.mekko import (
     layout_mekko,
     mekko_at,
 )
-from librecharts.core.mekko import MekkoData, has_width_row, parse_mekko
+from librecharts.core.mekko import MekkoData, display, has_width_row, parse_mekko
 from librecharts.core.model import Annotation, ChartState, Format, LabelKey
-from librecharts.core.primitives import Line, Rect, Text
+from librecharts.core.primitives import NEUTRAL, Line, Rect, Text
 
 
 def sheet(*rows: list[str | float | None]) -> ChartState:
@@ -420,3 +423,145 @@ def test_mekko_at_finds_columns_and_segments() -> None:
     assert target == (0, 1)  # B's upper half
     assert mekko_at(data, 10600, 10000, percent, 10000, 5000) is None  # between the columns
     assert mekko_at(data, 10600, 10000, percent, 500, 500) is None  # above the plot
+
+
+# --- M34: combining small series into an Other segment -----------------------------------------
+
+
+def combined_state(*rows: list[str | float | None], threshold: float = 15.0) -> ChartState:
+    state = state_from_table("mekko", "stacked", list(rows), percent=True)
+    return replace(state, other_threshold=threshold)
+
+
+def test_display_without_a_threshold_is_the_parsed_mekko() -> None:
+    state = sample_mekko_state()
+    data, annotations = display(state)
+    assert data == parse_mekko(state)
+    assert annotations == state.annotations
+
+
+def test_display_combines_small_series_into_other() -> None:
+    state = combined_state([None, "A", "B"], ["Big", 90, 80], ["Small", 10, 10])
+    data, annotations = display(state)
+    assert [s.name for s in data.data.series] == ["Big", "Other"]
+    assert data.data.series[1].values == (10.0, 10.0)
+    assert data.widths == parse_mekko(state).widths  # the column widths are unchanged
+    assert data.combined is not None
+    assert annotations == state.annotations
+
+
+def test_the_other_segment_draws_in_the_neutral_colour_and_keeps_raw_label_keys() -> None:
+    state = combined_state([None, "A", "B"], ["Big", 90, 80], ["Small", 10, 10])
+    primitives = layout_chart(state, 10600, 10000)
+    segments = [p for p in primitives if isinstance(p, Rect) and p.series != -1]
+    # two columns x two displayed series; the survivors keep their data sheet index
+    assert [p.series for p in segments] == [0, NEUTRAL, 0, NEUTRAL]
+    keys = [
+        p.key
+        for p in primitives
+        if isinstance(p, Text) and p.key is not None and p.key.role == "value"
+    ]
+    assert keys == [
+        LabelKey("value", 0, 0),
+        LabelKey("value", 0, 2),  # the synthetic index of Other
+        LabelKey("value", 1, 0),
+        LabelKey("value", 1, 2),
+    ]
+
+
+def test_the_percent_labels_still_sum_to_100_with_other() -> None:
+    state = combined_state([None, "A", "B"], ["Big", 90, 80], ["Small", 10, 10])
+    primitives = layout_chart(state, 10600, 10000)
+    texts = [
+        p.text
+        for p in primitives
+        if isinstance(p, Text)
+        and p.key is not None
+        and p.key.category == 0
+        and p.key.role == "value"
+    ]
+    assert sum(float(t.replace("%", "").strip()) for t in texts) == 100.0
+
+
+def test_the_series_names_include_other() -> None:
+    state = replace(
+        combined_state([None, "A", "B"], ["Big", 90, 80], ["Small", 10, 10]),
+        format=Format(series_names="labels"),
+    )
+    primitives = layout_chart(state, 10600, 10000)
+    names = [p.text for p in primitives if isinstance(p, Text) and p.role == "series"]
+    assert names == ["Big", "Other"]
+
+
+def test_the_legend_swatches_take_the_neutral_colour_for_other() -> None:
+    state = replace(
+        combined_state([None, "A", "B"], ["Big", 90, 80], ["Small", 10, 10]),
+        format=Format(series_names="legend"),
+    )
+    primitives = layout_chart(state, 10600, 10000)
+    swatches = [p for p in primitives if isinstance(p, Rect) and p.width == p.height == SWATCH]
+    assert [p.series for p in swatches] == [0, NEUTRAL]
+
+
+def test_an_arrow_to_a_combined_series_is_hidden_and_returns_with_the_threshold() -> None:
+    rows = ([None, "A", "B"], ["Big", 90, 80], ["Small", 10, 10])
+    arrow = Annotation("difference", 0, 1, series=1)
+    state = replace(combined_state(*rows), annotations=(arrow,))
+    hidden = layout_chart(state, 10600, 10000)
+    assert not [p for p in hidden if isinstance(p, Line) and p.role == "annotation"]
+    shown = layout_chart(replace(state, other_threshold=None), 10600, 10000)
+    assert [p for p in shown if isinstance(p, Line) and p.role == "annotation"]
+
+
+def test_an_arrow_to_other_is_drawn() -> None:
+    rows = ([None, "A", "B"], ["Big", 90, 80], ["Small", 10, 10])
+    arrow = Annotation("difference", 0, 1, series=2)  # the synthetic index of Other
+    state = replace(combined_state(*rows), annotations=(arrow,))
+    primitives = layout_chart(state, 10600, 10000)
+    assert [p for p in primitives if isinstance(p, Line) and p.role == "annotation"]
+
+
+def test_the_structure_with_other_does_not_depend_on_size() -> None:
+    state = combined_state([None, "A", "B"], ["Big", 90, 80], ["Small", 10, 10])
+
+    def shape(width: float, height: float) -> list[tuple[str, str]]:
+        return [
+            (type(p).__name__, getattr(p, "role", "")) for p in layout_chart(state, width, height)
+        ]
+
+    assert shape(10600, 10000) == shape(30000, 20000) == shape(10600, 6000)
+
+
+def test_the_units_variant_combines_by_the_share_of_the_column() -> None:
+    state = state_from_table(
+        "mekko", "stacked", [[None, "A", "B"], ["Big", 90, 80], ["Small", 10, 10]]
+    )
+    state = replace(state, other_threshold=15.0)
+    data, _annotations = display(state)
+    assert [s.name for s in data.data.series] == ["Big", "Other"]
+    primitives = layout_chart(state, 10600, 10000)
+    assert len([p for p in primitives if isinstance(p, Rect) and p.series == NEUTRAL]) == 2
+
+
+def test_picking_an_other_segment_returns_its_synthetic_index() -> None:
+    state = combined_state([None, "A", "B"], ["Big", 90, 80], ["Small", 10, 10])
+    data, annotations = display(state)
+    # the plot runs from y=800 to y=9000; Other is the top 10 % of column A
+    target = mekko_at(data, 10600, 10000, True, 500, 1000, annotations, state.format)
+    assert target == (0, 2)  # raw_count: the synthetic index of Other
+    target = mekko_at(data, 10600, 10000, True, 500, 5000, annotations, state.format)
+    assert target == (0, 0)  # Big keeps its data sheet index
+
+
+def test_the_alternative_text_lists_the_displayed_series() -> None:
+    state = combined_state([None, "A", "B"], ["Big", 90, 80], ["Small", 10, 10])
+    described = description(state)
+    assert "Other" in described
+    assert "Small" not in described
+
+
+def test_the_csv_export_keeps_the_raw_data_sheet() -> None:
+    state = combined_state([None, "A", "B"], ["Big", 90, 80], ["Small", 10, 10])
+    content = to_csv(state)
+    assert "Small" in content
+    assert "Other" not in content

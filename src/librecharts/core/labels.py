@@ -16,7 +16,7 @@ from urllib.parse import parse_qs
 
 from librecharts.core.layout.common import LABEL_HEIGHT
 from librecharts.core.model import ChartState, LabelKey, LabelOffset
-from librecharts.core.primitives import Polygon, Primitive, Rect, Text, bounds
+from librecharts.core.primitives import NEUTRAL, Polygon, Primitive, Rect, Text, bounds
 
 SNAP = 100.0  # 1/100 mm: a label dragged back to within 1 mm of its place snaps there
 TOLERANCE = 2.0  # 1/100 mm: LibreOffice rounds geometry, so equal boxes differ by a little
@@ -192,9 +192,12 @@ def moved(
 
 
 def _fill_under(primitives: tuple[Primitive, ...], x: float, y: float) -> int | None:
-    """The series of the topmost data shape that covers (``x``, ``y``), if any."""
+    """The series of the topmost data shape that covers (``x``, ``y``), if any.
+
+    An *Other* segment reports ``NEUTRAL``, so a label moved onto it keeps its contrast.
+    """
     for p in reversed(primitives):
-        if isinstance(p, Rect) and p.series >= 0:
+        if isinstance(p, Rect) and (p.series >= 0 or p.series == NEUTRAL):
             if p.x <= x <= p.x + p.width and p.y <= y <= p.y + p.height:
                 return p.series
         elif isinstance(p, Polygon) and not p.outline and p.series >= 0 and _inside(p.points, x, y):

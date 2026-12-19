@@ -18,6 +18,7 @@ BLACK = 0x000000
 WHITE = 0xFFFFFF
 TEXT_COLOR = BLACK
 LINE_COLOR = 0x404040
+NEUTRAL_COLOR = 0xA6A6A6  # the "Other" segment of a combined chart (M34)
 CONTRAST_THRESHOLD = 0.5  # relative luminance below this gets white text
 
 SCHEME_VERSION = 1
@@ -33,7 +34,8 @@ class Scheme:
     labels on the background, ``line`` the colour of axes, connectors and annotation lines, and
     ``background`` the colour of the gaps of axis breaks (which cover shapes behind them). Text on a
     filled segment uses :func:`text_color` instead, so it stays readable on every palette colour.
-    ``colors`` of a chart can point a single series at another entry of ``palette``.
+    ``colors`` of a chart can point a single series at another entry of ``palette``. ``neutral`` is
+    the colour of an *Other* segment that combines small series (M34); it takes no palette slot.
     """
 
     name: str
@@ -43,6 +45,7 @@ class Scheme:
     background: int = WHITE
     font_name: str = "Liberation Sans"
     font_size: float = 10.0
+    neutral: int = NEUTRAL_COLOR
 
     def __post_init__(self) -> None:
         if not self.name.strip():
@@ -51,7 +54,7 @@ class Scheme:
             raise ValueError("a colour scheme needs at least one colour")
         if len(self.palette) > MAX_PALETTE:
             raise ValueError(f"a colour scheme has at most {MAX_PALETTE} colours")
-        for colour in (*self.palette, self.text, self.line, self.background):
+        for colour in (*self.palette, self.text, self.line, self.background, self.neutral):
             if isinstance(colour, bool) or not 0 <= colour <= 0xFFFFFF:
                 raise ValueError(f"colour out of range: {colour!r}")
         if not self.font_name.strip() or len(self.font_name) > MAX_FONT_NAME:
@@ -88,6 +91,7 @@ HIGH_CONTRAST = Scheme(
     (0x1F4E79, 0xE69F00, 0xC00000, 0x007A33, 0x6A3D9A, 0x00A3D9),
     text=BLACK,
     line=BLACK,
+    neutral=0x808080,
 )
 
 BUILT_INS: tuple[Scheme, ...] = (DEFAULT, GREY, HIGH_CONTRAST)
@@ -224,6 +228,7 @@ def scheme_to_json(scheme: Scheme) -> str:
             "background": scheme.background,
             "font_name": scheme.font_name,
             "font_size": scheme.font_size,
+            "neutral": scheme.neutral,
         },
         separators=(",", ":"),
         ensure_ascii=False,
@@ -263,6 +268,7 @@ def scheme_from_json(text: str) -> Scheme:
             background=_colour(data.get("background", WHITE), "background"),
             font_name=_string(data.get("font_name", "Liberation Sans"), "font_name"),
             font_size=_number(data.get("font_size", 10.0)),
+            neutral=_colour(data.get("neutral", NEUTRAL_COLOR), "neutral"),
         )
     except ValueError as exc:
         raise SchemeError(str(exc)) from exc

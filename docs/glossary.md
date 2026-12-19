@@ -88,6 +88,7 @@ Use these terms consistently in code, UI strings and docs.
 | **Magnitude** | The power of ten values are divided by (thousands, millions, billions) with a localized suffix such as "Tsd." or "k" (ADR 0014). |
 | **Value line** | A dashed line across the plot at a target value or at a statistic of the column sums — the average by default, the median with `value_line_mode="median"` (M32) — with its label; a chart may have several (ADR 0014). |
 | **Width row** | Optional Mekko data sheet row named "Width"/"Breite" right below the category names; sets column widths. |
+| **Other segment** | The single segment a Mekko chart draws for all series whose share of their column stays below a threshold in every column (M34, ADR 0043); a display option, the data sheet keeps every series. |
 | **Label key** | Names a movable label (a value label or a total) by its role and data sheet indices, independent of size and sort order (ADR 0023). |
 | **Label offset** | How far the user moved a label's centre from where the layout puts it, in 1/100 mm; stored in the chart state under its label key and applied after the layout (ADR 0023). |
 | **Annotation** | An arrow, axis break, value line, category gap or group bracket the user placed on a chart; stored in the chart state by indices (ADRs 0010, 0024). |

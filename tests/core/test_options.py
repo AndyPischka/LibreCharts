@@ -419,3 +419,32 @@ def test_working_days_are_only_for_gantt_charts() -> None:
         changed(sample_state(), "working=all")
     with pytest.raises(ValueError, match="all or weekdays"):
         changed(sample_gantt_state(), "working=sometimes")
+
+
+def test_the_other_threshold_applies_and_zero_turns_it_off() -> None:
+    state = changed(sample_mekko_state(), "other_threshold=5")
+    assert state.other_threshold == 5.0
+    assert changed(state, "other_threshold=0").other_threshold is None
+    assert changed(state, "other_threshold=2,5").other_threshold == 2.5
+
+
+def test_the_other_threshold_is_a_mekko_option_only() -> None:
+    with pytest.raises(ValueError, match="cannot combine small segments"):
+        changed(sample_state(), "other_threshold=5")
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["other_threshold=", "other_threshold=abc", "other_threshold=101", "other_threshold=-1"],
+)
+def test_bad_other_threshold_queries_are_rejected(query: str) -> None:
+    with pytest.raises(ValueError, match=r"other_threshold|not a number|out of range|exactly one"):
+        changed(sample_mekko_state(), query)
+
+
+def test_the_other_threshold_keeps_the_moved_labels() -> None:
+    # the label keys name data sheet indices, which the combining never changes
+    moved = replace(
+        sample_mekko_state(), labels=(LabelOffset(LabelKey("value", 0, 0), 100.0, 50.0),)
+    )
+    assert changed(moved, "other_threshold=5").labels == moved.labels

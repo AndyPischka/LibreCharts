@@ -60,7 +60,9 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
    annotations; the **LibreCharts Presentation** deck (align icon) holds elements, arrange, agenda
    and document commands.
    A Marimekko chart can be switched between percent (every column 100 % high) and units (column
-   heights follow their sums) from its context menu or the sidebar. Column and bar charts switch
+   heights follow their sums) from its context menu or the sidebar. *Combine small segments...*
+   bundles the series below a share threshold into one *Other* segment (ADR 0043). Column and bar
+   charts switch
    between stacked, clustered and 100 % the same way, and sort their categories by value; area
    charts switch between stacked and 100 %. A column chart can draw single series as lines and put
    them on a secondary axis (*Series as lines*).

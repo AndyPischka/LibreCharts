@@ -55,4 +55,5 @@ def scheme(scheme_in: Scheme, kind: Kind) -> Scheme:
         text=simulate(scheme_in.text, kind),
         line=simulate(scheme_in.line, kind),
         background=simulate(scheme_in.background, kind),
+        neutral=simulate(scheme_in.neutral, kind),
     )
