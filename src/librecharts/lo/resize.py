@@ -16,6 +16,7 @@ and in the charts of the current slide after an undo or redo that is not one of 
 
 from __future__ import annotations
 
+import contextlib
 import traceback
 from typing import Any
 
@@ -49,6 +50,7 @@ class _Watcher(unohelper.Base, XModifyListener, XUndoManagerListener, XCallback)
         self._sizes: dict[str, tuple[int, int]] = {}
         self._pending = False
         self._busy = False
+        self._disposed = False
         self._undone = False  # an undo or redo that is not ours happened since the last look
         ctx = uno.getComponentContext()
         self._async = ctx.ServiceManager.createInstanceWithContext(
@@ -63,7 +65,7 @@ class _Watcher(unohelper.Base, XModifyListener, XUndoManagerListener, XCallback)
 
     # XModifyListener
     def modified(self, event: Any) -> None:
-        if self._pending or self._busy:  # coalesce, and ignore our own changes
+        if self._disposed or self._pending or self._busy:  # coalesce, ignore our own changes
             return
         self._schedule()
 
@@ -78,7 +80,23 @@ class _Watcher(unohelper.Base, XModifyListener, XUndoManagerListener, XCallback)
             traceback.print_exc()
 
     def disposing(self, event: Any) -> None:
+        """Unregister our listeners so no reference cycle remains (issue #4).
+
+        The pyuno GC thread collects cycles involving UNO proxies on its own thread; releasing a
+        proxy to a torn-down SdrObject from there crashes LibreOffice. Unregistering here, while
+        the document is still alive, breaks the cycle on the main thread. We listen on both the
+        document and its undo manager, so this can run twice.
+        """
+        if self._disposed:
+            return
+        self._disposed = True
         _watchers.pop(self.key, None)
+        self._sizes.clear()
+        doc = self.doc
+        with contextlib.suppress(Exception):
+            doc.removeModifyListener(self)
+        with contextlib.suppress(Exception):
+            doc.getUndoManager().removeUndoManagerListener(self)
 
     # XUndoManagerListener
     def actionUndone(self, event: Any) -> None:
@@ -89,6 +107,8 @@ class _Watcher(unohelper.Base, XModifyListener, XUndoManagerListener, XCallback)
 
     def _undone_or_redone(self, event: Any) -> None:
         try:
+            if self._disposed:
+                return
             if _OURS not in str(event.UndoActionTitle):
                 self._undone = True
                 if not (self._pending or self._busy):
@@ -126,25 +146,28 @@ class _Watcher(unohelper.Base, XModifyListener, XUndoManagerListener, XCallback)
     # XCallback
     def notify(self, data: Any) -> None:
         self._pending = False
-        if samescale.is_busy(self.doc):  # our own redraw: nothing to find in half-updated shapes
+        if self._disposed:  # disposed while the callback was pending
+            return
+        doc = self.doc
+        if samescale.is_busy(doc):  # our own redraw: nothing to find in half-updated shapes
             return
         self._busy = True
         try:
             inspect = self._charts_to_inspect()
-            for group, _ in store.all_charts(self.doc):
+            for group, _ in store.all_charts(doc):
                 size = render.layout_box(group)[2:]
                 if self._sizes.get(group.Name) != size:
-                    chart.fit_to_size(self.doc, group)
+                    chart.fit_to_size(doc, group)
                     self._sizes[group.Name] = render.layout_box(group)[2:]
                 elif group.Name in inspect:
-                    labels.check(self.doc, group)
+                    labels.check(doc, group)
             # Elements share their names, so their sizes are not tracked; the check is idempotent.
-            for group, _ in slide_elements.all_elements(self.doc):
+            for group, _ in slide_elements.all_elements(doc):
                 slide_elements.fit_to_size(group)
-            for group in graphics.all_graphics(self.doc):
+            for group in graphics.all_graphics(doc):
                 size = render.layout_box(group)[2:]
                 if self._sizes.get(group.Name) != size:
-                    graphics.fit_to_size(self.doc, group)
+                    graphics.fit_to_size(doc, group)
                     self._sizes[group.Name] = render.layout_box(group)[2:]
         except Exception:
             # Never let an exception escape into the event handling of LibreOffice.
@@ -155,6 +178,8 @@ class _Watcher(unohelper.Base, XModifyListener, XUndoManagerListener, XCallback)
     def _charts_to_inspect(self) -> set[str]:
         """The names of the charts a label may have moved in (see the module docstring)."""
         names: set[str] = set()
+        if self._disposed:
+            return names
         controller = self.doc.getCurrentController()
         if controller is None:
             return names

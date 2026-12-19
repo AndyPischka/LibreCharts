@@ -31,16 +31,25 @@ def attach(ctx: Any, frame: Any) -> None:
     controller = frame.getController()
     key = str(controller.getModel().RuntimeUID)
     if key not in _attached:
-        controller.registerContextMenuInterceptor(_Interceptor(ctx, controller))
+        controller.registerContextMenuInterceptor(_Interceptor(key, ctx, controller))
         _attached.add(key)
 
 
 class _Interceptor(unohelper.Base, XContextMenuInterceptor):
-    def __init__(self, ctx: Any, controller: Any) -> None:
-        self.ctx, self.controller = ctx, controller
+    def __init__(self, key: str, ctx: Any, controller: Any) -> None:
+        self.key, self.ctx, self.controller = key, ctx, controller
+        self._disposed = False
+
+    def disposing(self, event: Any) -> None:
+        """Unregister so no reference cycle remains (issue #4): the pyuno GC thread must not
+        release the controller proxy from its own thread during document teardown."""
+        self._disposed = True
+        _attached.discard(self.key)
 
     def notifyContextMenuExecute(self, event: Any) -> Any:
         try:
+            if self._disposed:
+                return _IGNORED
             group = commands.selected_chart(self.controller)
             if group is None:
                 selected = lo_elements.selected_elements(self.controller)
@@ -67,6 +76,8 @@ class _Interceptor(unohelper.Base, XContextMenuInterceptor):
 
     def _text_menu(self, container: Any) -> Any:
         """Below LibreOffice's own entries: most texts are not linked."""
+        if self._disposed:
+            return _IGNORED
         shapes = textlinks.selected(self.controller)
         if len(shapes) != 1:
             return _IGNORED
