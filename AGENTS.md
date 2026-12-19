@@ -101,8 +101,8 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
 - In `tests/lo`, trigger undo/redo with `helpers.uno_command(ctx, doc, ".uno:Undo")`, never
   `XUndoManager.undo()` (aborted LibreOffice; enforced by `tests/test_lo_conventions.py`).
 - Document-open jobs run for visible documents only; reload with `hidden=False` to test them.
-  They run before the view is complete: `appendInfobar` raises "Could not create Infobar" for
-  about a second. Add info bars asynchronously and retry (`lo/links.py`, `offer_update`).
+  They run before the view is complete: add info bars through `ui.when_ready` (`lo/links.py`,
+  `offer_update`).
 - Commands dispatched from `tests/lo` run on a UNO bridge thread, beside the resize watcher on the
   main thread. Store chart states before redrawing (`lo/samescale.py`), or the watcher lays out a
   chart from its stale state.
@@ -170,8 +170,14 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
 - `core/locales/*.json` ship inside the `.oxt` (`scripts/build_oxt.py` packs `*.py` and these
   files only). Data a module reads at run time must be added there too, or it is missing in
   LibreOffice although every unit test passes.
+- LibreOffice sorts the menu and toolbar nodes of `extension/Addons.xcu` by name length, then
+  alphabetically: all names on one level need the same length (`m03_01`, `m03_02`, ADR 0042).
+- `appendInfobar` raises "Could not create Infobar" for about a second after a document is opened.
+  Use `ui.show_info` for messages (falls back to a box) and `ui.when_ready` for other info bars; a
+  test that reads an info bar waits for the view first (`tests/lo/test_messages.py`).
 - Menu and toolbar titles in `extension/Addons.xcu` stay English + German; give a new entry a
-  message key in `ADDON_KEYS` (`core/messages.py`), the build adds the other languages.
+  message key in `ADDON_KEYS` (`core/messages.py`), the build adds the other languages. A
+  submenu has no command: map its node name to a message key in `ADDON_GROUPS`.
 
 ## Definition of done
 

@@ -8,6 +8,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ### Changed
 - The sidebar is split into two decks: *LibreCharts* (insert, selected chart, annotations) and
   *LibreCharts Presentation* (elements, arrange, agenda, document).
+- **Menu and messages** (M36): the *LibreCharts* menu is grouped into submenus and now also holds
+  commands that were only in the sidebar or a context menu. Messages appear in an info bar above the
+  slide instead of a box to click away; success messages disappear by themselves.
+- *Insert template...* shows the saved templates in a list instead of asking for a name.
+- The colour-blindness simulation is a switch: it leaves the colour scheme unchanged, an info bar
+  ends it, also after reopening the presentation, and the sidebar offers all three kinds.
 
 ### Added
 - An *Inverted pyramid* button in the sidebar, next to the upright pyramid.
@@ -17,6 +23,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   Bridged points get no marker and no label; the ends of a series are never extrapolated.
 
 ### Fixed
+- The real colours were lost when a presentation was saved and closed during the colour-blindness
+  simulation.
+- The toolbar buttons appear in their intended order, with separators between the groups.
 - *Reset label positions* puts all moved labels of a chart back again, in one undo step; in 7.0 it
   asked to click a single label instead.
 - In a vertical dumbbell chart, the label of the lower point now sits below that point instead of

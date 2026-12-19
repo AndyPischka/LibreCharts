@@ -102,12 +102,12 @@ order. Each milestone has a draft plan in `docs/plans/` and starts after the pre
 
 ### 9.0: usability
 
-Draft, not agreed yet: one [plan](docs/plans/usability.md) for all five milestones. It also proposes
-to start M36 before M33.
+M36 is done (ADR 0042). The rest is a draft, not agreed yet: one [plan](docs/plans/usability.md) for
+M37 to M40.
 
 | | Milestone | Content | Status |
 |---|---|---|---|
-| M36 | Menu and messages | Grouped menu; info bar instead of message boxes; template list; colour-blindness simulation as a switch | draft |
+| M36 | Menu and messages | Grouped menu; info bar instead of message boxes; template list; colour-blindness simulation as a switch | done |
 | M37 | Sidebar controls | Lists, checkboxes, colour swatches and collapsible sections; axes, trendlines, colours and focus in the sidebar | draft |
 | M38 | Insert and data sheet | Fill an empty placeholder, avoid overlaps, open the data sheet after inserting; guidance in the data sheet | draft |
 | M39 | Double-click on chart elements | Edit a label, value line or axis where it is, if a spike shows it works | draft |

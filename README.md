@@ -53,7 +53,7 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
 1. Build the package (see below) or take `LibreCharts-<version>.oxt` from a
    [release](https://github.com/AndyPischka/LibreCharts/releases).
 2. In LibreOffice: *Tools → Extension Manager → Add…* and pick the `.oxt`; restart LibreOffice.
-3. In Impress, use the **LibreCharts** menu or toolbar to insert a column, bar, line, area,
+3. In Impress, use the **LibreCharts** menu (*Insert chart*) or toolbar to insert a column, bar, line, area,
    pie, scatter, butterfly, waterfall, Marimekko or Gantt chart; double-click a chart (or select it and choose *Edit chart data*)
    to change its data in Calc. The **LibreCharts** deck in the sidebar (icon with the difference
    arrow; *View → Sidebar*) offers the same commands, shows the selected chart and lists its
@@ -74,7 +74,8 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
    or loads/saves a scheme file. Select several charts and choose *Use the same scale* to compare
    their values across slides; *Copy chart format* / *Apply chart format* transfer the look of one
    chart to others. *Show patterns* adds hatches and dashes beside the colours for colour-blind
-   readers and black-and-white print; every chart carries alternative text generated from its
+   readers and black-and-white print; *Document → Colour-blind simulation* shows the charts as a
+   colour-blind reader sees them, until the info bar ends it; every chart carries alternative text generated from its
    data. *Export chart data as CSV...* writes a chart's data to a file, and *Check corporate
    design...* checks every slide against a corporate design file and fixes what deviates.
    A Gantt chart's data sheet has one row per activity (Activity, Start, End, Remark, Phase): two

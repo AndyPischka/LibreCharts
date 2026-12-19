@@ -1,9 +1,10 @@
-# M36-M40: Usability
+# M37-M40: Usability
 
 - Status: draft, to be agreed
-- Milestones: M36 to M40, each shipped on its own
+- Milestones: M37 to M40, each shipped on its own
 - Builds on: ADR 0010 (pick mode), 0011 and 0041 (sidebar), 0012 (chart options), 0016 (colour
-  schemes), 0031 (translations), 0037 (templates), 0040 (colour-blindness simulation)
+  schemes), 0031 (translations), 0037 (templates), 0040 (colour-blindness simulation), 0042 (menu and
+  messages, the result of M36)
 
 ## Goal
 
@@ -12,68 +13,15 @@ plan adds no chart features. It makes the existing ones easier to reach and quic
 
 | | Milestone | Content | Size | Depends on |
 |---|---|---|---|---|
-| M36 | Menu and messages | Grouped menu; info bar instead of message boxes; template list; simulation as a switch | M | - |
-| M37 | Sidebar controls | Lists, checkboxes, colour swatches and collapsible sections; the options that are missing today | L | M36 (messages) |
-| M38 | Insert and data sheet | Fill an empty placeholder, avoid overlaps, open the data sheet; guidance in the data sheet | M | M36 (messages) |
+| M37 | Sidebar controls | Lists, checkboxes, colour swatches and collapsible sections; the options that are missing today | L | - |
+| M38 | Insert and data sheet | Fill an empty placeholder, avoid overlaps, open the data sheet; guidance in the data sheet | M | - |
 | M39 | Double-click on chart elements | Edit a label, value line or axis where it is | M, after a spike | - |
-| M40 | Shortcuts and chart gallery | Default shortcuts; one searchable dialog for charts and templates | M | M36 (picker) |
+| M40 | Shortcuts and chart gallery | Default shortcuts; one searchable dialog for charts and templates | M | - |
 
 Sizes use the scale of [thinkcell-feature-list.md](../thinkcell-feature-list.md).
 
 The order is a judgement from reading the code, not from user data. Before M37 starts, watch two or
 three people build a real slide and adjust the order if they get stuck elsewhere.
-
-## M36: Menu and messages
-
-### Grouped menu
-
-Today `Addons.xcu` holds 49 menu entries in one flat list without separators. At the same time
-commands such as *Add value line*, *Axes*, *Insert template* and the deck audit are missing from the
-menu and exist only in the sidebar or the context menu.
-
-- Top level: *Edit chart data*, separator, then the submenus *Insert chart*, *Insert element*,
-  *Data*, *Format*, *Annotations*, *Arrange*, *Agenda* and *Document*.
-- Every command that works without further arguments gets an entry in its group. Commands for single
-  series, labels or annotations stay in the context menu and the sidebar.
-- The toolbar keeps its entries and gets separators between its groups.
-- Command URLs do not change, so macros and customised toolbars keep working.
-- **Translation build:** `scripts/build_oxt.py` finds titles by command URL in innermost nodes. A
-  submenu has no URL, so its title would stay English in French, Spanish and Italian. Add a
-  `ADDON_GROUPS` table (node name to message key) and handle it in `localized_addons` and
-  `tests/test_ui_strings.py`.
-
-### Info bar instead of message boxes
-
-`lo/commands.py` reports nearly everything with a modal box, also success ("Chart format copied").
-
-- New `ui.notify(ctx, frame, message, kind)`: one LibreCharts info bar per window, replaced by the
-  next message. Success messages disappear after some seconds, hints and errors stay until closed.
-- Use it for success, for "select a chart first" and for "not available for this chart type".
-- Keep a box for questions (`ui.ask`) and for long reports (design check, link update with errors).
-- Without a visible window the message is printed, as `ui.tell` does today. If the info bar cannot
-  be created, fall back to the box: a message must never get lost.
-- It must not replace the bars of pick mode, *Move labels* and changed links: own identifier.
-
-### Template list
-
-*Insert template...* asks for the name as free text. Turn `lo/icondialog.py` into a general list
-picker and use it for icons and templates. Without templates, say how to save one. The command
-argument `name=` keeps working.
-
-### Colour-blindness simulation as a switch
-
-The simulation replaces the stored scheme (ADR 0040), so the real colours are lost if the user saves
-and closes the document.
-
-- Keep the scheme unchanged and store the kind in a document property of its own. A new
-  `scheme.drawn(doc)` returns the simulated scheme. Everything that draws uses it: charts through
-  `scheme.look`, and also slide elements and the agenda, which call `scheme.load` directly today.
-- `SaveScheme`, the palette dialog and the sidebar's scheme name keep reading the real scheme.
-- The design check compares the colours on the slides, so it would report every chart while the
-  simulation is on. It says so and offers to end the simulation first.
-- The sidebar offers *Off* and all three kinds; today it offers only deuteranopia.
-- While active, an info bar with *End simulation* is shown, also after reopening the document.
-- Amends ADR 0040.
 
 ## M37: Sidebar controls
 
@@ -193,38 +141,32 @@ format*, *Same scale* and *Update all links*, limited to Impress.
   the user's templates, and a search field.
 - Filtering and contents live in `core/gallery.py`; previews come from `scripts/make_icons.py`.
 - It becomes the first entry of *Insert chart* and a toolbar button. The direct commands stay.
-- Uses and extends the picker of M36.
+- Uses and extends the picker `lo/listdialog.py`.
 
 ## Affected modules
 
 | Area | Modules |
 |---|---|
-| Menu, shortcuts, settings | `extension/Addons.xcu`, `Config.xcs`, new `Accelerators.xcu`, `scripts/build_oxt.py` |
-| Messages | `lo/ui.py`, `lo/commands.py` |
-| Simulation | `core/colorblind.py`, `lo/scheme.py`, `lo/chart.py` |
+| Shortcuts, settings | `Config.xcs`, new `Accelerators.xcu`, `scripts/build_oxt.py` |
 | Sidebar | `core/panel.py`, `lo/sidebar.py` |
 | Insert, data sheet | new `core/placement.py` and `core/sheetguide.py`, `lo/chart.py`, `lo/datasheet.py` |
 | Double-click | `core/primitives.py`, `core/layout/*`, `lo/render.py`, `lo/doubleclick.py` |
-| Gallery | new `core/gallery.py`, general picker from `lo/icondialog.py` |
+| Gallery | new `core/gallery.py`, general picker from `lo/listdialog.py` |
 | Strings | `core/messages.py` (English and German), then `uv run poe locales` |
 
 ## Test strategy
 
 - `core/`: panel contents per chart kind and selection, placement rules, sheet guide for every kind,
-  gallery search, simulated and real scheme side by side.
-- `tests/`: every menu command exists in `entry.py`; every group title is translated;
-  `test_entry_commands.py` already finds commands hidden by an earlier prefix.
-- `tests/lo/`: the menu structure in the configuration; insert into a placeholder with undo and redo;
-  opening a data sheet leaves the state unchanged; switching the simulation on, saving, reopening and
-  switching it off restores the colours; panel controls show and change the state.
+  gallery search.
+- `tests/lo/`: insert into a placeholder with undo and redo;
+  opening a data sheet leaves the state unchanged; panel controls show and change the state.
 - By hand on Windows and Linux: sidebar look and keyboard use, high contrast, info bar timing,
   dialogs, shortcuts. Headless LibreOffice cannot show these.
 - Each milestone: `uv run poe check`, `uv run poe test-lo`, and the docs listed in AGENTS.md.
 
 ## Open questions
 
-1. **Order against M33-M35.** Proposal: M36 first, because M33 to M35 add further menu entries and
-   messages. Then M33, with M37 to M40 after it.
+1. **Order against M33-M35.** Proposal: M33 next, with M37 to M40 after it.
 2. **Data sheet opens after inserting: on or off by default?** Proposal: on, as in think-cell. It
    changes what existing users are used to, so it belongs in the changelog.
 3. **How many shortcuts, and which keys?** Proposal: only the five above; pick the keys after the

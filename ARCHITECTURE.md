@@ -119,7 +119,7 @@ so every released schema version must stay readable (`state_io.py`).
 |---|---|
 | `store.py` | Chart id anchor (group name `librecharts:<id>`), state in a document custom property, the document-wide scheme and agenda properties, `claim` forks renamed copies; no `uno` import, unit-tested with fakes |
 | `render.py` | Primitives -> shapes in a group with a `Look` (scheme, series colours, patterns); `describe` writes the group's alternative text; `layout_box` reads a chart's position and size from its frame; `rerender` updates the shapes in place when the structure is unchanged and replaces them otherwise; `sync_geometry` moves them for a resize or label move (poly shapes through `PolyPolygon`) |
-| `scheme.py` | Reads and writes the document's colour scheme; the configured default for new documents; builds the renderer's `Look` (ADR 0016) |
+| `scheme.py` | Reads and writes the document's colour scheme; the configured default for new documents; stores the colour-blindness simulation and builds the renderer's `Look` with both (ADRs 0016, 0040) |
 | `designcheck.py` | Corporate design check: reads every slide into `ShapeInfo` records (charts by their frame, groups entered), writes the fixes and the scheme as one undo action (ADR 0029) |
 | `samescale.py` | Collects a scale group's charts and sizes, redraws every affected chart in one lock and marks the document busy meanwhile (ADRs 0017, 0023) |
 | `undo.py` | One explicit undo action per chart operation |
@@ -140,6 +140,8 @@ so every released schema version must stay readable (`state_io.py`).
 | `templates.py` | The user's template folder, listing, reading, writing and deck-template resolution (ADR 0037) |
 | `dataimport.py` | Reading CSV, ODS and XLSX files and the clipboard (ADR 0038) |
 | `audit.py` | Walking a presentation for the audit (ADR 0039) |
+| `simulation.py` | The colour-blindness simulation as a switch: one undo step, and the info bar that ends it (ADR 0040) |
+| `listdialog.py` | Choose one entry of a list (modal, built in code): icons and chart templates |
 | `axisdialog.py` | The axis break dialog (modal, built in code); asks, then adds or changes the break |
 | `calendardialog.py` | The working-days dialog of a Gantt chart (modal, built in code): weekdays and holidays; validation in `core/calendar.py` (M17) |
 | `textdialog.py` | The group bracket label dialog (modal, built in code); asks for the text after the picks and for *Change text...* |
@@ -147,7 +149,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `pick.py` | Pick mode: enters the chart group, turns selected shapes into an annotation; a group bracket asks for its label (ADRs 0010, 0024) |
 | `sidebar.py` | The two LibreCharts sidebar panels (charts, presentation): window with buttons, follows selection and document (ADR 0011, 0041) |
 | `contextmenu.py` | One interceptor per presentation: the LibreCharts submenu in a chart's context menu |
-| `ui.py` | UI locale and message boxes; texts come from `core/messages.py` |
+| `ui.py` | UI locale; messages in an info bar, with a box as fallback; `when_ready` retries info bars while a document opens; texts come from `core/messages.py` (ADR 0042) |
 
 Further invariants of the adapter:
 

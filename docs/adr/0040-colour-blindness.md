@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-20
+- Amended: 2026-12-19 (the simulation no longer replaces the scheme)
 
 ## Context
 
@@ -12,9 +13,17 @@ colour-blind reader sees it. A simulation must not require new rendering paths.
 
 - **`core/colorblind.py`** applies a 3x3 channel matrix for deuteranopia, protanopia and tritanopia
   to every colour of a scheme.
-- The command `SimulateColorblind?kind=...` replaces the document's scheme with the simulated one
-  through `chart.set_scheme`, so it is one undo step and every chart redraws.
-- The simulation is a review tool, not a saved chart option: undo restores the real colours.
+- The command `SimulateColorblind?kind=...` stores the kind in a document property of its own and
+  redraws every chart as one undo step; `kind=off` ends the simulation. The stored scheme never
+  changes: `scheme.look` applies the simulation when charts are drawn, so saving a scheme, the
+  palette dialog and the design check see the real colours.
+- The simulation is a review tool. While it is on, an info bar says so and offers to end it, also
+  after the presentation was saved and reopened (`lo/simulation.py`).
+- It covers charts only. Harvey balls, check marks, graphics and the agenda are not redrawn when the
+  scheme changes and keep their real colours.
+
+The first version replaced the stored scheme with the simulated one. Undo was the only way back, so
+saving and closing the document lost the real colours.
 
 ## Consequences
 
