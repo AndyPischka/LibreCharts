@@ -145,6 +145,7 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
             len(arrange.selected_shapes(controller)),
             agenda.stored(doc),
             tuple(name for name, _path in templates.list_templates(self.ctx)),
+            scheme.simulation(doc),
         )
 
     def draw(self) -> None:
@@ -223,6 +224,8 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
             layout.flow(panel.templates)
         for button in panel.design:
             layout.button(button)
+        layout.label(text("menu_colorblind", self.locale))
+        layout.flow(panel.simulation)
 
     def _add_scrollbar(self, content_height: int) -> None:
         bar = self._create("ScrollBar", Orientation=1, ScrollValueMax=content_height)

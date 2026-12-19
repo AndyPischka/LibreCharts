@@ -364,10 +364,21 @@ def test_the_document_section_checks_the_corporate_design_and_a_chart_exports_cs
         ("Check corporate design...", PROTOCOL + "CheckDesign", True),
         ("Audit presentation...", PROTOCOL + "AuditDeck", True),
         ("Export deck specification...", PROTOCOL + "ExportDeckSpec", True),
-        ("Deuteranopia", PROTOCOL + "SimulateColorblind?kind=deuteranopia", True),
     ]
     export = next(b for b in panel.edit if b.command == PROTOCOL + "ExportCsv")
     assert export.enabled
     assert not next(
         b for b in content(None, False, "en").edit if b.command.endswith("ExportCsv")
     ).enabled
+
+
+def test_the_simulation_is_a_switch_with_the_current_kind_pressed() -> None:
+    off = content(None, False, "en-US")
+    assert [(b.title, b.command, b.enabled) for b in off.simulation] == [
+        ("Off", PROTOCOL + "SimulateColorblind?kind=off", False),
+        ("Deuteranopia", PROTOCOL + "SimulateColorblind?kind=deuteranopia", True),
+        ("Protanopia", PROTOCOL + "SimulateColorblind?kind=protanopia", True),
+        ("Tritanopia", PROTOCOL + "SimulateColorblind?kind=tritanopia", True),
+    ]
+    on = content(None, False, "en-US", simulation="protanopia")
+    assert [b.enabled for b in on.simulation] == [True, True, False, True]

@@ -1,9 +1,9 @@
 # pyright: reportMissingImports=false, reportMissingModuleSource=false
 """Colour schemes and series colours in a real LibreOffice (ADR 0016)."""
 
-from helpers import dispatch, first_page, new_impress, prop, uno_command
+from helpers import dispatch, first_page, new_impress, prop, save_and_reload, uno_command
 
-from librecharts.core import style
+from librecharts.core import colorblind, style
 from librecharts.lo import scheme, store
 
 INSERT = "org.librecharts:InsertColumnChart"
@@ -17,6 +17,11 @@ def _solid_fills(group):
         if child.FillStyle.value == "SOLID":
             fills.append(child.FillColor)
     return fills
+
+
+def _palette_fills(group):
+    """The fills of the bars: without the invisible frame, which keeps LibreOffice's default."""
+    return _solid_fills(group)[1:]
 
 
 def _state(doc, chart_id):
@@ -136,3 +141,48 @@ def test_a_scheme_survives_saving_as_odp_and_pptx(ctx):
                 reloaded.close(True)
     finally:
         doc.close(True)
+
+
+def test_the_colour_blindness_simulation_keeps_the_scheme_and_ends_again(ctx):
+    doc = new_impress(ctx)
+    try:
+        dispatch(ctx, doc, INSERT)
+        group, _ = store.find_charts(first_page(doc))[0]
+        real = _palette_fills(group)
+        depth = len(doc.getUndoManager().getAllUndoActionTitles())
+
+        dispatch(ctx, doc, "org.librecharts:SimulateColorblind?kind=deuteranopia")
+
+        simulated = [colorblind.simulate(colour, "deuteranopia") for colour in real]
+        assert _palette_fills(group) == simulated
+        assert scheme.load(doc) == style.DEFAULT
+        assert len(doc.getUndoManager().getAllUndoActionTitles()) == depth + 1
+
+        uno_command(ctx, doc, ".uno:Undo")
+        assert _palette_fills(group) == real
+        uno_command(ctx, doc, ".uno:Redo")
+        assert _palette_fills(group) == simulated
+
+        dispatch(ctx, doc, "org.librecharts:SimulateColorblind?kind=off")
+        assert _palette_fills(group) == real
+        assert scheme.simulation(doc) is None
+    finally:
+        doc.close(True)
+
+
+def test_a_saved_simulation_can_still_be_ended(ctx):
+    for fmt in ("odp", "pptx"):
+        doc = new_impress(ctx)
+        reloaded = None
+        try:
+            dispatch(ctx, doc, INSERT)
+            dispatch(ctx, doc, "org.librecharts:SimulateColorblind?kind=tritanopia")
+            reloaded = save_and_reload(ctx, doc, fmt)
+            assert scheme.simulation(reloaded) == "tritanopia", fmt
+            dispatch(ctx, reloaded, "org.librecharts:SimulateColorblind?kind=off")
+            group, _ = store.find_charts(first_page(reloaded))[0]
+            assert style.PALETTE[0] in _solid_fills(group), fmt
+        finally:
+            if reloaded is not None:
+                reloaded.close(True)
+            doc.close(True)

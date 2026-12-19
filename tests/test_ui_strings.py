@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from librecharts.core.messages import ADDON_KEYS, MESSAGES, addon_title
+from librecharts.core.messages import ADDON_GROUPS, ADDON_KEYS, MESSAGES, addon_title
 
 ROOT = Path(__file__).parents[1]
 ADDONS = ROOT / "extension" / "Addons.xcu"
@@ -68,3 +68,38 @@ def test_add_on_titles_match_the_messages(command: str) -> None:
 def test_every_add_on_key_names_an_entry() -> None:
     assert set(ADDON_KEYS) <= set(TITLES)
     assert set(MESSAGES) >= set(ADDON_KEYS.values())
+
+
+def test_submenu_titles_match_the_messages() -> None:
+    root = ET.parse(ADDONS).getroot()  # noqa: S314 - our own file, not untrusted input
+    found: dict[str, dict[str | None, str | None]] = {}
+    for node in root.iter("node"):
+        name = node.get(OOR + "name") or ""
+        if name.startswith("m") and node.find("node") is not None:
+            title = next(p for p in node.findall("prop") if p.get(OOR + "name") == "Title")
+            found[name] = {value.get(XML_LANG): value.text for value in title.findall("value")}
+    assert set(found) == set(ADDON_GROUPS)
+    for name, title in found.items():
+        assert title["en-US"] == MESSAGES[ADDON_GROUPS[name]]["en"]
+        assert title["de"] == MESSAGES[ADDON_GROUPS[name]]["de"]
+
+
+def test_the_toolbar_and_the_menu_separate_their_groups() -> None:
+    source = ADDONS.read_text(encoding="utf-8")
+    menu, toolbar = source.split('"OfficeToolBar"')
+    assert menu.count("private:separator") > 10
+    assert toolbar.count("private:separator") == 4
+
+
+def test_entries_are_shown_in_the_order_of_the_file() -> None:
+    # LibreOffice sorts the entries of a level by the length of their names, then by name: "t1b"
+    # came after "t9".
+    def check(parent: ET.Element) -> None:
+        names = [n.get(OOR + "name") or "" for n in parent.findall("node")]
+        numbered = [name for name in names if name[:1] in "mt" and name[1:2].isdigit()]
+        assert len({len(name) for name in numbered}) <= 1, numbered
+        assert numbered == sorted(numbered)
+        for child in parent.findall("node"):
+            check(child)
+
+    check(ET.parse(ADDONS).getroot())  # noqa: S314 - our own file, not untrusted input

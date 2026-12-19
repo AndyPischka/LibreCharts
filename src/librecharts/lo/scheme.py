@@ -13,7 +13,7 @@ from typing import Any
 
 import uno
 
-from librecharts.core import style
+from librecharts.core import colorblind, style
 from librecharts.core.model import ChartState
 from librecharts.lo import render, store, ui
 
@@ -55,10 +55,26 @@ def save(doc: Any, scheme: style.Scheme) -> None:
     store.write_property(doc, store.SCHEME_PROPERTY, style.scheme_to_json(scheme))
 
 
+def simulation(doc: Any) -> colorblind.Kind | None:
+    """The colour-blindness simulation the charts of ``doc`` are drawn with, if any (ADR 0040)."""
+    return colorblind.kind(store.read_property(doc, store.SIMULATION_PROPERTY) or "")
+
+
+def save_simulation(doc: Any, kind: colorblind.Kind | None) -> None:
+    """Store the simulation, or remove it with ``None`` (no redraw, no undo action)."""
+    if kind is None:
+        store.remove_property(doc, store.SIMULATION_PROPERTY)
+    else:
+        store.write_property(doc, store.SIMULATION_PROPERTY, kind)
+
+
 def look(doc: Any, state: ChartState, fallback: style.Scheme | None = None) -> render.Look:
-    """The colours and font to draw ``state`` with: document scheme plus its series colours."""
+    """The colours and font to draw ``state`` with: document scheme (seen through the simulation, if
+    one is on) plus its series colours."""
+    colours = load(doc, fallback)
+    simulated = simulation(doc)
     return render.Look(
-        load(doc, fallback),
+        colours if simulated is None else colorblind.scheme(colours, simulated),
         state.colors,
         state.format.patterns,
         state.format.font_size,

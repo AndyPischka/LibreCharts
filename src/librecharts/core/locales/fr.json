@@ -567,5 +567,11 @@
   "alt_text_all": "Alternative text for every element",
   "alt_text_done": "Alternative text added to {count} shapes.",
   "addon_insert_icon": "Insert icon...",
-  "addon_theme": "Palette and font..."
+  "addon_theme": "Palette and font...",
+  "addon_group_data": "Données",
+  "addon_group_annotations": "Annotations",
+  "simulation_off": "Désactivée",
+  "simulation_active": "Les graphiques s'affichent comme les voit une personne daltonienne ({kind}). Le jeu de couleurs est inchangé.",
+  "simulation_end": "Arrêter la simulation",
+  "template_none": "Il n'y a pas encore de modèle. Sélectionnez un graphique et enregistrez-le comme modèle."
 }

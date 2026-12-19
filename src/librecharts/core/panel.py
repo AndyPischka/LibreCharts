@@ -9,9 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from librecharts.core import annotations as notes
+from librecharts.core import colorblind, links, options, style
 from librecharts.core import format as formats
 from librecharts.core import labels as core_labels
-from librecharts.core import links, options, style
 from librecharts.core.alttext import kind_key
 from librecharts.core.calendar import active as calendar_active
 from librecharts.core.menu import GRID_COLUMNS, PROTOCOL, annotation_title, arrange_items
@@ -98,6 +98,7 @@ class Panel:
     agenda: tuple[Button, ...] = ()
     design: tuple[Button, ...] = ()
     templates: tuple[Button, ...] = ()
+    simulation: tuple[Button, ...] = ()
 
 
 def content(
@@ -109,6 +110,7 @@ def content(
     shapes_selected: int = 0,
     has_agenda: bool = False,
     templates: tuple[str, ...] = (),
+    simulation: colorblind.Kind | None = None,
 ) -> Panel:
     """The panel for a selection: ``selected`` is whether a LibreCharts chart is selected and
     ``state`` its stored state (``None`` if the chart is orphaned or nothing is selected).
@@ -116,7 +118,8 @@ def content(
     ``scheme_name`` is the document's current colour scheme, for the Document section.
     ``element_selected`` is whether a Harvey ball or check mark is selected and ``shapes_selected``
     how many shapes are, for the Elements and Arrange sections. ``has_agenda`` is whether the
-    presentation has an agenda, for the Agenda section.
+    presentation has an agenda, for the Agenda section. ``simulation`` is the colour-blindness
+    simulation the charts are drawn with.
     """
     usable = selected and state is not None
     gantt = state is not None and state.kind == "gantt"
@@ -319,7 +322,16 @@ def content(
             _button("menu_check_design", "CheckDesign", "", locale),
             _button("menu_audit", "AuditDeck", "", locale),
             _button("menu_export_spec", "ExportDeckSpec", "", locale),
-            _button("menu_deuteranopia", "SimulateColorblind?kind=deuteranopia", "", locale),
+        ),
+        simulation=tuple(  # the current one is pressed, like the current scheme
+            _button(
+                f"menu_{kind}" if kind else "simulation_off",
+                f"SimulateColorblind?kind={kind or 'off'}",
+                "",
+                locale,
+                kind != simulation,
+            )
+            for kind in (None, *colorblind.KINDS)
         ),
         templates=tuple(
             _button("", f"InsertTemplate?name={name}", "", locale, title=name) for name in templates

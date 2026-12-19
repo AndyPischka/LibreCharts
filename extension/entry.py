@@ -17,7 +17,15 @@ from com.sun.star.lang import XInitialization, XServiceInfo
 from com.sun.star.task import XJob
 from com.sun.star.ui import XUIElementFactory
 
-from librecharts.lo import commands, contextmenu, doubleclick, links, resize, sidebar
+from librecharts.lo import (
+    commands,
+    contextmenu,
+    doubleclick,
+    links,
+    resize,
+    sidebar,
+    simulation,
+)
 
 IMPLEMENTATION_NAME = "org.librecharts.ProtocolHandler"
 SERVICE_NAME = "com.sun.star.frame.ProtocolHandler"
@@ -259,7 +267,8 @@ def _is_presentation(frame):
 
 class DocumentJob(unohelper.Base, XJob, XServiceInfo):
     """Runs for every opened document (Jobs.xcu): resize watcher, double-click handler, context
-    menu, and an info bar if the sources of linked charts changed (never an update by itself).
+    menu, and info bars if the sources of linked charts changed (never an update by itself) or a
+    colour-blindness simulation is on.
 
     LibreOffice runs document-event jobs for visible documents only; hidden ones are not watched.
     """
@@ -277,6 +286,7 @@ class DocumentJob(unohelper.Base, XJob, XServiceInfo):
                 doubleclick.attach(self.ctx, frame)
                 contextmenu.attach(self.ctx, frame)
                 links.offer_update(self.ctx, model)
+                simulation.remind(self.ctx, model)
                 if links.has_auto(model):
                     from librecharts import api
                     from librecharts.lo import ui

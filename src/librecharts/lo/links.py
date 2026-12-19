@@ -13,15 +13,11 @@ import contextlib
 import datetime
 import os
 import re
-import threading
-import traceback
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
 from typing import Any
 
 import uno
-import unohelper
-from com.sun.star.awt import XCallback
 
 from librecharts.core import links
 from librecharts.core.links import Problem
@@ -34,7 +30,6 @@ _NEVER_EXECUTE = 0  # com.sun.star.document.MacroExecMode.NEVER_EXECUTE
 _NO_UPDATE = 0  # com.sun.star.document.UpdateDocMode.NO_UPDATE: keep the source's own links
 _SPREADSHEET = "com.sun.star.sheet.SpreadsheetDocument"
 _INFO = 0  # com.sun.star.frame.InfobarType.INFO
-_OFFER_ATTEMPTS, _OFFER_RETRY_S = 20, 0.25
 INFOBAR = "org.librecharts.links"
 UPDATE_ALL = "org.librecharts:UpdateAllLinks"
 
@@ -345,10 +340,6 @@ def changed_sources(ctx: Any, doc: Any) -> list[str]:
     return changed
 
 
-# Pending offers by presentation: a Python object passed to AsyncCallback must stay alive.
-_offers: dict[str, _Offer] = {}
-
-
 def has_auto(doc: Any) -> bool:
     """Whether any linked chart asks to update itself when the presentation opens (M28)."""
     from librecharts.core.state_io import StateError
@@ -366,43 +357,10 @@ def has_auto(doc: Any) -> bool:
 def offer_update(ctx: Any, doc: Any) -> None:
     """Show an info bar above ``doc`` if linked data changed, with an "Update now" button.
 
-    Called by the document-open job, which runs before the document's view is complete: until
-    then ``appendInfobar`` raises "Could not create Infobar". So the bar is added asynchronously
-    and tried again for a few seconds until it shows. Never updates by itself: opening a
-    presentation must not modify it (ADR 0020).
+    Called by the document-open job, so the bar waits for the view (``ui.when_ready``). Never
+    updates by itself: opening a presentation must not modify it (ADR 0020).
     """
-    key = str(doc.RuntimeUID)
-    if key not in _offers:
-        _offers[key] = _Offer(key, ctx, doc)
-
-
-class _Offer(unohelper.Base, XCallback):
-    def __init__(self, key: str, ctx: Any, doc: Any) -> None:
-        self.key, self.ctx, self.doc = key, ctx, doc
-        self.attempts = 0
-        self._async = ctx.ServiceManager.createInstanceWithContext(
-            "com.sun.star.awt.AsyncCallback", ctx
-        )
-        self._post()
-
-    def _post(self) -> None:
-        self._async.addCallback(self, None)  # None: void any, see lo/resize.py
-
-    def notify(self, data: Any) -> None:
-        self.attempts += 1
-        try:
-            shown = _offer(self.ctx, self.doc)
-        except Exception:  # no info bar container yet, or the document closed meanwhile
-            shown = False
-        try:
-            if shown or self.attempts >= _OFFER_ATTEMPTS:
-                _offers.pop(self.key, None)
-            else:
-                threading.Timer(_OFFER_RETRY_S, self._post).start()
-        except Exception:
-            # Never let an exception escape into LibreOffice's callback processing.
-            traceback.print_exc()
-            _offers.pop(self.key, None)
+    ui.when_ready(ctx, f"links:{doc.RuntimeUID}", lambda: _offer(ctx, doc))
 
 
 def _offer(ctx: Any, doc: Any) -> bool:

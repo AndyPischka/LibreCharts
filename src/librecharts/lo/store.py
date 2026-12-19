@@ -24,8 +24,9 @@ PREFIX = "librecharts:"
 _REMOVEABLE = 128  # com.sun.star.beans.PropertyAttribute.REMOVEABLE
 MIN_PREFIX = 8  # shortest name prefix trusted to identify the origin of a renamed copy
 SCHEME_PROPERTY = PREFIX + "scheme"  # the document-wide colour scheme (ADR 0016)
+SIMULATION_PROPERTY = PREFIX + "simulation"  # the colour-blindness simulation (ADR 0040)
 AGENDA_PROPERTY = PREFIX + "agenda"  # the chapters of the agenda (ADR 0022)
-_NOT_CHARTS = (SCHEME_PROPERTY, AGENDA_PROPERTY)
+_NOT_CHARTS = (SCHEME_PROPERTY, SIMULATION_PROPERTY, AGENDA_PROPERTY)
 
 
 def new_chart_id() -> str:

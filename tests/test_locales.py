@@ -133,6 +133,8 @@ def test_the_build_adds_every_language_to_the_add_on_titles() -> None:
     ET.fromstring(built.encode("utf-8"))  # noqa: S314 - our own file
     for code in SHIPPED:
         assert f'<value xml:lang="{code}">{addon_title("EditData", code)}</value>' in built
+        group = messages.text("panel_insert", code)  # a submenu, which has no command
+        assert f'<value xml:lang="{code}">{group}</value>' in built
     assert localized_addons(source, ()) == source
 
 

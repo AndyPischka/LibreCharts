@@ -1,9 +1,12 @@
 """The command chain of ``extension/entry.py``, read as source: the module itself needs ``uno``."""
 
 import ast
+import re
+from html import unescape
 from pathlib import Path
 
 ENTRY = Path(__file__).parent.parent / "extension" / "entry.py"
+ADDONS = ENTRY.with_name("Addons.xcu")
 
 
 def _branches() -> list[tuple[str, bool]]:
@@ -43,3 +46,19 @@ def test_no_command_is_hidden_by_an_earlier_prefix() -> None:
         if command == earlier or (is_prefix and command.startswith(earlier))
     ]
     assert hidden == []
+
+
+def test_every_menu_and_toolbar_command_is_known() -> None:
+    source = ADDONS.read_text(encoding="utf-8")
+    commands = {unescape(url) for url in re.findall(r"<value>org\.librecharts:([^<]+)<", source)}
+    assert len(commands) > 80
+    branches = _branches()
+    unknown = [
+        command
+        for command in sorted(commands)
+        if not any(
+            command.startswith(known) if is_prefix else command == known
+            for known, is_prefix in branches
+        )
+    ]
+    assert unknown == []

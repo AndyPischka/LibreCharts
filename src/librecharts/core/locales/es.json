@@ -567,5 +567,11 @@
   "alt_text_all": "Alternative text for every element",
   "alt_text_done": "Alternative text added to {count} shapes.",
   "addon_insert_icon": "Insert icon...",
-  "addon_theme": "Palette and font..."
+  "addon_theme": "Palette and font...",
+  "addon_group_data": "Datos",
+  "addon_group_annotations": "Anotaciones",
+  "simulation_off": "Desactivada",
+  "simulation_active": "Los gráficos se muestran como los ve una persona daltónica ({kind}). La combinación de colores no cambia.",
+  "simulation_end": "Finalizar simulación",
+  "template_none": "Todavía no hay plantillas. Seleccione un gráfico y guárdelo como plantilla."
 }

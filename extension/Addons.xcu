@@ -17,241 +17,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
         <node oor:name="Submenu">
-          <node oor:name="m1" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert column chart</value>
-              <value xml:lang="de">Säulendiagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertColumnChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1b" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert bar chart</value>
-              <value xml:lang="de">Balkendiagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertBarChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1c" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert waterfall chart</value>
-              <value xml:lang="de">Wasserfalldiagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertWaterfallChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1d" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert Marimekko chart</value>
-              <value xml:lang="de">Marimekko-Diagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertMekkoChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1e" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert line chart</value>
-              <value xml:lang="de">Liniendiagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertLineChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1f" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert area chart</value>
-              <value xml:lang="de">Flächendiagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertAreaChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1g" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert pie chart</value>
-              <value xml:lang="de">Kreisdiagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertPieChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1h" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert scatter chart</value>
-              <value xml:lang="de">Streudiagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertScatterChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1i" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert butterfly chart</value>
-              <value xml:lang="de">Schmetterlingsdiagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertButterflyChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1j" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert Gantt chart</value>
-              <value xml:lang="de">Gantt-Diagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertGanttChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1k" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert dumbbell chart</value>
-              <value xml:lang="de">Hanteldiagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertDumbbellChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1l" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert bullet chart</value>
-              <value xml:lang="de">Bullet-Diagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertBulletChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1m" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert funnel chart</value>
-              <value xml:lang="de">Trichterdiagramm einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertFunnelChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1n" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert box plot</value>
-              <value xml:lang="de">Boxplot einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertBoxplotChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1o" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert table</value>
-              <value xml:lang="de">Tabelle einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertTableChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1p" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert 2x2 matrix</value>
-              <value xml:lang="de">2x2-Matrix einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertMatrixChart</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1q" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert icon...</value>
-              <value xml:lang="de">Symbol einfügen...</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertIcon</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m1r" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Palette and font...</value>
-              <value xml:lang="de">Palette und Schrift...</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:Theme</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m2" oor:op="replace">
+          <node oor:name="m01" oor:op="replace">
             <prop oor:name="Title" oor:type="xs:string">
               <value/>
               <value xml:lang="en-US">Edit chart data</value>
@@ -264,402 +30,1388 @@
               <value>_self</value>
             </prop>
           </node>
-          <node oor:name="m2a" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Link data...</value>
-              <value xml:lang="de">Daten verknüpfen...</value>
-            </prop>
+          <node oor:name="m02" oor:op="replace">
             <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:LinkData</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
+              <value>private:separator</value>
             </prop>
           </node>
-          <node oor:name="m2aa" oor:op="replace">
+          <node oor:name="m03" oor:op="replace">
             <prop oor:name="Title" oor:type="xs:string">
               <value/>
-              <value xml:lang="en-US">Update all links</value>
-              <value xml:lang="de">Alle Verknüpfungen aktualisieren</value>
+              <value xml:lang="en-US">Insert chart</value>
+              <value xml:lang="de">Diagramm einfügen</value>
             </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:UpdateAllLinks</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
+            <node oor:name="Submenu">
+              <node oor:name="m03_01" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert column chart</value>
+                  <value xml:lang="de">Säulendiagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertColumnChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_02" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert bar chart</value>
+                  <value xml:lang="de">Balkendiagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertBarChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_03" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert waterfall chart</value>
+                  <value xml:lang="de">Wasserfalldiagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertWaterfallChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_04" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert Marimekko chart</value>
+                  <value xml:lang="de">Marimekko-Diagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertMekkoChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_05" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert line chart</value>
+                  <value xml:lang="de">Liniendiagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertLineChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_06" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert area chart</value>
+                  <value xml:lang="de">Flächendiagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertAreaChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_07" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert pie chart</value>
+                  <value xml:lang="de">Kreisdiagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertPieChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_08" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert scatter chart</value>
+                  <value xml:lang="de">Streudiagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertScatterChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_09" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert butterfly chart</value>
+                  <value xml:lang="de">Schmetterlingsdiagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertButterflyChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_10" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert Gantt chart</value>
+                  <value xml:lang="de">Gantt-Diagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertGanttChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_11" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert dumbbell chart</value>
+                  <value xml:lang="de">Hanteldiagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertDumbbellChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_12" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert bullet chart</value>
+                  <value xml:lang="de">Bullet-Diagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertBulletChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_13" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert funnel chart</value>
+                  <value xml:lang="de">Trichterdiagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertFunnelChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_14" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert box plot</value>
+                  <value xml:lang="de">Boxplot einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertBoxplotChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_15" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert table</value>
+                  <value xml:lang="de">Tabelle einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertTableChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_16" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert 2x2 matrix</value>
+                  <value xml:lang="de">2x2-Matrix einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertMatrixChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_17" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m03_18" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert from template</value>
+                  <value xml:lang="de">Aus Vorlage einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertTemplate</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_19" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Chart from clipboard</value>
+                  <value xml:lang="de">Diagramm aus Zwischenablage</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertFromClipboard</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+            </node>
           </node>
-          <node oor:name="m2b" oor:op="replace">
+          <node oor:name="m04" oor:op="replace">
             <prop oor:name="Title" oor:type="xs:string">
               <value/>
-              <value xml:lang="en-US">Same scale</value>
-              <value xml:lang="de">Gleicher Maßstab</value>
+              <value xml:lang="en-US">Elements</value>
+              <value xml:lang="de">Elemente</value>
             </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:SameScale</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
+            <node oor:name="Submenu">
+              <node oor:name="m04_01" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert Harvey ball</value>
+                  <value xml:lang="de">Harvey Ball einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertElement?harvey=50</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m04_02" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert check mark</value>
+                  <value xml:lang="de">Häkchen einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertElement?check=tick</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m04_03" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Next state of Harvey ball or check mark</value>
+                  <value xml:lang="de">Nächster Zustand von Harvey Ball oder Häkchen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:SetElement?next=1</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m04_04" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m04_05" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Process</value>
+                  <value xml:lang="de">Prozess</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertGraphic?kind=process</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m04_06" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Chevron</value>
+                  <value xml:lang="de">Pfeilband</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertGraphic?kind=chevron</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m04_07" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Pyramid</value>
+                  <value xml:lang="de">Pyramide</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertGraphic?kind=pyramid</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m04_08" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Inverted pyramid</value>
+                  <value xml:lang="de">Umgekehrte Pyramide</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertGraphic?kind=pyramid&amp;inverted=true</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m04_09" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m04_10" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert icon...</value>
+                  <value xml:lang="de">Symbol einfügen...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertIcon</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+            </node>
           </node>
-          <node oor:name="m2c" oor:op="replace">
+          <node oor:name="m05" oor:op="replace">
             <prop oor:name="Title" oor:type="xs:string">
               <value/>
-              <value xml:lang="en-US">Own scale</value>
-              <value xml:lang="de">Eigener Maßstab</value>
+              <value xml:lang="en-US">Data</value>
+              <value xml:lang="de">Daten</value>
             </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:RemoveSameScale</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
+            <node oor:name="Submenu">
+              <node oor:name="m05_01" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Link data...</value>
+                  <value xml:lang="de">Daten verknüpfen...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:LinkData</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m05_02" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Update link</value>
+                  <value xml:lang="de">Verknüpfung aktualisieren</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:UpdateLink</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m05_03" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Update all links</value>
+                  <value xml:lang="de">Alle Verknüpfungen aktualisieren</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:UpdateAllLinks</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m05_04" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m05_05" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Import data...</value>
+                  <value xml:lang="de">Daten importieren...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:ImportData</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m05_06" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Import from CSV...</value>
+                  <value xml:lang="de">Aus CSV importieren...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:ImportGanttCsv</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m05_07" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Import from ProjectLibre...</value>
+                  <value xml:lang="de">Aus ProjectLibre importieren...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:ImportGanttProject</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m05_08" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m05_09" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Export chart data as CSV...</value>
+                  <value xml:lang="de">Diagrammdaten als CSV exportieren...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:ExportCsv</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+            </node>
           </node>
-          <node oor:name="m2d" oor:op="replace">
+          <node oor:name="m06" oor:op="replace">
             <prop oor:name="Title" oor:type="xs:string">
               <value/>
-              <value xml:lang="en-US">Copy chart format</value>
-              <value xml:lang="de">Diagrammformat kopieren</value>
+              <value xml:lang="en-US">Format</value>
+              <value xml:lang="de">Format</value>
             </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:CopyChartFormat</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
+            <node oor:name="Submenu">
+              <node oor:name="m06_01" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Number format...</value>
+                  <value xml:lang="de">Zahlenformat...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:NumberFormat</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m06_02" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Axes...</value>
+                  <value xml:lang="de">Achsen...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:Axes</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m06_03" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Working days...</value>
+                  <value xml:lang="de">Arbeitstage...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:WorkingDays</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m06_04" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m06_05" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Source...</value>
+                  <value xml:lang="de">Quelle...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:SetSource</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m06_06" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Add note...</value>
+                  <value xml:lang="de">Hinweis hinzufügen...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:AddNote</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m06_07" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Move labels</value>
+                  <value xml:lang="de">Beschriftungen verschieben</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:MoveLabels</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m06_08" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Reset label positions</value>
+                  <value xml:lang="de">Beschriftungen zurücksetzen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:ResetLabels</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m06_09" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m06_10" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Same scale</value>
+                  <value xml:lang="de">Gleicher Maßstab</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:SameScale</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m06_11" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Own scale</value>
+                  <value xml:lang="de">Eigener Maßstab</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:RemoveSameScale</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m06_12" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m06_13" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Copy chart format</value>
+                  <value xml:lang="de">Diagrammformat kopieren</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:CopyChartFormat</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m06_14" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Apply chart format</value>
+                  <value xml:lang="de">Diagrammformat übernehmen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:ApplyChartFormat</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m06_15" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Save chart as template...</value>
+                  <value xml:lang="de">Diagramm als Vorlage speichern...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:SaveTemplate</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+            </node>
           </node>
-          <node oor:name="m2e" oor:op="replace">
+          <node oor:name="m07" oor:op="replace">
             <prop oor:name="Title" oor:type="xs:string">
               <value/>
-              <value xml:lang="en-US">Apply chart format</value>
-              <value xml:lang="de">Diagrammformat übernehmen</value>
+              <value xml:lang="en-US">Annotations</value>
+              <value xml:lang="de">Annotationen</value>
             </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:ApplyChartFormat</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
+            <node oor:name="Submenu">
+              <node oor:name="m07_01" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Add difference arrow</value>
+                  <value xml:lang="de">Differenzpfeil hinzufügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:PickAnnotation?kind=difference</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m07_02" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Add level difference</value>
+                  <value xml:lang="de">Niveaudifferenz hinzufügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:PickAnnotation?kind=difference&amp;style=level</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m07_03" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Add CAGR arrow</value>
+                  <value xml:lang="de">CAGR-Pfeil hinzufügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:PickAnnotation?kind=cagr</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m07_04" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m07_05" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Add category gap</value>
+                  <value xml:lang="de">Kategorielücke hinzufügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:PickAnnotation?kind=gap</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m07_06" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Add group bracket</value>
+                  <value xml:lang="de">Gruppenklammer hinzufügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:PickAnnotation?kind=bracket</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m07_07" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Add axis break</value>
+                  <value xml:lang="de">Achsenbruch hinzufügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:AxisBreak</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m07_08" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m07_09" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Add value line...</value>
+                  <value xml:lang="de">Wertlinie hinzufügen...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:ValueLine</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m07_10" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Add today line</value>
+                  <value xml:lang="de">Heute-Linie hinzufügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:TodayLine</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m07_11" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m07_12" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Remove all annotations</value>
+                  <value xml:lang="de">Alle Annotationen entfernen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:RemoveAnnotations</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+            </node>
           </node>
-          <node oor:name="m2f" oor:op="replace">
+          <node oor:name="m08" oor:op="replace">
             <prop oor:name="Title" oor:type="xs:string">
               <value/>
-              <value xml:lang="en-US">Move labels</value>
-              <value xml:lang="de">Beschriftungen verschieben</value>
+              <value xml:lang="en-US">Arrange</value>
+              <value xml:lang="de">Anordnen</value>
             </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:MoveLabels</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
+            <node oor:name="Submenu">
+              <node oor:name="m08_01" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Same width</value>
+                  <value xml:lang="de">Gleiche Breite</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:Arrange?op=width</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m08_02" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Same height</value>
+                  <value xml:lang="de">Gleiche Höhe</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:Arrange?op=height</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m08_03" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Same size</value>
+                  <value xml:lang="de">Gleiche Größe</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:Arrange?op=size</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m08_04" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m08_05" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Arrange in grid, 2 columns</value>
+                  <value xml:lang="de">Im Raster anordnen, 2 Spalten</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:Arrange?op=grid&amp;columns=2</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m08_06" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Arrange in grid, 3 columns</value>
+                  <value xml:lang="de">Im Raster anordnen, 3 Spalten</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:Arrange?op=grid&amp;columns=3</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m08_07" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Arrange in grid, 4 columns</value>
+                  <value xml:lang="de">Im Raster anordnen, 4 Spalten</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:Arrange?op=grid&amp;columns=4</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m08_08" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m08_09" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Distribute</value>
+                  <value xml:lang="de">Verteilen</value>
+                </prop>
+                <node oor:name="Submenu">
+                  <node oor:name="m08_09_01" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Equal gaps horizontally</value>
+                      <value xml:lang="de">Gleiche Abstände horizontal</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=distribute&amp;axis=h&amp;mode=gaps</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_09_02" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Equal centres horizontally</value>
+                      <value xml:lang="de">Gleiche Mitten horizontal</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=distribute&amp;axis=h&amp;mode=centres</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_09_03" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Equal gaps vertically</value>
+                      <value xml:lang="de">Gleiche Abstände vertikal</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=distribute&amp;axis=v&amp;mode=gaps</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_09_04" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Equal centres vertically</value>
+                      <value xml:lang="de">Gleiche Mitten vertikal</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=distribute&amp;axis=v&amp;mode=centres</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                </node>
+              </node>
+              <node oor:name="m08_10" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Align</value>
+                  <value xml:lang="de">Ausrichten</value>
+                </prop>
+                <node oor:name="Submenu">
+                  <node oor:name="m08_10_01" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Left edges</value>
+                      <value xml:lang="de">Linke Kanten</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=align&amp;edge=left</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_10_02" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Right edges</value>
+                      <value xml:lang="de">Rechte Kanten</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=align&amp;edge=right</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_10_03" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Top edges</value>
+                      <value xml:lang="de">Obere Kanten</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=align&amp;edge=top</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_10_04" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Bottom edges</value>
+                      <value xml:lang="de">Untere Kanten</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=align&amp;edge=bottom</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_10_05" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Horizontal centres</value>
+                      <value xml:lang="de">Horizontale Mitten</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=align&amp;edge=hcenter</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_10_06" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Vertical centres</value>
+                      <value xml:lang="de">Vertikale Mitten</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=align&amp;edge=vcenter</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                </node>
+              </node>
+              <node oor:name="m08_11" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Align to slide</value>
+                  <value xml:lang="de">An der Folie ausrichten</value>
+                </prop>
+                <node oor:name="Submenu">
+                  <node oor:name="m08_11_01" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Left</value>
+                      <value xml:lang="de">Links</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=align-slide&amp;edge=left</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_11_02" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Right</value>
+                      <value xml:lang="de">Rechts</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=align-slide&amp;edge=right</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_11_03" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Top</value>
+                      <value xml:lang="de">Oben</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=align-slide&amp;edge=top</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_11_04" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Bottom</value>
+                      <value xml:lang="de">Unten</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=align-slide&amp;edge=bottom</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_11_05" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Horizontal centre</value>
+                      <value xml:lang="de">Horizontal zentriert</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=align-slide&amp;edge=hcenter</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m08_11_06" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Vertical centre</value>
+                      <value xml:lang="de">Vertikal zentriert</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:Arrange?op=align-slide&amp;edge=vcenter</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                </node>
+              </node>
+              <node oor:name="m08_12" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m08_13" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Swap positions</value>
+                  <value xml:lang="de">Positionen tauschen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:Arrange?op=swap</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+            </node>
           </node>
-          <node oor:name="m2g" oor:op="replace">
+          <node oor:name="m09" oor:op="replace">
             <prop oor:name="Title" oor:type="xs:string">
               <value/>
-              <value xml:lang="en-US">Reset label positions</value>
-              <value xml:lang="de">Beschriftungen zurücksetzen</value>
+              <value xml:lang="en-US">Agenda</value>
+              <value xml:lang="de">Agenda</value>
             </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:ResetLabels</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
+            <node oor:name="Submenu">
+              <node oor:name="m09_01" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert agenda</value>
+                  <value xml:lang="de">Agenda einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertAgenda</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m09_02" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Start chapter here</value>
+                  <value xml:lang="de">Kapitel hier beginnen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:StartChapter</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m09_03" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Update agenda</value>
+                  <value xml:lang="de">Agenda aktualisieren</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:UpdateAgenda</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+            </node>
           </node>
-          <node oor:name="m2h" oor:op="replace">
+          <node oor:name="m10" oor:op="replace">
             <prop oor:name="Title" oor:type="xs:string">
               <value/>
-              <value xml:lang="en-US">Working days...</value>
-              <value xml:lang="de">Arbeitstage...</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:WorkingDays</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m2i" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Import from CSV...</value>
-              <value xml:lang="de">Aus CSV importieren...</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:ImportGanttCsv</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m2j" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Import from ProjectLibre...</value>
-              <value xml:lang="de">Aus ProjectLibre importieren...</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:ImportGanttProject</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m3" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Add difference arrow</value>
-              <value xml:lang="de">Differenzpfeil hinzufügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:PickAnnotation?kind=difference</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m3b" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Add level difference</value>
-              <value xml:lang="de">Niveaudifferenz hinzufügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:PickAnnotation?kind=difference&amp;style=level</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m4" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Add CAGR arrow</value>
-              <value xml:lang="de">CAGR-Pfeil hinzufügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:PickAnnotation?kind=cagr</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="m5" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Add axis break</value>
-              <value xml:lang="de">Achsenbruch hinzufügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:AxisBreak</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="e1" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert Harvey ball</value>
-              <value xml:lang="de">Harvey Ball einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertElement?harvey=50</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="e2" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert check mark</value>
-              <value xml:lang="de">Häkchen einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertElement?check=tick</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="e3" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Next state of Harvey ball or check mark</value>
-              <value xml:lang="de">Nächster Zustand von Harvey Ball oder Häkchen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:SetElement?next=1</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="a1" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Same width</value>
-              <value xml:lang="de">Gleiche Breite</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:Arrange?op=width</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="a2" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Same height</value>
-              <value xml:lang="de">Gleiche Höhe</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:Arrange?op=height</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="a3" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Same size</value>
-              <value xml:lang="de">Gleiche Größe</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:Arrange?op=size</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="a4" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Arrange in grid, 2 columns</value>
-              <value xml:lang="de">Im Raster anordnen, 2 Spalten</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:Arrange?op=grid&amp;columns=2</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="a5" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Arrange in grid, 3 columns</value>
-              <value xml:lang="de">Im Raster anordnen, 3 Spalten</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:Arrange?op=grid&amp;columns=3</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="a6" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Arrange in grid, 4 columns</value>
-              <value xml:lang="de">Im Raster anordnen, 4 Spalten</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:Arrange?op=grid&amp;columns=4</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="a7" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Swap positions</value>
-              <value xml:lang="de">Positionen tauschen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:Arrange?op=swap</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="g1" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Insert agenda</value>
-              <value xml:lang="de">Agenda einfügen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:InsertAgenda</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="g2" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Start chapter here</value>
-              <value xml:lang="de">Kapitel hier beginnen</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:StartChapter</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="g3" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Update agenda</value>
-              <value xml:lang="de">Agenda aktualisieren</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:UpdateAgenda</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="x1" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Export chart data as CSV...</value>
-              <value xml:lang="de">Diagrammdaten als CSV exportieren...</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:ExportCsv</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
-          </node>
-          <node oor:name="x2" oor:op="replace">
-            <prop oor:name="Title" oor:type="xs:string">
-              <value/>
-              <value xml:lang="en-US">Check corporate design...</value>
-              <value xml:lang="de">Corporate Design prüfen...</value>
-            </prop>
-            <prop oor:name="URL" oor:type="xs:string">
-              <value>org.librecharts:CheckDesign</value>
-            </prop>
-            <prop oor:name="Target" oor:type="xs:string">
-              <value>_self</value>
-            </prop>
+              <value xml:lang="en-US">Document</value>
+              <value xml:lang="de">Dokument</value>
+            </prop>
+            <node oor:name="Submenu">
+              <node oor:name="m10_01" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Palette and font...</value>
+                  <value xml:lang="de">Palette und Schrift...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:Theme</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m10_02" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Load scheme...</value>
+                  <value xml:lang="de">Schema laden...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:LoadScheme</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m10_03" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Save scheme...</value>
+                  <value xml:lang="de">Schema speichern...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:SaveScheme</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m10_04" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m10_05" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Check corporate design...</value>
+                  <value xml:lang="de">Corporate Design prüfen...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:CheckDesign</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m10_06" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Audit presentation...</value>
+                  <value xml:lang="de">Präsentation prüfen...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:AuditDeck</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m10_07" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Alternative text for every element</value>
+                  <value xml:lang="de">Alternativtext für jedes Element</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:AltTextAll</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m10_08" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Colour-blind simulation</value>
+                  <value xml:lang="de">Farbsehschwäche-Simulation</value>
+                </prop>
+                <node oor:name="Submenu">
+                  <node oor:name="m10_08_01" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Off</value>
+                      <value xml:lang="de">Aus</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:SimulateColorblind?kind=off</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m10_08_02" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Deuteranopia</value>
+                      <value xml:lang="de">Deuteranopie</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:SimulateColorblind?kind=deuteranopia</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m10_08_03" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Protanopia</value>
+                      <value xml:lang="de">Protanopie</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:SimulateColorblind?kind=protanopia</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                  <node oor:name="m10_08_04" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                      <value/>
+                      <value xml:lang="en-US">Tritanopia</value>
+                      <value xml:lang="de">Tritanopie</value>
+                    </prop>
+                    <prop oor:name="URL" oor:type="xs:string">
+                      <value>org.librecharts:SimulateColorblind?kind=tritanopia</value>
+                    </prop>
+                    <prop oor:name="Target" oor:type="xs:string">
+                      <value>_self</value>
+                    </prop>
+                  </node>
+                </node>
+              </node>
+              <node oor:name="m10_09" oor:op="replace">
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>private:separator</value>
+                </prop>
+              </node>
+              <node oor:name="m10_10" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Export deck specification...</value>
+                  <value xml:lang="de">Deck-Spezifikation exportieren...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:ExportDeckSpec</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+            </node>
           </node>
         </node>
       </node>
     </node>
     <node oor:name="OfficeToolBar">
       <node oor:name="org.librecharts.toolbar" oor:op="replace">
-      <node oor:name="t1" oor:op="replace">
+      <node oor:name="t01" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertColumnChart</value>
         </prop>
@@ -675,7 +1427,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t1b" oor:op="replace">
+      <node oor:name="t02" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertBarChart</value>
         </prop>
@@ -691,7 +1443,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t1c" oor:op="replace">
+      <node oor:name="t03" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertWaterfallChart</value>
         </prop>
@@ -707,7 +1459,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t1d" oor:op="replace">
+      <node oor:name="t04" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertMekkoChart</value>
         </prop>
@@ -723,7 +1475,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t1e" oor:op="replace">
+      <node oor:name="t05" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertLineChart</value>
         </prop>
@@ -739,7 +1491,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t1f" oor:op="replace">
+      <node oor:name="t06" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertAreaChart</value>
         </prop>
@@ -755,7 +1507,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t1g" oor:op="replace">
+      <node oor:name="t07" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertPieChart</value>
         </prop>
@@ -771,7 +1523,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t1h" oor:op="replace">
+      <node oor:name="t08" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertScatterChart</value>
         </prop>
@@ -787,7 +1539,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t1i" oor:op="replace">
+      <node oor:name="t09" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertButterflyChart</value>
         </prop>
@@ -803,7 +1555,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t1j" oor:op="replace">
+      <node oor:name="t10" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:InsertGanttChart</value>
         </prop>
@@ -819,7 +1571,12 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t2" oor:op="replace">
+      <node oor:name="t11" oor:op="replace">
+        <prop oor:name="URL" oor:type="xs:string">
+          <value>private:separator</value>
+        </prop>
+      </node>
+      <node oor:name="t12" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:EditData</value>
         </prop>
@@ -835,7 +1592,12 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t3" oor:op="replace">
+      <node oor:name="t13" oor:op="replace">
+        <prop oor:name="URL" oor:type="xs:string">
+          <value>private:separator</value>
+        </prop>
+      </node>
+      <node oor:name="t14" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:PickAnnotation?kind=difference</value>
         </prop>
@@ -851,7 +1613,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t3b" oor:op="replace">
+      <node oor:name="t15" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:PickAnnotation?kind=difference&amp;style=level</value>
         </prop>
@@ -867,7 +1629,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t4" oor:op="replace">
+      <node oor:name="t16" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:PickAnnotation?kind=cagr</value>
         </prop>
@@ -883,7 +1645,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t5" oor:op="replace">
+      <node oor:name="t17" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:AxisBreak</value>
         </prop>
@@ -899,7 +1661,12 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t6" oor:op="replace">
+      <node oor:name="t18" oor:op="replace">
+        <prop oor:name="URL" oor:type="xs:string">
+          <value>private:separator</value>
+        </prop>
+      </node>
+      <node oor:name="t19" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:SameScale</value>
         </prop>
@@ -915,7 +1682,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t7" oor:op="replace">
+      <node oor:name="t20" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:RemoveSameScale</value>
         </prop>
@@ -931,7 +1698,12 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t8" oor:op="replace">
+      <node oor:name="t21" oor:op="replace">
+        <prop oor:name="URL" oor:type="xs:string">
+          <value>private:separator</value>
+        </prop>
+      </node>
+      <node oor:name="t22" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:CopyChartFormat</value>
         </prop>
@@ -947,7 +1719,7 @@
           <value>com.sun.star.presentation.PresentationDocument</value>
         </prop>
       </node>
-      <node oor:name="t9" oor:op="replace">
+      <node oor:name="t23" oor:op="replace">
         <prop oor:name="URL" oor:type="xs:string">
           <value>org.librecharts:ApplyChartFormat</value>
         </prop>

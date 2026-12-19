@@ -292,6 +292,11 @@ def apply_scheme(doc: Any, new: style.Scheme) -> None:
     """Store ``new`` as the document's scheme and redraw every chart; the caller adds the undo
     action (``set_scheme``, the corporate design check)."""
     scheme.save(doc, new)
+    redraw_all(doc)
+
+
+def redraw_all(doc: Any) -> None:
+    """Redraw every chart from its stored state, after the document's colours changed."""
     states: dict[str, ChartState] = {}
     for _, chart_id in store.all_charts(doc):
         try:

@@ -21,6 +21,7 @@ from librecharts.core import (
     elements,
     gantt,
     gantt_import,
+    icons,
     options,
     style,
 )
@@ -62,16 +63,17 @@ from librecharts.lo import (
     datasheet,
     designcheck,
     formatdialog,
-    icondialog,
     labelpick,
     labels,
     linkdialog,
     links,
+    listdialog,
     matrixdialog,
     pick,
     resize,
     samescale,
     scheme,
+    simulation,
     store,
     tabledialog,
     textdialog,
@@ -185,7 +187,10 @@ def insert_graphic(ctx: Any, frame: Any, query: str) -> None:
 def insert_icon(ctx: Any, frame: Any, query: str) -> None:
     """Pick one built-in icon and insert it (M26); one undo step."""
     args = {key: values[-1] for key, values in parse_qs(query).items()}
-    name = args.get("name", "") or icondialog.ask(ctx, frame)
+    name = args.get("name", "")
+    if not name:
+        index = listdialog.ask(ctx, frame, "insert_icon", icons.ICONS)
+        name = "" if index is None else icons.ICONS[index]
     if not name:
         return
     try:
@@ -481,9 +486,9 @@ def build_deck(ctx: Any, frame: Any, query: str) -> None:
             ctx, args.get("template", ""), args.get("data", ""), args.get("out", ""), locale
         )
     except DeckError as exc:
-        ui.tell(ctx, frame, exc.message(locale))
+        ui.show_info(ctx, frame, exc.message(locale))
         return
-    ui.tell(ctx, frame, report)
+    ui.show_info(ctx, frame, report)
 
 
 def open_source(ctx: Any, frame: Any) -> None:
@@ -598,7 +603,7 @@ def _import_gantt(ctx: Any, frame: Any, query: str, kind: str) -> None:
         return
     chart.redraw(frame.getController().getModel(), group, imported)
     _refresh_datasheet(frame.getController().getModel(), group)
-    ui.show_info(ctx, frame, text("import_done", locale, count=str(len(table.rows))))
+    ui.show_info(ctx, frame, text("import_done", locale, count=str(len(table.rows))), done=True)
 
 
 def _query_arg(query: str, name: str) -> str:
@@ -1090,7 +1095,7 @@ def copy_chart_format(ctx: Any, frame: Any) -> None:
         ui.show_info(ctx, frame, text("select_chart", locale))
         return
     _format_slot = states[0][1]
-    ui.show_info(ctx, frame, text("format_copied", locale))
+    ui.show_info(ctx, frame, text("format_copied", locale), done=True)
 
 
 def apply_chart_format(ctx: Any, frame: Any) -> None:
@@ -1135,7 +1140,7 @@ def load_scheme(ctx: Any, frame: Any) -> None:
         ui.show_info(ctx, frame, text("scheme_load_failed", locale, detail=str(exc)))
         return
     chart.set_scheme(frame.getController().getModel(), loaded)
-    ui.show_info(ctx, frame, text("scheme_loaded", locale, name=loaded.name))
+    ui.show_info(ctx, frame, text("scheme_loaded", locale, name=loaded.name), done=True)
 
 
 def save_scheme(ctx: Any, frame: Any) -> None:
@@ -1150,7 +1155,7 @@ def save_scheme(ctx: Any, frame: Any) -> None:
     except OSError as exc:
         ui.show_info(ctx, frame, text("scheme_save_failed", locale, detail=str(exc)))
         return
-    ui.show_info(ctx, frame, text("scheme_saved", locale, path=path))
+    ui.show_info(ctx, frame, text("scheme_saved", locale, path=path), done=True)
 
 
 def check_design(ctx: Any, frame: Any, query: str) -> None:
@@ -1170,43 +1175,44 @@ def check_design(ctx: Any, frame: Any, query: str) -> None:
     try:
         rules = designcheck.read_rules(location)
     except core_design.DesignError as exc:
-        ui.tell(ctx, frame, text("design_load_failed", locale, detail=str(exc)))
+        ui.show_info(ctx, frame, text("design_load_failed", locale, detail=str(exc)))
         return
     fix = _query_arg(query, "fix")
     result = designcheck.inspect(doc, rules)
     if result.clean:
-        ui.tell(ctx, frame, core_design.report(result, locale))
+        ui.show_info(ctx, frame, core_design.report(result, locale))
         return
     if fix == "false":
-        ui.tell(ctx, frame, core_design.report(result, locale))
+        ui.show_info(ctx, frame, core_design.report(result, locale))
         return
     if fix != "true":
         question = core_design.report(result, locale) + "\n\n" + text("design_ask_fix", locale)
         if not ui.ask(ctx, frame, question):
             return
     designcheck.check_and_fix(doc, rules)
-    ui.tell(ctx, frame, text("design_done", locale, count=str(len(result.findings))))
+    ui.show_info(
+        ctx, frame, text("design_done", locale, count=str(len(result.findings))), done=True
+    )
 
 
 def simulate_colorblind(ctx: Any, frame: Any, query: str) -> None:
-    """Replace the document's colours with their colour-blind simulation (M30); one undo step."""
-    locale = ui.ui_locale(ctx)
-    args = {key: values[-1] for key, values in parse_qs(query).items()}
-    kind = args.get("kind", "deuteranopia")
-    doc = frame.getController().getModel()
-    try:
-        simulated = colorblind.scheme(scheme.load(doc), kind)  # pyright: ignore[reportArgumentType]
-    except ValueError:
-        ui.show_info(ctx, frame, text("colorblind_unknown", locale))
+    """Draw the charts as a colour-blind reader sees them, or end that (``kind=off``).
+
+    One undo step; the colour scheme stays as it is (ADR 0040).
+    """
+    name = _query_arg(query, "kind") or "deuteranopia"
+    kind = colorblind.kind(name)
+    if kind is None and name != "off":
+        ui.show_info(ctx, frame, text("colorblind_unknown", ui.ui_locale(ctx)))
         return
-    chart.set_scheme(doc, simulated)
+    simulation.switch(ctx, frame.getController().getModel(), kind)
 
 
 def alt_text_all(ctx: Any, frame: Any) -> None:
     """Give every shape without alternative text a short description (M30)."""
     locale = ui.ui_locale(ctx)
     count = alttextall.apply(ctx, frame.getController().getModel())
-    ui.tell(ctx, frame, text("alt_text_done", locale, count=str(count)))
+    ui.show_info(ctx, frame, text("alt_text_done", locale, count=str(count)), done=True)
 
 
 def theme_editor(ctx: Any, frame: Any) -> None:
@@ -1282,7 +1288,7 @@ def audit_deck(ctx: Any, frame: Any, query: str) -> None:
     if findings:
         auditdialog.request(ctx, frame, tuple(findings), locale)
     else:
-        ui.tell(ctx, frame, core_audit.report((), locale))
+        ui.show_info(ctx, frame, core_audit.report((), locale))
 
 
 def batch_format(ctx: Any, frame: Any, query: str) -> None:
@@ -1353,7 +1359,7 @@ def export_deck_spec(ctx: Any, frame: Any, query: str) -> None:
     except Exception as exc:
         ui.show_info(ctx, frame, text("spec_export_failed", locale, detail=str(exc)))
         return
-    ui.tell(ctx, frame, text("spec_exported", locale, count=str(len(entries))))
+    ui.show_info(ctx, frame, text("spec_exported", locale, count=str(len(entries))), done=True)
 
 
 def import_data(ctx: Any, frame: Any, query: str) -> None:
@@ -1428,7 +1434,7 @@ def save_template(ctx: Any, frame: Any, query: str) -> None:
     except (OSError, ValueError) as exc:
         ui.show_info(ctx, frame, text("template_save_failed", locale, detail=str(exc)))
         return
-    ui.show_info(ctx, frame, text("template_saved", locale, path=str(path)))
+    ui.show_info(ctx, frame, text("template_saved", locale, path=str(path)), done=True)
 
 
 def insert_template(ctx: Any, frame: Any, query: str) -> None:
@@ -1437,9 +1443,14 @@ def insert_template(ctx: Any, frame: Any, query: str) -> None:
     name = args.get("name", "")
     locale = ui.ui_locale(ctx)
     if not name:
-        name = textdialog.ask_text(ctx, frame, "menu_insert_template", "template_name", "") or ""
-        if not name:
+        names = [known for known, _ in lo_templates.list_templates(ctx)]
+        if not names:
+            ui.show_info(ctx, frame, text("template_none", locale))
             return
+        index = listdialog.ask(ctx, frame, "menu_insert_template", names)
+        if index is None:
+            return
+        name = names[index]
     path = lo_templates.find(ctx, name)
     if path is None:
         ui.show_info(ctx, frame, text("template_missing", locale, name=name))
@@ -1476,10 +1487,10 @@ def export_csv(ctx: Any, frame: Any, query: str) -> None:
         # A byte order mark makes spreadsheets read the file as UTF-8.
         Path(path).write_text(csvexport.to_csv(state), encoding="utf-8-sig", newline="")
     except Exception as exc:  # not a file URL, folder missing, not writable
-        ui.tell(ctx, frame, text("csv_export_failed", locale, detail=str(exc)))
+        ui.show_info(ctx, frame, text("csv_export_failed", locale, detail=str(exc)))
         return
     if not location:
-        ui.tell(ctx, frame, text("csv_exported", locale, path=path))
+        ui.show_info(ctx, frame, text("csv_exported", locale, path=path), done=True)
 
 
 def _pick_csv_target(ctx: Any, locale: str) -> str | None:

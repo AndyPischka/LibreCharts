@@ -33,3 +33,9 @@ def test_a_simulated_scheme_keeps_its_palette_size() -> None:
     assert len(scheme.palette) == len(style.DEFAULT.palette)
     assert scheme.name.endswith("(deuteranopia)")
     assert scheme.palette != style.DEFAULT.palette
+
+
+def test_only_known_kinds_are_recognised() -> None:
+    assert [colorblind.kind(name) for name in colorblind.KINDS] == list(colorblind.KINDS)
+    assert colorblind.kind("off") is None
+    assert colorblind.kind("") is None

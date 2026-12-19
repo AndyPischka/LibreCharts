@@ -10,6 +10,7 @@ import re
 import sys
 import tomllib
 import zipfile
+from collections.abc import Callable
 from html import escape
 from pathlib import Path
 
@@ -17,13 +18,19 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from librecharts.core.messages import (  # noqa: E402
+    ADDON_GROUPS,
     SOURCE_LANGUAGES,
     addon_title,
     languages,
 )
+from librecharts.core.messages import text as message  # noqa: E402
 
 # An innermost <node> of Addons.xcu: one menu or toolbar entry with its Title and URL.
 _ENTRY = re.compile(r"<node [^>]*>(?:(?!<node ).)*?</node>", re.DOTALL)
+# A submenu: its node up to the end of its own title, which comes first.
+_GROUP = re.compile(
+    r'<node oor:name="(\w+)"[^>]*>\s*<prop oor:name="Title"(?:(?!</prop>).)*</prop>', re.DOTALL
+)
 _URL = re.compile(r"<value>org\.librecharts:([^<]+)</value>")
 _GERMAN = re.compile(r'^([ \t]*)<value xml:lang="de">[^<]*</value>\n', re.MULTILINE)
 
@@ -46,15 +53,21 @@ def localized_addons(text: str, extra: tuple[str, ...] | None = None) -> str:
         url = _URL.search(block)
         if url is None or 'oor:name="Title"' not in block:
             return block
-        command = url.group(1)
+        return translated(block, lambda code: addon_title(url.group(1), code))
 
+    def group(match: re.Match[str]) -> str:
+        key = ADDON_GROUPS.get(match.group(1))
+        if key is None:
+            return match.group(0)
+        return translated(match.group(0), lambda code: message(key, code))
+
+    def translated(block: str, title_in: Callable[[str], str | None]) -> str:
         def add(german: re.Match[str]) -> str:
             indent = german.group(1)
             lines = [german.group(0)]
             for code in codes:
-                title = addon_title(command, code)
-                english = addon_title(command, "en")
-                if title is not None and title != english:
+                title = title_in(code)
+                if title is not None and title != title_in("en"):
                     lines.append(
                         f'{indent}<value xml:lang="{code}">{escape(title, quote=False)}</value>\n'
                     )
@@ -62,7 +75,7 @@ def localized_addons(text: str, extra: tuple[str, ...] | None = None) -> str:
 
         return _GERMAN.sub(add, block, count=1)
 
-    return _ENTRY.sub(entry, text)
+    return _GROUP.sub(group, _ENTRY.sub(entry, text))
 
 
 def build(root: Path = ROOT, out_dir: Path | None = None) -> Path:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, get_args
 
 from librecharts.core.style import Scheme
 
@@ -24,6 +24,14 @@ _MATRICES: dict[str, tuple[tuple[float, float, float], ...]] = {
         (0.0, 0.475, 0.525),
     ),
 }
+
+
+KINDS: tuple[Kind, ...] = get_args(Kind)
+
+
+def kind(name: str) -> Kind | None:
+    """The kind called ``name``, or ``None``."""
+    return next((known for known in KINDS if known == name), None)
 
 
 def simulate(colour: int, kind: Kind) -> int:

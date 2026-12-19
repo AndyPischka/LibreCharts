@@ -1929,6 +1929,39 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Tritanopia",
         "de": "Tritanopie",
     },
+    "addon_group_data": {
+        "en": "Data",
+        "de": "Daten",
+    },
+    "addon_group_annotations": {
+        "en": "Annotations",
+        "de": "Annotationen",
+    },
+    "simulation_off": {
+        "en": "Off",
+        "de": "Aus",
+    },
+    "simulation_active": {
+        "en": (
+            "The charts are shown as a colour-blind reader sees them ({kind}). The "
+            "colour scheme is unchanged."
+        ),
+        "de": (
+            "Die Diagramme erscheinen wie bei einer Farbsehschwäche ({kind}). Das "
+            "Farbschema ist unverändert."
+        ),
+    },
+    "simulation_end": {
+        "en": "End simulation",
+        "de": "Simulation beenden",
+    },
+    "template_none": {
+        "en": ("There are no templates yet. Select a chart and choose Save chart as template."),
+        "de": (
+            "Es gibt noch keine Vorlagen. Wählen Sie ein Diagramm aus und dann "
+            "Diagramm als Vorlage speichern."
+        ),
+    },
     "menu_audit": {
         "en": "Audit presentation...",
         "de": "Präsentation prüfen...",
@@ -2405,6 +2438,64 @@ ADDON_KEYS: dict[str, str] = {
     "InsertElement?harvey=50": "addon_insert_harvey",
     "InsertElement?check=tick": "addon_insert_check",
     "SetElement?next=1": "addon_element_next",
+    "UpdateLink": "menu_update_link",
+    "ImportData": "menu_import_data",
+    "InsertFromClipboard": "menu_insert_from_clipboard",
+    "InsertTemplate": "menu_insert_template",
+    "SaveTemplate": "menu_save_template",
+    "NumberFormat": "menu_number_format",
+    "Axes": "menu_axis_dialog",
+    "SetSource": "menu_source",
+    "AddNote": "menu_add_note",
+    "PickAnnotation?kind=gap": "menu_add_gap",
+    "PickAnnotation?kind=bracket": "menu_add_group_bracket",
+    "ValueLine": "menu_add_value_line",
+    "TodayLine": "menu_add_today_line",
+    "RemoveAnnotations": "menu_remove_all",
+    "InsertGraphic?kind=process": "menu_insert_process",
+    "InsertGraphic?kind=chevron": "menu_insert_chevron",
+    "InsertGraphic?kind=pyramid": "menu_insert_pyramid",
+    "InsertGraphic?kind=pyramid&inverted=true": "menu_insert_pyramid_inverted",
+    "LoadScheme": "panel_scheme_load",
+    "SaveScheme": "panel_scheme_save",
+    "AuditDeck": "menu_audit",
+    "AltTextAll": "alt_text_all",
+    "ExportDeckSpec": "menu_export_spec",
+    "SimulateColorblind?kind=off": "simulation_off",
+    "SimulateColorblind?kind=deuteranopia": "menu_deuteranopia",
+    "SimulateColorblind?kind=protanopia": "menu_protanopia",
+    "SimulateColorblind?kind=tritanopia": "menu_tritanopia",
+    "Arrange?op=distribute&axis=h&mode=gaps": "menu_distribute_h_gaps",
+    "Arrange?op=distribute&axis=h&mode=centres": "menu_distribute_h_centres",
+    "Arrange?op=distribute&axis=v&mode=gaps": "menu_distribute_v_gaps",
+    "Arrange?op=distribute&axis=v&mode=centres": "menu_distribute_v_centres",
+    "Arrange?op=align&edge=left": "menu_align_left",
+    "Arrange?op=align&edge=right": "menu_align_right",
+    "Arrange?op=align&edge=top": "menu_align_top",
+    "Arrange?op=align&edge=bottom": "menu_align_bottom",
+    "Arrange?op=align&edge=hcenter": "menu_align_hcenter",
+    "Arrange?op=align&edge=vcenter": "menu_align_vcenter",
+    "Arrange?op=align-slide&edge=left": "menu_align_slide_left",
+    "Arrange?op=align-slide&edge=right": "menu_align_slide_right",
+    "Arrange?op=align-slide&edge=top": "menu_align_slide_top",
+    "Arrange?op=align-slide&edge=bottom": "menu_align_slide_bottom",
+    "Arrange?op=align-slide&edge=hcenter": "menu_align_slide_hcenter",
+    "Arrange?op=align-slide&edge=vcenter": "menu_align_slide_vcenter",
+}
+# The submenus of the add-on menu, by node name: they have no command to find their title by.
+ADDON_GROUPS: dict[str, str] = {
+    "m03": "panel_insert",
+    "m04": "panel_elements",
+    "m05": "addon_group_data",
+    "m06": "menu_format",
+    "m07": "addon_group_annotations",
+    "m08": "panel_arrange",
+    "m08_09": "menu_arrange_distribute",
+    "m08_10": "menu_arrange_align",
+    "m08_11": "menu_arrange_slide",
+    "m09": "panel_agenda",
+    "m10": "panel_document",
+    "m10_08": "menu_colorblind",
 }
 ADDON_GRID = "Arrange?op=grid&columns="  # + the number of columns: menu_arrange_grid
 
