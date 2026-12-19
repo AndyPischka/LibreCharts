@@ -3,9 +3,19 @@
 
 import time
 
-from helpers import close_datasheets, datasheets, dispatch, first_page, new_impress
+from helpers import (
+    close_datasheets,
+    datasheets,
+    dispatch,
+    first_page,
+    new_impress,
+    skip_on_headless_linux,
+    uno_command,
+)
 
-from librecharts.lo import store
+from librecharts.core.sheetguide import guide
+from librecharts.lo import settings, store
+from librecharts.lo.datasheet import GUIDE_BAR
 
 INSERT = "org.librecharts:InsertColumnChart"
 EDIT = "org.librecharts:EditData"
@@ -105,3 +115,122 @@ def test_closing_the_presentation_closes_its_datasheet(ctx):
     doc, _, _, _ = _chart_with_open_datasheet(ctx)
     doc.close(True)
     _wait_for(lambda: datasheets(ctx) == [])
+
+
+KINDS = [
+    *("Column", "Bar", "Line", "Area", "Waterfall", "Mekko", "Pie", "Scatter"),
+    *("Butterfly", "Gantt", "Dumbbell", "Bullet", "Funnel", "Boxplot", "Table", "Matrix"),
+]
+
+
+def test_every_kind_reads_back_what_its_data_sheet_shows(ctx):
+    """The guidance must not change the data: a formatted cell range would count as used."""
+    for kind in KINDS:
+        doc = new_impress(ctx)
+        try:
+            dispatch(ctx, doc, f"org.librecharts:Insert{kind}Chart")
+            assert datasheets(ctx) == [], "a hidden presentation opens no data sheet by itself"
+            dispatch(ctx, doc, EDIT)
+            (calc,) = datasheets(ctx)
+            _, chart_id = store.find_charts(first_page(doc))[0]
+            before = _state(doc, chart_id)
+            cell = _cell(calc, "B2")
+            original = cell.getFormula()
+            cell.setFormula("123")
+            _wait_for(lambda d=doc, c=chart_id: _state(d, c).cells[1][1] == "123")
+            cell.setFormula(original)
+            _wait_for(lambda d=doc, c=chart_id, o=original: _state(d, c).cells[1][1] == o)
+            after = _state(doc, chart_id)
+            assert after.cells == before.cells, (kind, after.cells, before.cells)
+            # A year as a name is text in the sample and a number once it is read back.
+            changed = [
+                (was, now)
+                for cells, old, new in zip(before.cells, before.values, after.values, strict=True)
+                for cell, was, now in zip(cells, old, new, strict=True)
+                if was != now and not (was is None and cell == f"{now:g}")
+            ]
+            assert changed == [], kind
+        finally:
+            close_datasheets(ctx)
+            doc.close(True)
+
+
+def test_headings_are_set_off_and_names_get_room(ctx):
+    doc, _, chart_id, calc = _chart_with_open_datasheet(ctx)
+    try:
+        assert _cell(calc, "B1").CharWeight == _cell(calc, "A2").CharWeight == 150
+        assert _cell(calc, "B2").CharWeight == 100
+        assert _cell(calc, "B1").CellBackColor != -1
+        assert _cell(calc, "A2").CellBackColor == -1
+        width = calc.getSheets().getByIndex(0).getColumns().getByIndex(0).Width
+        assert abs(width - guide(_state(doc, chart_id)).widths[0]) < 50
+    finally:
+        close_datasheets(ctx)
+        doc.close(True)
+
+
+def test_undo_in_a_new_data_sheet_cannot_empty_it(ctx):
+    doc, _, _, calc = _chart_with_open_datasheet(ctx)
+    try:
+        titles = calc.getUndoManager().getAllUndoActionTitles()
+        assert titles == (), titles
+    finally:
+        close_datasheets(ctx)
+        doc.close(True)
+
+
+def test_a_table_without_headings_shows_none(ctx):
+    doc = new_impress(ctx)
+    try:
+        dispatch(ctx, doc, "org.librecharts:InsertTableChart")
+        dispatch(ctx, doc, EDIT)
+        (calc,) = datasheets(ctx)
+        assert _cell(calc, "B1").CharWeight == 150
+        dispatch(ctx, doc, "org.librecharts:TableOptions?header=false")
+        assert _cell(calc, "B1").CharWeight == 100
+        assert _cell(calc, "B1").CellBackColor == -1
+        assert _cell(calc, "A1").CharWeight == 150  # still in the column of names
+    finally:
+        close_datasheets(ctx)
+        doc.close(True)
+
+
+def test_a_new_chart_opens_its_data_with_a_hint_until_that_is_closed(ctx):
+    skip_on_headless_linux("visible documents abort headless LibreOffice on Linux")
+    doc = new_impress(ctx, hidden=False)
+    try:
+        dispatch(ctx, doc, INSERT)
+        time.sleep(1)
+        assert datasheets(ctx) == [], "switched off in helpers.new_impress"
+
+        dispatch(ctx, doc, "org.librecharts:OpenDataOnInsert?on=true")
+        assert settings.read(settings.OPEN_DATA, None, ctx) is True
+        dispatch(ctx, doc, INSERT)
+        _wait_for(lambda: len(datasheets(ctx)) == 1)
+        (calc,) = datasheets(ctx)
+        controller = calc.getCurrentController()
+        _wait_for(lambda: controller.hasInfobar(GUIDE_BAR), 10)
+        assert controller.hasFrozenPanes()
+
+        dispatch(ctx, doc, "org.librecharts:ChangeChart?range=true")  # another hint, not closed
+        _wait_for(lambda: controller.hasInfobar(GUIDE_BAR), 10)
+        assert settings.read(settings.HIDDEN_GUIDES, (), ctx) == ()
+
+        controller.removeInfobar(GUIDE_BAR)  # what its close button does
+        _cell(calc, "B2").setValue(11)
+        _wait_for(lambda: settings.read(settings.HIDDEN_GUIDES, (), ctx) == ("column",))
+        uno_command(ctx, calc, ".uno:CloseDoc")
+        _wait_for(lambda: datasheets(ctx) == [])
+
+        dispatch(ctx, doc, "org.librecharts:InsertPieChart")  # closed without an edit after it
+        _wait_for(lambda: len(datasheets(ctx)) == 1)
+        (calc,) = datasheets(ctx)
+        pie = calc.getCurrentController()
+        _wait_for(lambda: pie.hasInfobar(GUIDE_BAR), 10)
+        pie.removeInfobar(GUIDE_BAR)
+        uno_command(ctx, calc, ".uno:CloseDoc")
+        _wait_for(lambda: datasheets(ctx) == [])
+        assert settings.read(settings.HIDDEN_GUIDES, (), ctx) == ("column", "pie")
+    finally:
+        close_datasheets(ctx)
+        doc.close(True)

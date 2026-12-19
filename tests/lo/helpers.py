@@ -29,12 +29,23 @@ def new_impress(ctx, hidden=True):
     aborts when a *visible* Calc window is closed, and visible documents abort LibreOffice in
     headless Linux. Only tests that need real mouse input use ``hidden=False``.
     """
-    args = (prop("Hidden", True),) if hidden else ()
+    args = _load_args(ctx, hidden)
     doc = desktop(ctx).loadComponentFromURL("private:factory/simpress", "_blank", 0, args)
     page = doc.getCurrentController().getCurrentPage()
     while page.getCount():
         page.remove(page.getByIndex(0))
     return doc
+
+
+def _load_args(ctx, hidden):
+    """In a visible presentation a new chart opens its data sheet (M38). Tests that insert one to
+    click on it, for example, must not get a Calc window in front: the setting is off for them."""
+    from librecharts.lo import settings
+
+    if hidden:
+        return (prop("Hidden", True),)
+    settings.write(settings.OPEN_DATA, False, ctx)
+    return ()
 
 
 def dispatch(ctx, doc, command):
@@ -59,7 +70,7 @@ def save_and_reload(ctx, doc, fmt, hidden=True):
     path = Path(tempfile.mkdtemp(prefix="librecharts_")) / f"roundtrip.{fmt}"
     url = uno.systemPathToFileUrl(str(path))
     doc.storeToURL(url, (prop("FilterName", FILTERS[fmt]),))
-    args = (prop("Hidden", True),) if hidden else ()
+    args = _load_args(ctx, hidden)
     return desktop(ctx).loadComponentFromURL(url, "_blank", 0, args)
 
 

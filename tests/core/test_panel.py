@@ -391,3 +391,12 @@ def test_a_mekko_panel_offers_combining_small_segments() -> None:
     assert buttons["Combine small segments..."].enabled
     other = content(sample_state(), True, "en-US")
     assert "Combine small segments..." not in {b.title for b in other.format}
+
+
+def test_the_checkbox_shows_whether_a_new_chart_opens_its_data() -> None:
+    on, off = content(None, False, "de"), content(None, False, "de", open_data=False)
+    assert on.open_data.on
+    assert not off.open_data.on
+    assert on.open_data.title == "Daten nach dem Einfügen öffnen"
+    assert on.open_data.command_off == "org.librecharts:OpenDataOnInsert?on=false"
+    assert on.open_data.command_on == "org.librecharts:OpenDataOnInsert?on=true"

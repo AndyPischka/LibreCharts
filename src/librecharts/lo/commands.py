@@ -45,6 +45,7 @@ from librecharts.core.messages import text
 from librecharts.core.model import (
     Annotation,
     AnnotationKind,
+    ChartKind,
     ChartState,
     Link,
     MatrixSpec,
@@ -72,9 +73,11 @@ from librecharts.lo import (
     listdialog,
     matrixdialog,
     pick,
+    placement,
     resize,
     samescale,
     scheme,
+    settings,
     simulation,
     store,
     tabledialog,
@@ -99,78 +102,41 @@ from librecharts.lo.datasheet import OrphanedChartError, open_datasheet
 _format_slot: ChartState | None = None
 
 
-def insert_column_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_column_chart)
+def insert_chart(ctx: Any, frame: Any, kind: ChartKind) -> None:
+    """Insert a chart of ``kind`` with sample data (the ``Insert...Chart`` commands) and open its
+    data sheet, unless the user switched that off."""
+    group = _insert_state(ctx, frame, chart.new_state(kind, ui.ui_locale(ctx)))
+    _open_new_data(ctx, frame, group)
 
 
-def insert_bar_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_bar_chart)
-
-
-def insert_line_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_line_chart)
-
-
-def insert_area_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_area_chart)
-
-
-def insert_waterfall_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_waterfall_chart)
-
-
-def insert_mekko_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_mekko_chart)
-
-
-def insert_pie_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_pie_chart)
-
-
-def insert_scatter_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_scatter_chart)
-
-
-def insert_butterfly_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_butterfly_chart)
-
-
-def insert_gantt_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_gantt_chart)
-
-
-def insert_dumbbell_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_dumbbell_chart)
-
-
-def insert_bullet_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_bullet_chart)
-
-
-def insert_funnel_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_funnel_chart)
-
-
-def insert_boxplot_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_boxplot_chart)
-
-
-def insert_table_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_table_chart)
-
-
-def insert_matrix_chart(ctx: Any, frame: Any) -> None:
-    _insert(ctx, frame, chart.insert_matrix_chart)
-
-
-def _insert(ctx: Any, frame: Any, insert: Any) -> None:
+def _insert_state(ctx: Any, frame: Any, state: ChartState) -> Any:
+    """Insert ``state`` where the slide has room and select it: one undo step."""
     controller = frame.getController()
-    doc = controller.getModel()
-    group = insert(doc, controller.getCurrentPage(), locale=ui.ui_locale(ctx))
-    resize.watch(
-        doc
-    )  # normally done by the document-open job; covers a freshly installed extension
+    # The watcher normally comes from the document-open job; this covers a freshly installed
+    # extension.
+    resize.watch(controller.getModel())
+    group = placement.insert(ctx, controller, state)
     controller.select(group)
+    return group
+
+
+def _open_new_data(ctx: Any, frame: Any, group: Any) -> None:
+    """Open the data sheet of a chart just inserted: for most charts that is the next step.
+
+    Never for a hidden document, and only after the command is finished: opening a window inside
+    the dispatch would take the focus from a command that still runs.
+    """
+    if ui.is_visible(frame) and settings.read(settings.OPEN_DATA, True):
+        ui.later(ctx, lambda: _open_data(ctx, frame, group))
+
+
+def open_data_on_insert(ctx: Any, frame: Any, query: str) -> None:
+    """Whether inserting a chart opens its data sheet (``on=true`` or ``on=false``)."""
+    on = {"true": True, "false": False}.get(_query_arg(query, "on"))
+    if on is None:
+        ui.show_info(ctx, frame, text("option_unsupported", ui.ui_locale(ctx)))
+        return
+    settings.write(settings.OPEN_DATA, on)
 
 
 def insert_graphic(ctx: Any, frame: Any, query: str) -> None:
@@ -356,13 +322,17 @@ def edit_data(ctx: Any, frame: Any) -> None:
     if store.claim(controller.getModel(), group) is None:
         ui.show_info(ctx, frame, text("orphaned_chart", locale))
         return
+    _open_data(ctx, frame, group)
+
+
+def _open_data(ctx: Any, frame: Any, group: Any) -> None:
+    locale = ui.ui_locale(ctx)
     desktop = ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", ctx)
     # The data sheet follows the presentation's visibility: a document opened hidden (macros,
     # tests) must not pop up a Calc window.
-    hidden = not frame.getContainerWindow().isVisible()
-    load_args = (ui.prop("Hidden", True),) if hidden else ()
+    load_args = () if ui.is_visible(frame) else (ui.prop("Hidden", True),)
     try:
-        open_datasheet(desktop, controller.getModel(), group, locale, load_args)
+        open_datasheet(desktop, frame.getController().getModel(), group, locale, load_args)
     except OrphanedChartError:
         ui.show_info(ctx, frame, text("orphaned_chart", locale))
     except StateError as exc:
@@ -737,7 +707,9 @@ def change_chart(ctx: Any, frame: Any, query: str) -> None:
         ui.show_info(ctx, frame, text("option_unsupported", ui.ui_locale(ctx)))
         return
     if changed != state:
-        chart.redraw(frame.getController().getModel(), group, changed)
+        doc = frame.getController().getModel()
+        chart.redraw(doc, group, changed)
+        datasheet.refresh_guide(doc, group)  # e.g. floating bars read their rows in pairs
 
 
 def combine_other(ctx: Any, frame: Any, query: str) -> None:
@@ -1202,6 +1174,8 @@ def apply_chart_format(ctx: Any, frame: Any) -> None:
         if applied != state:
             changes[group] = applied
     chart.apply_changes(doc, changes)
+    for group in changes:
+        datasheet.refresh_guide(doc, group)
 
 
 def set_scheme(ctx: Any, frame: Any, query: str) -> None:
@@ -1326,7 +1300,9 @@ def table_options(ctx: Any, frame: Any, query: str) -> None:
     except ValueError:
         ui.show_info(ctx, frame, text("table_options_invalid", locale))
         return
-    chart.redraw(frame.getController().getModel(), group, replace(state, table=changed))
+    doc = frame.getController().getModel()
+    chart.redraw(doc, group, replace(state, table=changed))
+    datasheet.refresh_guide(doc, group)
 
 
 def matrix_options(ctx: Any, frame: Any, query: str) -> None:
@@ -1481,21 +1457,11 @@ def insert_from_clipboard(ctx: Any, frame: Any) -> None:
         return
     try:
         rows = core_import.table(text_)
-        state = core_import.state_with_table(_with_default_format_for("column", locale), rows)
+        state = core_import.state_with_table(chart.new_state("column", locale), rows)
     except (ValueError, core_import.ImportError):
         ui.show_info(ctx, frame, text("import_invalid", locale))
         return
-    controller = frame.getController()
-    resize.watch(controller.getModel())
-    controller.select(chart.insert_at(controller.getModel(), controller.getCurrentPage(), state))
-
-
-def _with_default_format_for(kind: str, locale: str) -> ChartState:
-    from librecharts.core.datasheet import sample_state
-    from librecharts.core.format import default_format
-
-    state = sample_state()
-    return replace(state, kind=kind, format=default_format(kind, state.grouping, locale))
+    _insert_state(ctx, frame, state)
 
 
 def save_template(ctx: Any, frame: Any, query: str) -> None:
@@ -1525,7 +1491,7 @@ def save_template(ctx: Any, frame: Any, query: str) -> None:
 
 
 def insert_template(ctx: Any, frame: Any, query: str) -> None:
-    """Insert a template at the slide centre (M27); one undo step."""
+    """Insert a template where the slide has room (M27); one undo step."""
     args = {key: values[-1] for key, values in parse_qs(query).items()}
     name = args.get("name", "")
     locale = ui.ui_locale(ctx)
@@ -1547,11 +1513,7 @@ def insert_template(ctx: Any, frame: Any, query: str) -> None:
     except (OSError, core_templates.TemplateError) as exc:
         ui.show_info(ctx, frame, text("template_load_failed", locale, detail=str(exc)))
         return
-    controller = frame.getController()
-    resize.watch(controller.getModel())
-    controller.select(
-        chart.insert_at(controller.getModel(), controller.getCurrentPage(), template.state)
-    )
+    _open_new_data(ctx, frame, _insert_state(ctx, frame, template.state))
 
 
 def export_csv(ctx: Any, frame: Any, query: str) -> None:

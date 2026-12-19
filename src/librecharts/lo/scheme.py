@@ -11,27 +11,14 @@ from __future__ import annotations
 
 from typing import Any
 
-import uno
-
 from librecharts.core import colorblind, style
 from librecharts.core.model import ChartState
-from librecharts.lo import render, store, ui
-
-SETTINGS_PATH = "/org.librecharts.Settings"
+from librecharts.lo import render, settings, store
 
 
 def configured_default() -> style.Scheme:
     """The scheme for documents without their own: ``DefaultScheme`` from the extension config."""
-    try:
-        ctx = uno.getComponentContext()
-        provider = ctx.getValueByName("/singletons/com.sun.star.configuration.theDefaultProvider")
-        access = provider.createInstanceWithArguments(
-            "com.sun.star.configuration.ConfigurationAccess",
-            (ui.prop("nodepath", SETTINGS_PATH),),
-        )
-        return style.built_in(str(access.DefaultScheme)) or style.DEFAULT
-    except Exception:
-        return style.DEFAULT
+    return style.built_in(str(settings.read("DefaultScheme", ""))) or style.DEFAULT
 
 
 def load(doc: Any, fallback: style.Scheme | None = None) -> style.Scheme:

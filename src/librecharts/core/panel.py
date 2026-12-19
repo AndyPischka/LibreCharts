@@ -64,6 +64,16 @@ class Button:
 
 
 @dataclass(frozen=True, slots=True)
+class Toggle:
+    """A checkbox: whether it is ``on`` and the commands that switch it."""
+
+    title: str
+    on: bool
+    command_on: str
+    command_off: str
+
+
+@dataclass(frozen=True, slots=True)
 class Row:
     """An annotation of the selected chart, with the command that removes it."""
 
@@ -73,14 +83,15 @@ class Row:
 
 @dataclass(frozen=True, slots=True)
 class Panel:
-    """What both sidebar panels show. The charts panel: insert, selected chart (``status``,
-    edit, data link with ``link_status``, ``options``, ``format``), annotations (``add``,
-    ``rows``, ``remove_all``). The presentation panel: ``elements``, ``arrange``, ``agenda``,
-    the selected text's data link (``text_link`` with ``text_link_status``),
-    document (``update_all``, ``schemes``, ``scheme``, ``templates``, ``design``: the corporate
-    design check)."""
+    """What both sidebar panels show. The charts panel: insert (``open_data``: whether that opens
+    the data sheet), selected chart (``status``, edit, data link with ``link_status``,
+    ``options``, ``format``), annotations (``add``, ``rows``, ``remove_all``). The presentation
+    panel: ``elements``, ``arrange``, ``agenda``, the selected text's data link (``text_link``
+    with ``text_link_status``), document (``update_all``, ``schemes``, ``scheme``, ``templates``,
+    ``design``: the corporate design check)."""
 
     insert: tuple[Button, ...]
+    open_data: Toggle
     status: str
     edit: tuple[Button, ...]
     link_status: str
@@ -116,6 +127,7 @@ def content(
     simulation: colorblind.Kind | None = None,
     text_selected: bool = False,
     text_link: textlinks.TextLink | None = None,
+    open_data: bool = True,
 ) -> Panel:
     """The panel for a selection: ``selected`` is whether a LibreCharts chart is selected and
     ``state`` its stored state (``None`` if the chart is orphaned or nothing is selected).
@@ -125,7 +137,8 @@ def content(
     how many shapes are, for the Elements and Arrange sections. ``has_agenda`` is whether the
     presentation has an agenda, for the Agenda section. ``simulation`` is the colour-blindness
     simulation the charts are drawn with. ``text_selected`` is whether a single text shape is
-    selected and ``text_link`` its link to a cell, if it has one.
+    selected and ``text_link`` its link to a cell, if it has one. ``open_data`` is the setting
+    that a new chart opens its data sheet.
     """
     usable = selected and state is not None
     gantt = state is not None and state.kind == "gantt"
@@ -177,6 +190,12 @@ def content(
             _button("insert_boxplot", "InsertBoxplotChart", "insert_boxplot", locale),
             _button("insert_table", "InsertTableChart", "insert_table", locale),
             _button("insert_matrix", "InsertMatrixChart", "insert_matrix", locale),
+        ),
+        open_data=Toggle(
+            text("panel_open_data", locale),
+            open_data,
+            PROTOCOL + "OpenDataOnInsert?on=true",
+            PROTOCOL + "OpenDataOnInsert?on=false",
         ),
         status=status,
         edit=(

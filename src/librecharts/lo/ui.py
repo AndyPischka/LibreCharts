@@ -50,6 +50,22 @@ def uno_command(ctx: Any, frame: Any, command: str) -> None:
     helper.executeDispatch(frame, command, "", 0, ())
 
 
+def is_visible(frame: Any) -> bool:
+    """Whether ``frame`` has a window the user can see (not so for hidden documents)."""
+    with contextlib.suppress(Exception):
+        return bool(frame.getContainerWindow().isVisible())
+    return False
+
+
+def end_text_editing(ctx: Any, controller: Any) -> None:
+    """Leave the text the user is editing, if any; its shape stays selected.
+
+    While a text is edited, LibreOffice discards what is written to its shape, and *Delete* removes
+    a character instead of the shape.
+    """
+    uno_command(ctx, controller.getFrame(), ".uno:SelectObject")
+
+
 def show_info(ctx: Any, frame: Any, message: str, *, done: bool = False) -> None:
     """Tell the user ``message`` in an info bar above the document, without a click to go on.
 
@@ -122,6 +138,24 @@ class _Expiry(unohelper.Base, XCallback):
         with contextlib.suppress(Exception):  # the document may be closed
             if self.controller.hasInfobar(MESSAGE_BAR):
                 self.controller.removeInfobar(MESSAGE_BAR)
+
+
+def later(ctx: Any, action: Callable[[], None]) -> None:
+    """Run ``action`` on the main thread once the current command or event is finished."""
+    callback = ctx.ServiceManager.createInstanceWithContext("com.sun.star.awt.AsyncCallback", ctx)
+    callback.addCallback(_Later(action), None)  # None: void any, see lo/resize.py
+
+
+class _Later(unohelper.Base, XCallback):
+    def __init__(self, action: Callable[[], None]) -> None:
+        self.action = action
+
+    def notify(self, data: Any) -> None:
+        try:
+            self.action()
+        except Exception:
+            # Never let an exception escape into LibreOffice's callback processing.
+            traceback.print_exc()
 
 
 _waiting: dict[str, _WhenReady] = {}

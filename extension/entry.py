@@ -65,37 +65,37 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 doubleclick.attach(self.ctx, self.frame)
                 contextmenu.attach(self.ctx, self.frame)
             if url.Path == "InsertColumnChart":
-                commands.insert_column_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "column")
             elif url.Path == "InsertBarChart":
-                commands.insert_bar_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "bar")
             elif url.Path == "InsertLineChart":
-                commands.insert_line_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "line")
             elif url.Path == "InsertAreaChart":
-                commands.insert_area_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "area")
             elif url.Path == "InsertWaterfallChart":
-                commands.insert_waterfall_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "waterfall")
             elif url.Path == "InsertMekkoChart":
-                commands.insert_mekko_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "mekko")
             elif url.Path == "InsertPieChart":
-                commands.insert_pie_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "pie")
             elif url.Path == "InsertScatterChart":
-                commands.insert_scatter_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "scatter")
             elif url.Path == "InsertButterflyChart":
-                commands.insert_butterfly_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "butterfly")
             elif url.Path == "InsertGanttChart":
-                commands.insert_gantt_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "gantt")
             elif url.Path == "InsertDumbbellChart":
-                commands.insert_dumbbell_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "dumbbell")
             elif url.Path == "InsertBulletChart":
-                commands.insert_bullet_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "bullet")
             elif url.Path == "InsertFunnelChart":
-                commands.insert_funnel_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "funnel")
             elif url.Path == "InsertBoxplotChart":
-                commands.insert_boxplot_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "boxplot")
             elif url.Path == "InsertTableChart":
-                commands.insert_table_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "table")
             elif url.Path == "InsertMatrixChart":
-                commands.insert_matrix_chart(self.ctx, self.frame)
+                commands.insert_chart(self.ctx, self.frame, "matrix")
             elif url.Path.startswith("ImportGanttCsv"):
                 commands.import_gantt_csv(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("ImportGanttProject"):
@@ -118,6 +118,8 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.start_chapter(self.ctx, self.frame)
             elif url.Path == "UpdateAgenda":
                 commands.update_agenda(self.ctx, self.frame)
+            elif url.Path.startswith("OpenDataOnInsert"):
+                commands.open_data_on_insert(self.ctx, self.frame, _query(url))
             elif url.Path == "EditData":
                 commands.edit_data(self.ctx, self.frame)
             elif url.Path.startswith("LinkShared"):

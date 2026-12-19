@@ -193,7 +193,9 @@ def apply(ctx: Any, doc: Any, changes: list[Change], title: str) -> None:
     """Carry out ``changes`` as one undo step."""
     if not changes:
         return
-    _end_text_editing(ctx, doc)
+    controller = doc.getCurrentController()
+    if controller is not None:
+        ui.end_text_editing(ctx, controller)
     steps = [_Step(ctx, doc, change) for change in changes]
     with undo.recording_locked(doc):  # LibreOffice would record the new names
         for step, change in zip(steps, changes, strict=True):
@@ -319,10 +321,3 @@ def set_text(shape: Any, value: str) -> None:
 
 def _is_empty_placeholder(shape: Any) -> bool:
     return bool(getattr(shape, "IsEmptyPresentationObject", False))
-
-
-def _end_text_editing(ctx: Any, doc: Any) -> None:
-    """While the user edits a text, LibreOffice discards what is written to its shape."""
-    controller = doc.getCurrentController()
-    if controller is not None:
-        ui.uno_command(ctx, controller.getFrame(), ".uno:SelectObject")

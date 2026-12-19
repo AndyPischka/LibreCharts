@@ -146,7 +146,7 @@ def test_sorting_orders_the_categories_by_the_left_series() -> None:
         for t in layout_chart(state, WIDTH, HEIGHT)
         if isinstance(t, Text) and t.role == "category"
     ]
-    assert names == ["30-44", "45-59", "60+", "15-29", "0-14"]  # men: 9.4, 8.7, 8.2, 8.1, 6.5
+    assert names == ["30-44", "45-59", "60-74", "15-29", "0-14"]  # men: 9.4, 8.7, 8.2, 8.1, 6.5
 
 
 def test_the_structure_does_not_depend_on_the_size() -> None:

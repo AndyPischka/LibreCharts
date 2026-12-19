@@ -10,5 +10,18 @@
       </info>
       <value>Default</value>
     </prop>
+    <prop oor:name="OpenDataOnInsert" oor:type="xs:boolean" oor:nillable="false">
+      <info>
+        <desc>Whether inserting a chart opens its data sheet.</desc>
+      </info>
+      <value>true</value>
+    </prop>
+    <prop oor:name="HiddenGuides" oor:type="oor:string-list" oor:nillable="false">
+      <info>
+        <desc>Chart kinds whose data sheet no longer shows its hint, because the user closed
+        it.</desc>
+      </info>
+      <value/>
+    </prop>
   </component>
 </oor:component-schema>

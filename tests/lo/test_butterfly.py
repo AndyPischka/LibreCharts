@@ -29,7 +29,7 @@ def _rectangles(children):
 
 
 def _category_order(group):
-    names = {"0-14", "15-29", "30-44", "45-59", "60+"}
+    names = {"0-14", "15-29", "30-44", "45-59", "60-74"}
     return [text for _, text, _ in _children(group) if text in names]
 
 
@@ -41,7 +41,7 @@ def test_a_butterfly_chart_mirrors_two_series_around_the_category_names(ctx):
         assert _state(doc, chart_id).kind == "butterfly"
         children = _children(group)
         texts = [text.replace(",", ".") for _, text, _ in children if text]  # locale: 6,5 or 6.5
-        for expected in ("Men", "Women", "0-14", "60+", "6.5", "10.1"):
+        for expected in ("Men", "Women", "0-14", "60-74", "6.5", "10.1"):
             assert expected in texts, (expected, texts)
         # frame + 10 bars + 2 legend swatches: bars exist on both sides of the centre
         positions = sorted({x for _, _, x in _rectangles(children)})
@@ -57,15 +57,15 @@ def test_sorting_reorders_the_categories_in_one_undo_step(ctx):
         group, chart_id = store.find_charts(first_page(doc))[0]
         manager = doc.getUndoManager()
         depth = len(manager.getAllUndoActionTitles())
-        assert _category_order(group) == ["0-14", "15-29", "30-44", "45-59", "60+"]
+        assert _category_order(group) == ["0-14", "15-29", "30-44", "45-59", "60-74"]
 
         dispatch(ctx, doc, SORT)
         assert _state(doc, chart_id).sort == "descending"
         assert len(manager.getAllUndoActionTitles()) == depth + 1
-        assert _category_order(group) == ["30-44", "45-59", "60+", "15-29", "0-14"]
+        assert _category_order(group) == ["30-44", "45-59", "60-74", "15-29", "0-14"]
 
         uno_command(ctx, doc, ".uno:Undo")
-        assert _category_order(group) == ["0-14", "15-29", "30-44", "45-59", "60+"]
+        assert _category_order(group) == ["0-14", "15-29", "30-44", "45-59", "60-74"]
     finally:
         doc.close(True)
 

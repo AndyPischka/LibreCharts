@@ -13,7 +13,7 @@ from helpers import close_datasheets, datasheets, dispatch, first_page, new_impr
 
 from librecharts.core.gantt import serial
 from librecharts.core.messages import text
-from librecharts.lo import store, ui
+from librecharts.lo import settings, store, ui
 
 PANEL_URL = "private:resource/toolpanel/org.librecharts/Panel"
 PRESENTATION_URL = "private:resource/toolpanel/org.librecharts/Presentation"
@@ -165,5 +165,28 @@ def test_start_chapter_is_pressable_without_updating_the_agenda_first(ctx):
         doc.getCurrentController().setCurrentPage(doc.getDrawPages().getByIndex(0))
         labels = dict(_controls(element))
         assert labels[say("menu_start_chapter")] is True
+    finally:
+        doc.close(True)
+
+
+def test_the_checkbox_switches_opening_the_data_after_inserting(ctx):
+    doc = new_impress(ctx)
+    try:
+        title = text("panel_open_data", ui.ui_locale(ctx))
+        panel = _panel(ctx, doc)
+        (box,) = [
+            control
+            for control in panel.getRealInterface().getControls()
+            if getattr(control.getModel(), "Label", "") == title
+        ]
+        assert box.getModel().State == 1
+        action = box.getAccessibleContext()
+        for expected in (False, True):
+            action.doAccessibleAction(0)
+            deadline = time.monotonic() + 5
+            while settings.read(settings.OPEN_DATA, None, ctx) is not expected:
+                assert time.monotonic() < deadline, "the setting did not follow the checkbox"
+                time.sleep(0.05)
+            assert box.getModel().State == int(expected)  # still the same control
     finally:
         doc.close(True)

@@ -10,8 +10,8 @@ shows up as its text. Only the value grid is evaluated by Calc.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
 from datetime import date
 
 from librecharts.core.model import ChartKind, ChartState, Grouping
@@ -329,7 +329,7 @@ def sample_butterfly_state() -> ChartState:
         "butterfly",
         "stacked",
         [
-            [None, "0-14", "15-29", "30-44", "45-59", "60+"],
+            [None, "0-14", "15-29", "30-44", "45-59", "60-74"],
             ["Men", 6.5, 8.1, 9.4, 8.7, 8.2],
             ["Women", 6.2, 7.8, 9.3, 8.9, 10.1],
         ],
@@ -454,6 +454,31 @@ def sample_matrix_state() -> ChartState:
             ["Delta", 80, 20, 40, "B"],
         ],
     )
+
+
+def _sample_bar_state() -> ChartState:
+    return replace(sample_state(), kind="bar")
+
+
+# What a new chart of each kind shows.
+SAMPLES: dict[ChartKind, Callable[[], ChartState]] = {
+    "column": sample_state,
+    "bar": _sample_bar_state,
+    "waterfall": sample_waterfall_state,
+    "mekko": sample_mekko_state,
+    "line": sample_line_state,
+    "area": sample_area_state,
+    "pie": sample_pie_state,
+    "scatter": sample_scatter_state,
+    "butterfly": sample_butterfly_state,
+    "gantt": sample_gantt_state,
+    "dumbbell": sample_dumbbell_state,
+    "bullet": sample_bullet_state,
+    "funnel": sample_funnel_state,
+    "boxplot": sample_boxplot_state,
+    "table": sample_table_state,
+    "matrix": sample_matrix_state,
+}
 
 
 def _raw(cell: Cell) -> str:

@@ -9,115 +9,24 @@ from dataclasses import replace
 from typing import Any
 
 from librecharts.core import alttext, annotations, style
-from librecharts.core.datasheet import (
-    sample_area_state,
-    sample_boxplot_state,
-    sample_bullet_state,
-    sample_butterfly_state,
-    sample_dumbbell_state,
-    sample_funnel_state,
-    sample_gantt_state,
-    sample_line_state,
-    sample_matrix_state,
-    sample_mekko_state,
-    sample_pie_state,
-    sample_scatter_state,
-    sample_state,
-    sample_table_state,
-    sample_waterfall_state,
-)
+from librecharts.core.datasheet import SAMPLES
 from librecharts.core.format import default_format
 from librecharts.core.layout.chart import layout_chart
-from librecharts.core.model import Annotation, ChartState
+from librecharts.core.model import Annotation, ChartKind, ChartState
+from librecharts.core.placement import centred
 from librecharts.core.state_io import StateError
 from librecharts.lo import render, samescale, scheme, store, undo
 
-NEW_CHART_SHARE = 0.6  # a new chart covers this share of the slide's width and height
+INSERT_TITLE = "Insert LibreCharts chart"  # in the undo list; lo/resize.py looks for the name
 
 
-def insert_column_chart(
-    doc: Any, page: Any, state: ChartState | None = None, locale: str = ""
-) -> Any:
-    """Insert a chart (sample data by default) centred on ``page``; returns its group shape.
+def new_state(kind: ChartKind, locale: str = "") -> ChartState:
+    """What a chart inserted from the menu starts with: sample data and the kind's default format.
 
     ``locale`` (e.g. ``de-DE``) sets the decimal separator and the language of magnitude suffixes.
     """
-    return _insert(doc, page, _with_default_format(state or sample_state(), locale))
-
-
-def insert_bar_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a horizontal bar chart with sample data centred on ``page``."""
-    return _insert(doc, page, _with_default_format(replace(sample_state(), kind="bar"), locale))
-
-
-def insert_line_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a line chart with sample data centred on ``page``."""
-    return _insert(doc, page, _with_default_format(sample_line_state(), locale))
-
-
-def insert_area_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a stacked area chart with sample data centred on ``page``."""
-    return _insert(doc, page, _with_default_format(sample_area_state(), locale))
-
-
-def insert_waterfall_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a waterfall chart with sample data centred on ``page``."""
-    return _insert(doc, page, _with_default_format(sample_waterfall_state(), locale))
-
-
-def insert_mekko_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a percent Marimekko chart with sample data centred on ``page``."""
-    return _insert(doc, page, _with_default_format(sample_mekko_state(), locale))
-
-
-def insert_pie_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a pie chart with sample data centred on ``page``."""
-    return _insert(doc, page, _with_default_format(sample_pie_state(), locale))
-
-
-def insert_scatter_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a scatter chart with sample data centred on ``page``."""
-    return _insert(doc, page, _with_default_format(sample_scatter_state(), locale))
-
-
-def insert_butterfly_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a butterfly chart with sample data centred on ``page``."""
-    return _insert(doc, page, _with_default_format(sample_butterfly_state(), locale))
-
-
-def insert_gantt_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a Gantt chart with a sample project centred on ``page``."""
-    return _insert(doc, page, _with_default_format(sample_gantt_state(), locale))
-
-
-def insert_dumbbell_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a dumbbell chart with sample data centred on ``page`` (M24)."""
-    return _insert(doc, page, _with_default_format(sample_dumbbell_state(), locale))
-
-
-def insert_bullet_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a bullet chart with sample data centred on ``page`` (M24)."""
-    return _insert(doc, page, _with_default_format(sample_bullet_state(), locale))
-
-
-def insert_funnel_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a funnel chart with sample data centred on ``page`` (M24)."""
-    return _insert(doc, page, _with_default_format(sample_funnel_state(), locale))
-
-
-def insert_boxplot_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a box plot with sample data centred on ``page`` (M24)."""
-    return _insert(doc, page, _with_default_format(sample_boxplot_state(), locale))
-
-
-def insert_table_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a table with sample cells centred on ``page`` (M25)."""
-    return _insert(doc, page, _with_default_format(sample_table_state(), locale))
-
-
-def insert_matrix_chart(doc: Any, page: Any, locale: str = "") -> Any:
-    """Insert a 2x2 matrix with sample points centred on ``page`` (M25)."""
-    return _insert(doc, page, _with_default_format(sample_matrix_state(), locale))
+    state = SAMPLES[kind]()
+    return replace(state, format=default_format(kind, state.grouping, locale))
 
 
 def insert_at(
@@ -130,31 +39,14 @@ def insert_at(
 ) -> Any:
     """Insert ``state`` on ``page`` at ``box`` (x, y, width, height), centred if ``None``.
 
-    Unlike the ``insert_*_chart`` helpers this keeps the state's own format: the deck builder and
-    the macro API bring a format from their specification (M18, ADR 0028). ``undo_action`` is off
-    for a template that is built and saved without anyone looking at its undo list.
+    The state keeps its own format: the deck builder and the macro API bring one from their
+    specification (M18, ADR 0028). ``undo_action`` is off for a template that is built and saved
+    without anyone looking at its undo list.
     """
-    return _insert(doc, page, state, box, undo_action)
-
-
-def _with_default_format(state: ChartState, locale: str) -> ChartState:
-    """``state`` with the format a chart inserted from the menu starts with."""
-    return replace(state, format=default_format(state.kind, state.grouping, locale))
-
-
-def _insert(
-    doc: Any,
-    page: Any,
-    state: ChartState,
-    box: tuple[int, int, int, int] | None = None,
-    undo_action: bool = True,
-) -> Any:
     if box is None:
-        width = round(page.Width * NEW_CHART_SHARE)
-        height = round(page.Height * NEW_CHART_SHARE)
-        x, y = (page.Width - width) // 2, (page.Height - height) // 2
-    else:
-        x, y, width, height = box
+        middle = centred(page.Width, page.Height)
+        box = middle.x, middle.y, middle.width, middle.height
+    x, y, width, height = box
     primitives = layout_chart(state, width, height)
     look = scheme.look(doc, state)
 
@@ -168,7 +60,7 @@ def _insert(
     if undo_action:
         undo.add_action(
             doc,
-            "Insert LibreCharts chart",
+            INSERT_TITLE,
             undo=lambda: page.remove(group),
             redo=lambda: page.add(group),
         )

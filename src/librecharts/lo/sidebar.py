@@ -16,15 +16,31 @@ import traceback
 from typing import Any
 
 import unohelper
-from com.sun.star.awt import XActionListener, XAdjustmentListener, XCallback, XWindowListener
+from com.sun.star.awt import (
+    XActionListener,
+    XAdjustmentListener,
+    XCallback,
+    XItemListener,
+    XWindowListener,
+)
 from com.sun.star.ui import LayoutSize, XSidebarPanel, XToolPanel, XUIElement
 from com.sun.star.util import XModifyListener
 from com.sun.star.view import XSelectionChangeListener
 
 from librecharts.core.messages import text
-from librecharts.core.panel import Button, Panel, content
+from librecharts.core.panel import Button, Panel, Toggle, content
 from librecharts.core.state_io import StateError
-from librecharts.lo import agenda, arrange, commands, scheme, store, templates, textlinks, ui
+from librecharts.lo import (
+    agenda,
+    arrange,
+    commands,
+    scheme,
+    settings,
+    store,
+    templates,
+    textlinks,
+    ui,
+)
 from librecharts.lo import elements as lo_elements
 
 _TOOLPANEL = 7  # com.sun.star.ui.UIElementType.TOOLPANEL
@@ -150,6 +166,7 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
             scheme.simulation(doc),
             len(texts) == 1,
             None if linked is None else linked.stored,
+            bool(settings.read(settings.OPEN_DATA, True)),
         )
 
     def draw(self) -> None:
@@ -189,6 +206,7 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
     def _fill_charts(self, layout: _Layout, panel: Panel) -> None:
         layout.heading("panel_insert")
         layout.icons(panel.insert)
+        layout.toggle(panel.open_data)
         layout.heading("panel_chart")
         layout.label(panel.status, lines=2)
         for button in panel.edit:
@@ -269,11 +287,20 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
         return control
 
     def dispatch(self, command: str) -> None:
+        self._dispatch(command)
+        self.refresh()
+
+    def switch(self, toggle: Toggle, on: bool) -> None:
+        """Carry out a click on a checkbox. It already shows its new state, so the panel is not
+        drawn again: that would remove the checkbox under the mouse and take its focus."""
+        self._dispatch(toggle.command_on if on else toggle.command_off)
+        self.shown = self._current()
+
+    def _dispatch(self, command: str) -> None:
         helper = self.ctx.ServiceManager.createInstanceWithContext(
             "com.sun.star.frame.DispatchHelper", self.ctx
         )
         helper.executeDispatch(self.Frame, command, "", 0, ())
-        self.refresh()
 
     def image(self, icon: str) -> str:
         return f"{self.images}/images/{icon}_16.png" if icon and self.images else ""
@@ -314,6 +341,12 @@ class _Layout:
             ImageAlign=0,  # left
         )
         control.addActionListener(_Click(self.panel, button.command))
+
+    def toggle(self, toggle: Toggle) -> None:
+        control = self.panel.add_control(
+            "CheckBox", self._rect(LABEL_HEIGHT), Label=toggle.title, State=int(toggle.on)
+        )
+        control.addItemListener(_Switched(self.panel, toggle))
 
     def icons(self, buttons: tuple[Button, ...]) -> None:
         """Icon-only buttons side by side, wrapping into rows; the title is the tooltip."""
@@ -377,6 +410,20 @@ class _Click(unohelper.Base, XActionListener):
     def actionPerformed(self, event: Any) -> None:
         try:
             self.panel.dispatch(self.command)
+        except Exception:
+            traceback.print_exc()
+
+    def disposing(self, event: Any) -> None:
+        pass
+
+
+class _Switched(unohelper.Base, XItemListener):
+    def __init__(self, panel: _Panel, toggle: Toggle) -> None:
+        self.panel, self.toggle = panel, toggle
+
+    def itemStateChanged(self, event: Any) -> None:
+        try:
+            self.panel.switch(self.toggle, bool(event.Selected))
         except Exception:
             traceback.print_exc()
 

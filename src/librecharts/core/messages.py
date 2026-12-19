@@ -1022,6 +1022,159 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Change the data there, then update the link.",
         "de": "Die Daten dort ändern, dann die Verknüpfung aktualisieren.",
     },
+    "panel_open_data": {
+        "en": "Open the data after inserting",
+        "de": "Daten nach dem Einfügen öffnen",
+    },
+    "guide_series": {
+        "en": "One row per series, one column per category. An empty cell leaves a gap.",
+        "de": (
+            "Eine Zeile je Datenreihe, eine Spalte je Kategorie. Eine leere Zelle ergibt "
+            "eine Lücke."
+        ),
+    },
+    "guide_interpolate": {
+        "en": (
+            "One row per series, one column per category. A straight line bridges an empty cell."
+        ),
+        "de": (
+            "Eine Zeile je Datenreihe, eine Spalte je Kategorie. Eine gerade Linie "
+            "überbrückt eine leere Zelle."
+        ),
+    },
+    "guide_range": {
+        "en": (
+            "The rows come in pairs: the first says where a bar starts, the second where it "
+            "ends. One column per category."
+        ),
+        "de": (
+            "Die Zeilen gehören paarweise zusammen: Die erste gibt an, wo ein Balken "
+            "beginnt, die zweite, wo er endet. Eine Spalte je Kategorie."
+        ),
+    },
+    "guide_errors": {
+        "en": (
+            "The rows come in pairs: the first holds the values, the second their deviation "
+            "(±). One column per category."
+        ),
+        "de": (
+            "Die Zeilen gehören paarweise zusammen: Die erste enthält die Werte, die zweite "
+            "deren Abweichung (±). Eine Spalte je Kategorie."
+        ),
+    },
+    "guide_area": {
+        "en": "One row per series, one column per category. An empty cell counts as zero.",
+        "de": (
+            "Eine Zeile je Datenreihe, eine Spalte je Kategorie. Eine leere Zelle zählt als null."
+        ),
+    },
+    "guide_pie": {
+        "en": "One row per segment, one column per pie.",
+        "de": "Eine Zeile je Segment, eine Spalte je Kreis.",
+    },
+    "guide_waterfall": {
+        "en": (
+            "Row 2 holds the changes. An x in row 3 makes a column a total; leave its value "
+            "empty to have it computed."
+        ),
+        "de": (
+            "Zeile 2 enthält die Veränderungen. Ein x in Zeile 3 macht eine Spalte zur "
+            "Summe; bleibt ihr Wert leer, wird er berechnet."
+        ),
+    },
+    "guide_waterfall_stacked": {
+        "en": (
+            "Row 2 and the rows from 4 on hold the changes, one row per series. An x in row "
+            "3 makes a column a total; leave its value empty to have it computed."
+        ),
+        "de": (
+            "Zeile 2 und die Zeilen ab 4 enthalten die Veränderungen, eine Zeile je "
+            "Datenreihe. Ein x in Zeile 3 macht eine Spalte zur Summe; bleibt ihr Wert "
+            "leer, wird er berechnet."
+        ),
+    },
+    "guide_mekko": {
+        "en": (
+            'One row per series, one column per category. A first row named "Width" sets '
+            "the column widths."
+        ),
+        "de": (
+            "Eine Zeile je Datenreihe, eine Spalte je Kategorie. Eine erste Zeile namens "
+            "„Breite“ legt die Spaltenbreiten fest."
+        ),
+    },
+    "guide_butterfly": {
+        "en": "Row 2 is drawn to the left, row 3 to the right. One column per category.",
+        "de": "Zeile 2 wird nach links gezeichnet, Zeile 3 nach rechts. Eine Spalte je Kategorie.",
+    },
+    "guide_dumbbell": {
+        "en": "Row 2 is the start, row 3 the end. One column per category.",
+        "de": "Zeile 2 ist der Anfang, Zeile 3 das Ende. Eine Spalte je Kategorie.",
+    },
+    "guide_funnel": {
+        "en": "Row 2 holds the values, one column per stage.",
+        "de": "Zeile 2 enthält die Werte, eine Spalte je Stufe.",
+    },
+    "guide_scatter": {
+        "en": (
+            "One row per point: label, X, Y. A size turns the point into a bubble, the "
+            "group sets its colour."
+        ),
+        "de": (
+            "Eine Zeile je Punkt: Beschriftung, X, Y. Eine Größe macht den Punkt zur Blase, "
+            "die Gruppe bestimmt seine Farbe."
+        ),
+    },
+    "guide_matrix": {
+        "en": (
+            "One row per item: name, X, Y, size, group. The size counts only if the matrix "
+            "shows bubbles; the group sets the colour."
+        ),
+        "de": (
+            "Eine Zeile je Eintrag: Name, X, Y, Größe, Gruppe. Die Größe zählt nur, wenn "
+            "die Matrix Blasen zeigt; die Gruppe bestimmt die Farbe."
+        ),
+    },
+    "guide_gantt": {
+        "en": (
+            "One row per activity. A single date makes a milestone, an x in column E a "
+            "phase. Further pairs of dates from column F on add bars."
+        ),
+        "de": (
+            "Eine Zeile je Vorgang. Ein einzelnes Datum ergibt einen Meilenstein, ein x in "
+            "Spalte E eine Phase. Weitere Datumspaare ab Spalte F ergeben weitere Balken."
+        ),
+    },
+    "guide_bullet": {
+        "en": (
+            "One row per measure: name, actual, target, maximum. A fifth column can hold a "
+            "qualitative maximum."
+        ),
+        "de": (
+            "Eine Zeile je Kennzahl: Name, Istwert, Zielwert, Maximum. Eine fünfte Spalte "
+            "kann ein qualitatives Maximum enthalten."
+        ),
+    },
+    "guide_boxplot": {
+        "en": (
+            "One row per box: name, minimum, lower quartile, median, upper quartile, "
+            "maximum, then any outliers."
+        ),
+        "de": (
+            "Eine Zeile je Box: Name, Minimum, unteres Quartil, Median, oberes Quartil, "
+            "Maximum, danach beliebig viele Ausreißer."
+        ),
+    },
+    "guide_table": {
+        "en": (
+            "Each cell is a cell of the table. {{harvey:75}} draws a Harvey ball, "
+            "{{check:tick}} a check mark, {{spark:1,3,2}} a small line."
+        ),
+        "de": (
+            "Jede Zelle ist eine Zelle der Tabelle. {{harvey:75}} zeichnet einen Harvey "
+            "Ball, {{check:tick}} ein Häkchen, {{spark:1,3,2}} eine kleine Linie."
+        ),
+    },
     "link_title": {
         "en": "Link data",
         "de": "Daten verknüpfen",
