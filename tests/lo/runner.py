@@ -8,7 +8,6 @@ terminate. ``python runner.py --list`` prints the module names.
 """
 
 import contextlib
-import gc
 import importlib
 import inspect
 import sys
@@ -89,13 +88,6 @@ def main() -> int:
             else:
                 passed += 1
                 print(f"PASS {test_id}")
-            finally:
-                # Release this test's UNO proxies now, on this thread, while no document
-                # teardown is in progress. Letting them linger made the bridge release them
-                # during the next test's document close, which crashes headless Linux
-                # LibreOffice (issue #4: SIGSEGV in SfxItemPool during SdrObject teardown).
-                gc.collect()
-                time.sleep(0.1)
         if passed + failed and not _alive(ctx):
             failed += 1
             print("ABORT LibreOffice died after the last test of this run")
