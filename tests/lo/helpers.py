@@ -1,15 +1,28 @@
 # pyright: reportMissingImports=false, reportMissingModuleSource=false
 """Shared helpers for UNO integration tests (run under LibreOffice's Python)."""
 
+import gc
 import json
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import uno
 from com.sun.star.beans import PropertyValue
 
 FILTERS = {"odp": "impress8", "pptx": "Impress MS PowerPoint 2007 XML"}
+
+
+def _settle() -> None:
+    """Release lingering UNO proxies and let any document teardown finish (issue #4).
+
+    The test process holds UNO proxies whose bridge release races LibreOffice's document
+    teardown on headless Linux: SIGSEGV in SfxItemPool during SdrObject destruction. Collecting
+    here, before a new document is loaded, keeps the releases away from the teardown.
+    """
+    gc.collect()
+    time.sleep(0.15)
 
 
 def prop(name, value):
@@ -29,6 +42,7 @@ def new_impress(ctx, hidden=True):
     aborts when a *visible* Calc window is closed, and visible documents abort LibreOffice in
     headless Linux. Only tests that need real mouse input use ``hidden=False``.
     """
+    _settle()
     args = _load_args(ctx, hidden)
     doc = desktop(ctx).loadComponentFromURL("private:factory/simpress", "_blank", 0, args)
     page = doc.getCurrentController().getCurrentPage()
@@ -67,6 +81,7 @@ def save_and_reload(ctx, doc, fmt, hidden=True):
     ``hidden=False`` is needed where document-open jobs matter: LibreOffice runs them for visible
     documents only.
     """
+    _settle()
     path = Path(tempfile.mkdtemp(prefix="librecharts_")) / f"roundtrip.{fmt}"
     url = uno.systemPathToFileUrl(str(path))
     doc.storeToURL(url, (prop("FilterName", FILTERS[fmt]),))
@@ -95,6 +110,7 @@ def datasheets(ctx):
 def close_datasheets(ctx):
     for calc in datasheets(ctx):
         calc.close(True)
+    _settle()
 
 
 def uno_command(ctx, doc, command, args=()):
