@@ -25,16 +25,14 @@ jobs:
       - uses: astral-sh/setup-uv@v10.3.2
       - run: uv run --locked --python ${{ matrix.python }} poe check
 
-  # The UNO integration tests against LibreOffice 26.2. 25.8.7 (the previous pin) crashes
-  # deterministically in headless Linux during document teardown (issue #4): a shape proxy
-  # release on a bridge thread races the main thread tearing down SdrObjects. 25.8 is EOL.
+  # The UNO integration tests against the oldest supported LibreOffice (see README: 25.8).
   # Runs on push and pull_request; a calling workflow can opt out with integration: false.
   integration:
     if: ${{ github.event_name != 'workflow_call' || inputs.integration == true }}
     runs-on: ubuntu-latest
     env:
-      LO_VERSION: "26.2.7"
-      LO_SHA256: "8cd04a88396a9230264ff784ec89cc090cbfd0960c192483ba2b80fa53939416"
+      LO_VERSION: "25.8.7"
+      LO_SHA256: "7f4d7b2e36921eec5122c655249a24cc88935ee357e8261fd3bccd15aa1f7b9f"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.2
