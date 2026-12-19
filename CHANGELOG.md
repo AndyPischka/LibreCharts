@@ -16,6 +16,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   ends it, also after reopening the presentation, and the sidebar offers all three kinds.
 
 ### Added
+- **Linked text** (M33): *Link text...* makes a text box, title or shape show a cell of a Calc,
+  Excel or CSV file as the file formats it. *Update all links*, the info bar for changed files,
+  the deck audit and `poe deck update` cover texts like charts, in one undo step.
 - An *Inverted pyramid* button in the sidebar, next to the upright pyramid.
 - **Quick wins** (M32): the value-line dialog offers a *Median* line beside *Average* and a manual
   value, and a line chart can *Interpolate missing values* (one undo step, also in the sidebar and
@@ -23,6 +26,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   Bridged points get no marker and no label; the ends of a series are never extrapolated.
 
 ### Fixed
+- The deck audit reported the source of every linked chart as changed since the last update.
 - The real colours were lost when a presentation was saved and closed during the colour-blindness
   simulation.
 - The toolbar buttons appear in their intended order, with separators between the groups.

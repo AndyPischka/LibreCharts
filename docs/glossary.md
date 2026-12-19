@@ -62,6 +62,7 @@ Use these terms consistently in code, UI strings and docs.
 | **Heading row** | A Gantt row with a label but no dates: a bold label only. |
 | **Time scale** | The two-level date header of a Gantt chart, e.g. weeks under months; chosen from the date range alone (ADR 0019). |
 | **Date line** | A value line on a Gantt chart: a dashed vertical line at a date (a Calc serial number); the *today line* is one set to the day it was added. |
+| **Linked text** | A text box, title or shape whose whole text is one cell of an external spreadsheet, shown as the source formats it and updated with the data links (ADR 0044). |
 | **Data link** | A chart's tie to a range of an external spreadsheet (`ChartState.link`); the chart stores the fetched values and is updated on demand (ADR 0020). |
 | **Source** | The spreadsheet file (`.ods`, `.xlsx`, `.xls`, `.csv`) a linked chart takes its data from. |
 | **Update (a link)** | Read the linked range of the source again and redraw the chart if its data changed; *Update all links* does it for every linked chart of the presentation in one undo step. |

@@ -17,7 +17,8 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
 > with gridlines, a **number format** per chart, **series labels or a legend** and **value lines**.
 > A **colour scheme** styles the whole deck, single series can take another palette colour, charts
 > can share a **same scale** across slides, and a **chart format** can be copied to other charts.
-> A chart can take its data from a **linked Calc or Excel file** and be updated in one step.
+> A chart can take its data from a **linked Calc or Excel file** and be updated in one step;
+> **text boxes and titles** can show a cell of it.
 > Value labels and totals can be **moved by hand** and stay where you put them.
 > Annotations work on every chart type, including **category gaps and group brackets**; column,
 > bar and waterfall charts also take **floating bars**, **error bars** and **stacked or horizontal
@@ -88,6 +89,8 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
    file instead of its data sheet; *Update link* or *Update all links* reads the file again,
    *Open source* opens it. A presentation whose linked files changed says so in an info bar
    when it is opened. Keep deck and workbook in one folder to move them together.
+   *Link text...* makes a selected text box, title or shape show a single cell, with the number
+   format of the file; it is updated together with the charts. An update replaces the whole text.
 4. To annotate a column, bar, line or waterfall chart, select it and choose *Add difference arrow*,
    *Add level difference* or *Add CAGR arrow* (menu, toolbar or the chart's context menu), then
    click the columns as the bar above the slide says; `Esc` cancels. *Add axis break* opens a
@@ -104,7 +107,7 @@ colour scheme.
 
 ```
 uv run poe deck build --template template.odp --data charts.json --out deck.odp
-uv run poe deck update deck.odp            # refresh every data link, save in place
+uv run poe deck update deck.odp            # refresh linked charts and texts, save in place
 uv run poe deck check deck.odp --design corporate.json [--fix]   # corporate design check
 ```
 
