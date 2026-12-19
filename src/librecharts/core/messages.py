@@ -2580,6 +2580,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Note: {text}",
         "de": "Notiz: {text}",
     },
+    "shortcut_ctrl_shift": {
+        "en": "Ctrl+Shift+{letter}",
+        "de": "Strg+Umschalt+{letter}",
+    },
     "axis_title": {
         "en": "Value axis",
         "de": "Werteachse",

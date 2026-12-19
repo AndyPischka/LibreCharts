@@ -582,6 +582,7 @@
   "select_element": "Bitte zuerst einen Harvey Ball oder ein Häkchen auswählen.",
   "select_link": "Bitte zuerst ein verknüpftes Diagramm oder einen verknüpften Text auswählen.",
   "select_text": "Bitte ein einzelnes Textfeld, einen Titel oder eine Form mit Text auf einer Folie auswählen.",
+  "shortcut_ctrl_shift": "Strg+Umschalt+{letter}",
   "sidebar_title": "LibreCharts",
   "simulation_active": "Die Diagramme erscheinen wie bei einer Farbsehschwäche ({kind}). Das Farbschema ist unverändert.",
   "simulation_end": "Simulation beenden",

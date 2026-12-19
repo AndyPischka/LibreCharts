@@ -642,5 +642,6 @@
   "panel_color": "Colore",
   "panel_template": "Modello",
   "panel_insert_button": "Inserisci",
-  "panel_note": "Nota: {text}"
+  "panel_note": "Nota: {text}",
+  "shortcut_ctrl_shift": "Ctrl+Maiusc+{letter}"
 }

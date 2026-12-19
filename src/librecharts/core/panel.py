@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from librecharts.core import annotations as notes
-from librecharts.core import colorblind, links, options, style, textlinks
+from librecharts.core import colorblind, links, options, shortcuts, style, textlinks
 from librecharts.core import format as formats
 from librecharts.core import labels as core_labels
 from librecharts.core.alttext import kind_key
@@ -93,12 +93,13 @@ class Label:
 @dataclass(frozen=True, slots=True)
 class Button:
     """An action. ``icon`` is the file name stem in ``extension/images`` (16 px variant); in an
-    :class:`Entry` it is ``change`` or ``remove``."""
+    :class:`Entry` it is ``change`` or ``remove``. ``shortcut`` is the key that does the same."""
 
     title: str
     command: str
     icon: str = ""
     enabled: bool = True
+    shortcut: str = ""
 
     @property
     def key(self) -> str:
@@ -858,4 +859,6 @@ def _format_flag(key: str, title: str, on: bool, locale: str, enabled: bool = Tr
 
 
 def _button(key: str, command: str, icon: str, locale: str, enabled: bool = True) -> Button:
-    return Button(text(key, locale), PROTOCOL + command, icon, enabled)
+    return Button(
+        text(key, locale), PROTOCOL + command, icon, enabled, shortcuts.label(command, locale)
+    )

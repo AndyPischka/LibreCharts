@@ -517,6 +517,7 @@ class _Layout:
             Enabled=button.enabled,
             ImageURL=self.panel.image(button.icon),
             ImageAlign=0,  # left
+            HelpText=button.shortcut,
         )
         control.addActionListener(_Click(self.panel, button.key, 0))
 

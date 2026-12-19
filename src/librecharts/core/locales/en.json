@@ -582,6 +582,7 @@
   "select_element": "Please select a Harvey ball or check mark first.",
   "select_link": "Please select a linked chart or text first.",
   "select_text": "Please select a single text box, title or shape with text on a slide.",
+  "shortcut_ctrl_shift": "Ctrl+Shift+{letter}",
   "sidebar_title": "LibreCharts",
   "simulation_active": "The charts are shown as a colour-blind reader sees them ({kind}). The colour scheme is unchanged.",
   "simulation_end": "End simulation",
