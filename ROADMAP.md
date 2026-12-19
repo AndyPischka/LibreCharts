@@ -102,16 +102,16 @@ order. Each milestone has a draft plan in `docs/plans/` and starts after the pre
 
 ### 9.0: usability
 
-M36 is done (ADR 0042). The rest is a draft, not agreed yet: one [plan](docs/plans/usability.md) for
-M37 to M40.
+M36 is done (ADR 0042). The order of the rest is M38, M37, M40, M39, after M33; the
+[overview](docs/plans/usability.md) says why and what the milestones share.
 
 | | Milestone | Content | Status |
 |---|---|---|---|
 | M36 | Menu and messages | Grouped menu; info bar instead of message boxes; template list; colour-blindness simulation as a switch | done |
-| M37 | Sidebar controls | Lists, checkboxes, colour swatches and collapsible sections; axes, trendlines, colours and focus in the sidebar | draft |
-| M38 | Insert and data sheet | Fill an empty placeholder, avoid overlaps, open the data sheet after inserting; guidance in the data sheet | draft |
-| M39 | Double-click on chart elements | Edit a label, value line or axis where it is, if a spike shows it works | draft |
-| M40 | Shortcuts and chart gallery | Default shortcuts; one searchable dialog for charts and templates | draft |
+| M37 | Sidebar controls | Lists, checkboxes, colour swatches and collapsible sections; axes, trendlines, colours and focus in the sidebar | [plan](docs/plans/sidebar-controls.md) |
+| M38 | Insert and data sheet | Fill an empty placeholder, avoid overlaps, open the data sheet after inserting; guidance in the data sheet | [plan](docs/plans/insert-and-data-sheet.md) |
+| M39 | Double-click on chart elements | Edit a label, value line or axis where it is, if a spike shows it works | [plan](docs/plans/double-click-elements.md) |
+| M40 | Shortcuts and chart gallery | Default shortcuts; one searchable dialog for charts and templates | [plan](docs/plans/shortcuts-and-gallery.md) |
 
 ### Research
 
