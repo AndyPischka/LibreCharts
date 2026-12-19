@@ -100,6 +100,19 @@ order. Each milestone has a draft plan in `docs/plans/` and starts after the pre
 | M34 | Mekko "Other" | Combine small segments into an *Other* series below a threshold | [plan](docs/plans/mekko-other-segment.md) |
 | M35 | Chart variants | Gauge/break-out/concentric pies, scatter partitions, candlestick | [plan](docs/plans/chart-variants-gauge-scatter-candlestick.md) |
 
+### 9.0: usability
+
+Draft, not agreed yet: one [plan](docs/plans/usability.md) for all five milestones. It also proposes
+to start M36 before M33.
+
+| | Milestone | Content | Status |
+|---|---|---|---|
+| M36 | Menu and messages | Grouped menu; info bar instead of message boxes; template list; colour-blindness simulation as a switch | draft |
+| M37 | Sidebar controls | Lists, checkboxes, colour swatches and collapsible sections; axes, trendlines, colours and focus in the sidebar | draft |
+| M38 | Insert and data sheet | Fill an empty placeholder, avoid overlaps, open the data sheet after inserting; guidance in the data sheet | draft |
+| M39 | Double-click on chart elements | Edit a label, value line or axis where it is, if a spike shows it works | draft |
+| M40 | Shortcuts and chart gallery | Default shortcuts; one searchable dialog for charts and templates | draft |
+
 ### Research
 
 The full think-cell feature list with per-feature status and complexity estimates lives in
