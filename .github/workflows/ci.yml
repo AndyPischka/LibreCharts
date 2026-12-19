@@ -26,8 +26,9 @@ jobs:
       - run: uv run --locked --python ${{ matrix.python }} poe check
 
   # The UNO integration tests against the oldest supported LibreOffice (see README: 25.8).
+  # Runs on push and pull_request; a calling workflow can opt out with integration: false.
   integration:
-    if: ${{ inputs.integration != false }}
+    if: ${{ github.event_name != 'workflow_call' || inputs.integration == true }}
     runs-on: ubuntu-latest
     env:
       LO_VERSION: "25.8.7"
