@@ -60,8 +60,10 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
    says what the rows and columns mean. Later, double-click a chart (or select it and choose *Edit
    chart data*) to change its data. *Open the data after inserting* in the sidebar switches the
    automatic opening off. The **LibreCharts** deck in the sidebar (icon with the difference
-   arrow; *View → Sidebar*) offers the same commands, shows the selected chart and lists its
-   annotations; the **LibreCharts Presentation** deck (align icon) holds elements, arrange, agenda
+   arrow; *View → Sidebar*) offers the same commands for the selected chart in sections that open
+   and close: variant and sort order as lists, switches as checkboxes, axes, format, labels and
+   annotations, and for the series picked in *Series* its colour, line, secondary axis, focus and
+   trendline. The **LibreCharts Presentation** deck (align icon) holds elements, arrange, agenda
    and document commands.
    A Marimekko chart can be switched between percent (every column 100 % high) and units (column
    heights follow their sums) from its context menu or the sidebar. *Combine small segments...*
@@ -70,12 +72,13 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
    between stacked, clustered and 100 % the same way, and sort their categories by value; area
    charts switch between stacked and 100 %. A column chart can draw single series as lines and put
    them on a secondary axis (*Series as lines*).
-   The chart's context menu and the sidebar have a *Format* section: show or hide the value axis and
+   The chart's context menu and the sidebar (*Format* and *Axes*) can show or hide the value axis and
    gridlines, switch between series labels, a legend or no names, hide the point markers of a line,
    and set the number format. *Add value line...* draws a target, the average or the median across
    the plot. A line chart can *Interpolate missing values*: empty cells are bridged with a straight
    line instead of splitting the series (the bridged points get no marker and no label).
-   The context menu's *Series colour* submenu gives a series another palette colour. The sidebar's
+   The context menu's *Series colour* submenu and the sidebar's swatches give a series another
+   palette colour. The sidebar's
    *Document* section switches the document-wide colour scheme (*Default*, *Grey*, *High contrast*)
    or loads/saves a scheme file. Select several charts and choose *Use the same scale* to compare
    their values across slides; *Copy chart format* / *Apply chart format* transfer the look of one

@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Changed
+- **Sidebar controls** (M37, ADR 0046): options that are a state are lists and checkboxes instead
+  of buttons, and each column or bar variant is one click and one undo step. The sections can be
+  closed and stay that way; changing an option keeps the scroll position and the keyboard focus.
+  The sidebar now also has axes and gridlines, font size, legend position, and per series its
+  colour, line, secondary axis, focus and trendline.
+- The context menu names the series of each trendline entry.
+- The sidebar offers a Pareto chart only for a single series.
 - **Inserting a chart** (M38, ADR 0045): a new chart takes the place of an empty content placeholder
   (the selected one, else the largest), and charts without one no longer cover each other. Its data
   sheet opens right away; to switch that off, clear *Open the data after inserting* in the sidebar.

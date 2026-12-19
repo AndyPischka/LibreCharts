@@ -1,14 +1,14 @@
-# M37, M39, M40: Usability (overview)
+# M39, M40: Usability (overview)
 
 - Status: agreed (2026-12-19)
-- Follows M36 and M38, recorded in ADR 0042 (menu and messages) and ADR 0045 (insert and data sheet)
+- Follows M36 to M38, recorded in ADR 0042 (menu and messages), ADR 0046 (sidebar controls) and
+  ADR 0045 (insert and data sheet)
 
 LibreCharts has most of the features of its models, but they are hard to find and cost clicks. These
 milestones add no chart features. They make the existing ones easier to reach and quicker to use.
 
 | | Plan | Result for the user | Size |
 |---|---|---|---|
-| M37 | [Sidebar controls](sidebar-controls.md) | options are lists and checkboxes, and the missing ones are there | L |
 | M39 | [Double-click on chart elements](double-click-elements.md) | a double-click edits what was clicked | M, if its spike succeeds |
 | M40 | [Shortcuts and chart gallery](shortcuts-and-gallery.md) | keys for frequent commands; one searchable dialog for charts and templates | M |
 
@@ -16,9 +16,9 @@ Sizes use the scale of [thinkcell-feature-list.md](../thinkcell-feature-list.md)
 
 ## Order
 
-**M37, M40, M39.** M33, M34 and M38 are done; M35 can go in between.
+**M40, M39.** M33, M34, M37 and M38 are done; M35 can go in between.
 
-- M39 last: it is the only one that may fail, and it uses a command from M37.
+- M39 last: it is the only one that may fail.
 
 The numbers stay as they are. Each milestone ships on its own.
 

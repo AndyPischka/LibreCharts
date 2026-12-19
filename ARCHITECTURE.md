@@ -48,7 +48,8 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `picking.py` | Pick mode: chart point -> column, bar, line point, Mekko or pie segment or scatter point, `PickSession` collects the picks for one annotation, `placed` fits a between-series arrow to the chart (ADR 0024) |
 | `links.py` | Data links: range addresses and names, relative and absolute source URLs, the fetched grid (names as shown, values as numbers), the read-only view, update reports (ADR 0020) |
 | `menu.py` | Contents of the chart's context menu as plain data |
-| `panel.py` | Contents of the sidebar panel (buttons, status, annotation list) as plain data |
+| `panel.py` | Contents of the two sidebar panels as plain data: collapsible sections of lists, checkboxes, buttons, swatches and annotation entries (ADR 0046) |
+| `swatch.py` | Colour swatches of the sidebar as PNG bytes |
 | `state_io.py` | `ChartState` <-> JSON with schema migrations; malformed input raises `StateError` |
 | `deck.py` | Deck specification: one JSON file describing a chart per placeholder (kind, data grid, options, format), placeholder shape names, validation with message keys (ADR 0028) |
 | `cli.py` | The command line's arguments (`argparse`, localized): `build`, `update` and `check`, so `--help` needs no LibreOffice (ADRs 0028, 0029) |
@@ -133,7 +134,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `chart.py` | Insert (with the UI locale for number formats), `redraw`, `add_annotation`, `apply_changes`, `set_scheme`, `fit_to_size`: chart operations on a presentation |
 | `datasheet.py` | Calc window as a transient view: write stored cells (Gantt date columns in a date format), sync every committed edit back; a protected read-only view for linked charts; sets off the headings and shows the guide, whole rows and columns only (ADR 0045) |
 | `placement.py` | Finds the empty content placeholders of the current slide and replaces one by a new chart, in one undo step (ADR 0045) |
-| `settings.py` | Reads and writes the user's settings (`extension/Config.xcs`): default scheme, opening the data after inserting, closed guides |
+| `settings.py` | Reads and writes the user's settings (`extension/Config.xcs`): default scheme, opening the data after inserting, closed guides, closed sidebar sections |
 | `links.py` | Data links: find, open (hidden, read-only, no macros) and read the sources of linked charts, each once per update; the info bar when sources changed (ADR 0020) |
 | `textlinks.py` | Linked text: finds linked shapes on slides and in groups, claims copies, writes text with the old look, one undo step per change (ADR 0044) |
 | `richtext.py` | A shape's text with its direct formatting as plain values, for undo (ADR 0044) |
@@ -155,7 +156,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `textdialog.py` | The group bracket label dialog (modal, built in code); asks for the text after the picks and for *Change text...* |
 | `formatdialog.py` | The number-format, value-line and *Other*-threshold dialogs (modal, built in code); validation lives in `core/format.py`, `core/value_line.py` and `core/other.py` |
 | `pick.py` | Pick mode: enters the chart group, turns selected shapes into an annotation; a group bracket asks for its label (ADRs 0010, 0024) |
-| `sidebar.py` | The two LibreCharts sidebar panels (charts, presentation): window with buttons and a checkbox, follows selection and document (ADR 0011, 0041) |
+| `sidebar.py` | The two LibreCharts sidebar panels (charts, presentation): window with the controls of `core/panel.py`, follows selection and document, updates in place (ADR 0011, 0041, 0046) |
 | `contextmenu.py` | One interceptor per presentation: the LibreCharts submenu in a chart's context menu |
 | `ui.py` | UI locale; messages in an info bar, with a box as fallback; `when_ready` retries info bars while a document opens; `later` runs something after the current command; texts come from `core/messages.py` (ADR 0042) |
 

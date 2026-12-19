@@ -79,6 +79,11 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
   `insertByName`; create the control and its model with the service manager and `addControl`.
   Headless LibreOffice has no sidebar: tests build the panel with `UIElementFactoryManager` and read
   its controls; the look and the clicks are tested by hand.
+- Write list and checkbox values to the control's model (`SelectedItems`, `State`), never through
+  the control: `selectItemPos` fires the item listener, twice. Replacing `StringItemList` clears the
+  selection. Sequence properties need `uno.invoke` with a typed `uno.Any` (`lo/sidebar.py`).
+- Selecting another shape reports an empty selection first: coalesce selection listeners.
+- `print` inside LibreOffice's process shows nowhere in `test-lo` on Windows; debug to a file.
 - Extensions cannot add tabs to the Notebookbar (ribbon): its tabs are fixed in LibreOffice. An
   `OfficeToolBar` in `Addons.xcu` is shown in its "Extension" group and in the classic UI.
 - Pass `None` for a void `any` argument. `uno.Any(...)` as a plain call argument works on
