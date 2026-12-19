@@ -15,6 +15,7 @@ Use these terms consistently in code, UI strings and docs.
 | **Fork** | Giving a copied chart its own id and its own copy of the state before editing it. |
 | **Orphaned chart** | A chart whose group has an anchor but whose state is missing from the document, e.g. after copying it into another presentation. It still looks right but cannot be edited. |
 | **Primitive** | A rectangle, line or text box produced by layout; plain geometry in 1/100 mm that the adapter turns into a shape. |
+| **Gallery** | The dialog that offers every chart kind and template with a preview and a search (ADR 0047). |
 | **Section** | A titled, collapsible group of controls in a sidebar panel (ADR 0046). |
 | **Swatch** | One small square of a palette colour that gives a series that colour (ADR 0046). |
 | **Data sheet** | The Calc document in which the user edits a chart's values (ADR 0003). |

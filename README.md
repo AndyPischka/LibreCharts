@@ -54,8 +54,9 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
 1. Build the package (see below) or take `LibreCharts-<version>.oxt` from a
    [release](https://github.com/AndyPischka/LibreCharts/releases).
 2. In LibreOffice: *Tools → Extension Manager → Add…* and pick the `.oxt`; restart LibreOffice.
-3. In Impress, use the **LibreCharts** menu (*Insert chart*) or toolbar to insert a column, bar, line, area,
-   pie, scatter, butterfly, waterfall, Marimekko or Gantt chart. It takes the place of an empty
+3. In Impress, choose *Insert chart...* in the **LibreCharts** menu, toolbar or sidebar. The gallery
+   shows every chart and your templates with a preview and finds them by name or purpose ("bridge",
+   "project"). The menu also inserts each chart directly. A new chart takes the place of an empty
    content placeholder, if the slide has one, and its data sheet opens in Calc; an info bar there
    says what the rows and columns mean. Later, double-click a chart (or select it and choose *Edit
    chart data*) to change its data. *Open the data after inserting* in the sidebar switches the
@@ -105,6 +106,19 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
    dialog: automatic, or the lower and upper value to cut out of the whole axis. The context menu of
    the chart switches arrows between percent and absolute, or bracket and level, changes the axis
    break and removes annotations.
+
+### Keyboard shortcuts
+
+| Keys | Command |
+|---|---|
+| `Ctrl+Shift+I` | Insert chart (gallery) |
+| `Ctrl+Shift+D` | Edit chart data |
+| `Ctrl+Shift+T` | Copy chart format |
+| `Ctrl+Shift+A` | Apply chart format |
+| `Ctrl+Shift+H` | Use the same scale |
+| `Ctrl+Shift+L` | Update all links |
+
+On macOS use Command instead of Ctrl. Change them in *Tools → Customize → Keyboard*.
 
 ## Automate
 

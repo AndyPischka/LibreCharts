@@ -1,8 +1,8 @@
-# M39, M40: Usability (overview)
+# M39: Usability (overview)
 
 - Status: agreed (2026-12-19)
-- Follows M36 to M38, recorded in ADR 0042 (menu and messages), ADR 0046 (sidebar controls) and
-  ADR 0045 (insert and data sheet)
+- Follows M36 to M38 and M40, recorded in ADR 0042 (menu and messages), ADR 0046 (sidebar
+  controls), ADR 0045 (insert and data sheet) and ADR 0047 (shortcuts and gallery)
 
 LibreCharts has most of the features of its models, but they are hard to find and cost clicks. These
 milestones add no chart features. They make the existing ones easier to reach and quicker to use.
@@ -10,13 +10,12 @@ milestones add no chart features. They make the existing ones easier to reach an
 | | Plan | Result for the user | Size |
 |---|---|---|---|
 | M39 | [Double-click on chart elements](double-click-elements.md) | a double-click edits what was clicked | M, if its spike succeeds |
-| M40 | [Shortcuts and chart gallery](shortcuts-and-gallery.md) | keys for frequent commands; one searchable dialog for charts and templates | M |
 
 Sizes use the scale of [thinkcell-feature-list.md](../thinkcell-feature-list.md).
 
 ## Order
 
-**M40, M39.** M33, M34, M37 and M38 are done; M35 can go in between.
+**M39.** M33, M34, M37, M38 and M40 are done; M35 can go before it.
 
 - M39 last: it is the only one that may fail.
 
@@ -29,9 +28,7 @@ two or three people build a real slide and change the order if they get stuck el
 
 | Piece | Created in | Used by |
 |---|---|---|
-| `lo/settings.py`, new properties in `Config.xcs` | M38 (done) | M37 |
-| `SAMPLES` (`core/datasheet.py`), `commands._insert_state` | M38 (done) | M40 |
-| `EditTrendline?series=` | M37 | M39 |
+| `EditTrendline?series=` | M37 (done) | M39 |
 
 Rules for all:
 
@@ -49,7 +46,6 @@ possible, not that it works everywhere; each plan names what is still to be chec
 
 1. The order above.
 2. M39: if the spike fails, the same editors are offered through pick mode.
-3. M40: six default shortcuts.
 
 ## Out of scope
 

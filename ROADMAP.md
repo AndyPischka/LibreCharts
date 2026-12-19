@@ -102,7 +102,7 @@ order. Each milestone has a draft plan in `docs/plans/` and starts after the pre
 
 ### 9.0: usability
 
-M36, M37 and M38 are done (ADRs 0042, 0046, 0045). The order of the rest is M40, M39; the
+M36, M37, M38 and M40 are done (ADRs 0042, 0046, 0045, 0047). M39 is left; the
 [overview](docs/plans/usability.md) says why and what the milestones share.
 
 | | Milestone | Content | Status |
@@ -111,7 +111,7 @@ M36, M37 and M38 are done (ADRs 0042, 0046, 0045). The order of the rest is M40,
 | M37 | Sidebar controls | Lists, checkboxes, colour swatches and collapsible sections; axes, trendlines, colours and focus in the sidebar | done (ADR 0046); checks by hand open |
 | M38 | Insert and data sheet | Fill an empty placeholder, avoid overlaps, open the data sheet after inserting; guidance in the data sheet (ADR 0045) | done |
 | M39 | Double-click on chart elements | Edit a label, value line or axis where it is, if a spike shows it works | [plan](docs/plans/double-click-elements.md) |
-| M40 | Shortcuts and chart gallery | Default shortcuts; one searchable dialog for charts and templates | [plan](docs/plans/shortcuts-and-gallery.md) |
+| M40 | Shortcuts and chart gallery | Default shortcuts; one searchable dialog for charts and templates | done (ADR 0047); checks by hand open |
 
 ### Research
 

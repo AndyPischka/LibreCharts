@@ -26,6 +26,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   ends it, also after reopening the presentation, and the sidebar offers all three kinds.
 
 ### Added
+- **Chart gallery** (M40, ADR 0047): *Insert chart...* shows every chart and your templates in one
+  dialog with a preview and a sentence on when to use it, and finds them by name or by other words
+  such as "bridge", "project" or "KPI".
+- **Keyboard shortcuts** (M40): `Ctrl+Shift+I` insert chart, `D` edit data, `T` copy format, `A` apply
+  format, `H` same scale, `L` update all links. Change them in *Tools > Customize > Keyboard*.
 - **The data sheet explains itself** (M38): headings are set off and stay in view, and an info bar
   says what the rows and columns mean for this kind of chart. Closing it hides it for that kind.
 - **Mekko "Other"** (M34, ADR 0043): *Combine small segments...* in the context menu and the

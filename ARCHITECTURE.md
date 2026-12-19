@@ -49,6 +49,8 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `links.py` | Data links: range addresses and names, relative and absolute source URLs, the fetched grid (names as shown, values as numbers), the read-only view, update reports (ADR 0020) |
 | `menu.py` | Contents of the chart's context menu as plain data |
 | `panel.py` | Contents of the two sidebar panels as plain data: collapsible sections of lists, checkboxes, buttons, swatches and annotation entries (ADR 0046) |
+| `gallery.py` | The chart gallery's entries (chart kinds and templates with hint, keywords, preview) and the search in them (ADR 0047) |
+| `shortcuts.py` | The default keyboard shortcuts, for showing them (ADR 0047) |
 | `swatch.py` | Colour swatches of the sidebar as PNG bytes |
 | `state_io.py` | `ChartState` <-> JSON with schema migrations; malformed input raises `StateError` |
 | `deck.py` | Deck specification: one JSON file describing a chart per placeholder (kind, data grid, options, format), placeholder shape names, validation with message keys (ADR 0028) |
@@ -150,6 +152,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `dataimport.py` | Reading CSV, ODS and XLSX files and the clipboard (ADR 0038) |
 | `audit.py` | Walking a presentation for the audit (ADR 0039) |
 | `simulation.py` | The colour-blindness simulation as a switch: one undo step, and the info bar that ends it (ADR 0040) |
+| `gallerydialog.py` | The chart gallery (modal, built in code): search, list, preview and hint (ADR 0047) |
 | `listdialog.py` | Choose one entry of a list (modal, built in code): icons and chart templates |
 | `axisdialog.py` | The axis break dialog (modal, built in code); asks, then adds or changes the break |
 | `calendardialog.py` | The working-days dialog of a Gantt chart (modal, built in code): weekdays and holidays; validation in `core/calendar.py` (M17) |
