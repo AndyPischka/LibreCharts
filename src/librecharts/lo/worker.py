@@ -21,7 +21,7 @@ from librecharts.core import designcheck as core_design
 from librecharts.core import links as core_links
 from librecharts.core.deck import DeckError
 from librecharts.core.messages import text
-from librecharts.lo import links, ui
+from librecharts.lo import closing, links, ui
 
 PRESENTATION = "com.sun.star.presentation.PresentationDocument"
 FILTERS = {"odp": "impress8", "pptx": "Impress MS PowerPoint 2007 XML"}
@@ -86,7 +86,7 @@ def _update(ctx: Any, location: str, out: str, locale: str) -> str:
         _save(document, out or location)
     finally:
         with contextlib.suppress(Exception):
-            document.close(True)
+            closing.close(ctx, document)
     return report
 
 
@@ -100,7 +100,7 @@ def _check(ctx: Any, args: Any, locale: str) -> int:
             _save(document, args.out or args.deck)
     finally:
         with contextlib.suppress(Exception):
-            document.close(True)
+            closing.close(ctx, document)
     return 0 if result.clean or args.fix else DEVIATIONS
 
 
@@ -119,7 +119,7 @@ def _load(ctx: Any, location: str) -> Any:
     if document is None or not document.supportsService(PRESENTATION):
         if document is not None:
             with contextlib.suppress(Exception):
-                document.close(True)
+                closing.close(ctx, document)
         raise DeckError("deck_open_failed", name)
     return document
 

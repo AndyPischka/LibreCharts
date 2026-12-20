@@ -22,7 +22,7 @@ import uno
 from librecharts.core import deck as core_deck
 from librecharts.core import links as core_links
 from librecharts.core.deck import Deck, DeckError
-from librecharts.lo import chart, links, ui
+from librecharts.lo import chart, closing, links, ui
 
 _NEVER_EXECUTE = 0  # com.sun.star.document.MacroExecMode.NEVER_EXECUTE
 _NO_UPDATE = 0  # com.sun.star.document.UpdateDocMode.NO_UPDATE
@@ -81,7 +81,7 @@ def build(ctx: Any, template_url: str, spec: Deck, out_url: str, locale: str = "
         _save(document, target)
     finally:
         with contextlib.suppress(Exception):
-            document.close(True)
+            closing.close(ctx, document)
     used = {chart.placeholder for chart in spec.charts}
     report = core_deck.built_report(len(spec.charts), core_links.file_name(target), locale)
     unused = core_deck.unused_report([key for key in found if key not in used], locale)
@@ -128,7 +128,7 @@ def _load(ctx: Any, url: str) -> Any:
     if document is None or not document.supportsService(_PRESENTATION):
         if document is not None:
             with contextlib.suppress(Exception):
-                document.close(True)
+                closing.close(ctx, document)
         raise DeckError("deck_open_failed", name)
     return document
 
