@@ -133,7 +133,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `scheme.py` | Reads and writes the document's colour scheme; the configured default for new documents; stores the colour-blindness simulation and builds the renderer's `Look` with both (ADRs 0016, 0040) |
 | `designcheck.py` | Corporate design check: reads every slide into `ShapeInfo` records (charts by their frame, groups entered), writes the fixes and the scheme as one undo action (ADR 0029) |
 | `samescale.py` | Collects a scale group's charts and sizes, redraws every affected chart in one lock and marks the document busy meanwhile (ADRs 0017, 0023) |
-| `undo.py` | One explicit undo action per chart operation |
+| `undo.py` | One explicit undo action per chart operation; the actions of a closing document are kept until it is gone (ADR 0050) |
 | `elements.py` | Harvey balls and check marks: find, insert, change state (one undo step), re-lay out after a resize; the state is the group name (ADR 0021) |
 | `arrange.py` | The selected shapes and the undo action for same size, grid and swap; the geometry is `core/arrange.py` |
 | `agenda.py` | Finds the agenda slides by their list shapes, inserts and removes slides, writes the lists; every command is one undo action that re-applies the agenda before or after it (ADR 0022) |
@@ -146,6 +146,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `richtext.py` | A shape's text with its direct formatting as plain values, for undo (ADR 0044) |
 | `deck.py` | A deck from a template: find the placeholder shapes, insert the charts of a specification at their boxes (without undo actions), save as `.odp` or `.pptx` (ADR 0028) |
 | `worker.py` | The command line's UNO side: connect to a headless LibreOffice on a pipe, build, update or check, save, shut down (ADRs 0028, 0029) |
+| `closing.py` | Closes a document from another process (command line, tests) once LibreOffice has handled the releases sent before (ADR 0050) |
 | `linkdialog.py` | The link dialog (modal, built in code) for charts and texts: file, sheet, range or name; reads the range before it links |
 | `commands.py` | Menu commands (selection handling, messages, same scale, copy format, scheme files, data links, Gantt import, `BuildDeck`, `CheckDesign`, `ExportCsv`); called by `extension/entry.py` |
 | `resize.py` | One watcher per presentation: after a resize, re-lays charts out in place, including their scale group (ADRs 0007, 0017); looks for moved labels where one can have moved (ADR 0023) |

@@ -34,19 +34,20 @@ This installs Python 3.11 and the dev tools into `.venv` and activates the git h
 - `test-lo` ([scripts/test_lo.py](scripts/test_lo.py)) builds the `.oxt` and runs each
   `tests/lo/test_*.py` module in its own `soffice --headless` with a fresh throwaway profile, under
   LibreOffice's own Python (plain `test_*(ctx)` functions, no pytest there). A crash of LibreOffice
-  only fails its own module. Set `LIBREOFFICE_PROGRAM` if LibreOffice is not found.
+  only fails its own module, also one after the last test (LibreOffice then ends with an error code).
+  Set `LIBREOFFICE_PROGRAM` if LibreOffice is not found.
 - CI job `integration` runs `test-lo` on Ubuntu against LibreOffice **25.8.7**, the minimum version
   (official packages, extracted, checksum pinned in the workflow). On macOS, `test-lo` finds
   LibreOffice in `/Applications` and its bundled Python; a macOS CI job is still to be added. On failure the first error is
   shown as an annotation on the run page. Clipboard tests and tests needing visible documents are
   skipped on headless Linux (they abort LibreOffice there) and run on Windows only.
-- Known issue: on headless Linux, LibreOffice often aborts during a test that opens a data sheet
-  and closes it again (for example
-  `test_annotations::test_editing_data_keeps_an_arrow_added_while_the_data_sheet_is_open`); the
-  cause is not found yet. When that happens, the job prints the Python stack of the extension code
-  that was running (`PYTHONFAULTHANDLER`) and, from the core dump, a `gdb` backtrace of every
-  LibreOffice thread; the crashing thread also appears as an annotation on the run page. Because of
-  this, the release workflow runs `check` only; `test-lo` is run locally before a tag.
+- Close documents with `helpers.close(ctx, doc)`, never `doc.close(True)`: LibreOffice crashes when a
+  shape's last reference goes away while its document closes
+  ([ADR 0050](docs/adr/0050-shapes-and-closing-documents.md)).
+- When LibreOffice crashes in the CI job, the job prints the Python stack of the extension code that
+  was running (`PYTHONFAULTHANDLER`) and, from the core dump, a `gdb` backtrace of every LibreOffice
+  thread; the crashing thread also appears as an annotation on the run page.
+- The release workflow runs `check` only; `test-lo` is run locally before a tag.
 
 ## Releases
 

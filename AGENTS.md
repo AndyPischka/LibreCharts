@@ -105,8 +105,15 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
   Keep test documents hidden; data sheets of hidden presentations open hidden too.
 - In `tests/lo`, trigger undo/redo with `helpers.uno_command(ctx, doc, ".uno:Undo")`, never
   `XUndoManager.undo()` (aborted LibreOffice; enforced by `tests/test_lo_conventions.py`).
-- An undo action must not hold a shape: LibreOffice aborts when it is released after its document
-  closed. Keep ids, names or positions and look the shape up again (`lo/textlinks.py`, ADR 0044).
+- Never let the last reference to a shape go away while its document closes: LibreOffice crashes
+  (ADR 0050). PyUNO frees every Python object LibreOffice lets go of on a thread of its own
+  (`pyunoGCThread`), and the releases of a bridge are not in order with its calls. `undo.add_action`
+  keeps undo actions until their document is gone; never register one any other way. Code that runs
+  in another process (`lo/worker.py`, `lo/deck.py`) closes with `closing.close(ctx, doc)`.
+- Impress never calls `disposing` of selection listeners and key handlers. Do not rely on it.
+- In `tests/lo`, close documents with `helpers.close(ctx, doc)`, never `doc.close(True)`: releases of
+  proxies are not in order with our calls, and a close from the test runs beside the main thread
+  (ADR 0050; enforced by `tests/test_lo_conventions.py`).
 - Text written over a shape's text loses its character formatting, is not recorded for undo, and is
   discarded while the user edits that text. Use `textlinks.apply` / `set_text`.
 - Delete a placeholder with `.uno:Delete` (select it first, after `ui.end_text_editing`), never with

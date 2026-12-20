@@ -58,6 +58,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   Bridged points get no marker and no label; the ends of a series are never extrapolated.
 
 ### Fixed
+- LibreOffice could crash when a presentation was closed after inserting a chart, an element or a
+  graphic (ADR 0050).
+- `poe deck check` could crash LibreOffice after its report, when it closed the deck.
 - Scatter charts ignored the logarithmic value axis.
 - A logarithmic axis over a short range, such as 51 to 63, had too few or no numbers.
 - Arrows were picked at the wrong scatter points when the axis limits were set by hand.
