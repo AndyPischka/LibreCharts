@@ -121,10 +121,12 @@ def test_a_pie_chart_switches_between_pie_and_doughnut() -> None:
     assert [(s.title, s.current) for s in variants(pie)] == [
         ("menu_pie", True),
         ("menu_doughnut", False),
+        ("menu_gauge", False),
+        ("menu_concentric", False),
     ]
     doughnut = changed(pie, "doughnut=true")
     assert doughnut.doughnut
-    assert [s.current for s in variants(doughnut)] == [False, True]
+    assert [s.current for s in variants(doughnut)] == [False, True, False, False]
     assert not changed(doughnut, "doughnut=false").doughnut
 
 

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal, get_args
 
-SCHEMA_VERSION = 23
+SCHEMA_VERSION = 24
 
 ChartKind = Literal[
     "column",
@@ -484,7 +484,10 @@ class ChartState:
     ``scale_group`` ties charts together so that they draw the same value with the same length
     (ADR 0017); ``None`` is the chart's own scale.
 
-    ``doughnut`` turns a pie chart into a doughnut chart (ADR 0018). A pie chart draws one pie per
+    ``doughnut`` turns a pie chart into a doughnut chart (ADR 0018), ``gauge`` into half doughnuts
+    and ``concentric`` into one doughnut with a ring per category (M35, ADR 0049); at most one of
+    them is set. ``exploded`` holds the series whose segments are broken out of their pie; rings
+    ignore it. A pie chart draws one pie per
     category; a scatter chart reads its data sheet by column position (``core/scatter.py``) and a
     butterfly chart draws the first two series as mirrored bars. A Gantt chart reads its data sheet
     by column position too (``core/gantt.py``); its only sort order besides ``"none"`` is
@@ -549,6 +552,9 @@ class ChartState:
     matrix: MatrixSpec | None = None
     interpolate: bool = False
     other_threshold: float | None = None
+    gauge: bool = False
+    concentric: bool = False
+    exploded: tuple[int, ...] = ()
     version: int = SCHEMA_VERSION
 
     def __post_init__(self) -> None:
@@ -581,6 +587,12 @@ class ChartState:
             raise ValueError("a Gantt chart sorts by ascending start date only")
         if self.doughnut and self.kind != "pie":
             raise ValueError("only a pie chart can be a doughnut chart")
+        if (self.gauge or self.concentric or self.exploded) and self.kind != "pie":
+            raise ValueError("only a pie chart can be a gauge, have rings or break out segments")
+        if self.doughnut + self.gauge + self.concentric > 1:
+            raise ValueError("a pie chart is either a doughnut, a gauge or concentric rings")
+        if len(set(self.exploded)) != len(self.exploded) or any(i < 0 for i in self.exploded):
+            raise ValueError("the series of broken out segments must be unique and not negative")
         if self.range and self.kind not in ("column", "bar"):
             raise ValueError(f"a {self.kind} chart has no floating bars")
         if self.range and self.percent:

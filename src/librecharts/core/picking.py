@@ -108,6 +108,9 @@ def target_at(state: ChartState, width: float, height: float, x: float, y: float
             state.annotations,
             state.format,
             state.sort,
+            gauge=state.gauge,
+            concentric=state.concentric,
+            exploded=state.exploded,
         )
     if state.kind == "scatter":
         return scatter_at(

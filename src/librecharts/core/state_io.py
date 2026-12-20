@@ -229,6 +229,11 @@ def _v22_to_v23(raw: _Raw) -> _Raw:
     return {**raw, "other_threshold": None}
 
 
+def _v23_to_v24(raw: _Raw) -> _Raw:
+    """Version 24 added gauges, concentric rings and broken out segments (M35)."""
+    return {**raw, "gauge": False, "concentric": False, "exploded": []}
+
+
 # Maps a schema version to the function that upgrades its raw JSON object to the next version.
 _MIGRATIONS: dict[int, Callable[[_Raw], _Raw]] = {
     1: _v1_to_v2,
@@ -253,6 +258,7 @@ _MIGRATIONS: dict[int, Callable[[_Raw], _Raw]] = {
     20: _v20_to_v21,
     21: _v21_to_v22,
     22: _v22_to_v23,
+    23: _v23_to_v24,
 }
 
 
@@ -293,6 +299,9 @@ def to_json(state: ChartState) -> str:
             "matrix": None if state.matrix is None else _matrix_to_raw(state.matrix),
             "interpolate": state.interpolate,
             "other_threshold": state.other_threshold,
+            "gauge": state.gauge,
+            "concentric": state.concentric,
+            "exploded": list(state.exploded),
         },
         separators=(",", ":"),
         ensure_ascii=False,
@@ -338,6 +347,9 @@ def from_json(text: str) -> ChartState:
             matrix=_as_matrix(_get(raw, "matrix")),
             interpolate=_as_flag(_get(raw, "interpolate"), "interpolate"),
             other_threshold=_as_number(_get(raw, "other_threshold")),
+            gauge=_as_flag(_get(raw, "gauge"), "gauge"),
+            concentric=_as_flag(_get(raw, "concentric"), "concentric"),
+            exploded=_as_indices(_get(raw, "exploded"), "broken out series"),
             version=raw["v"],
         )
     except ValueError as exc:

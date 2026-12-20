@@ -50,4 +50,6 @@ def _hint(state: ChartState) -> str:
         return "guide_interpolate" if state.interpolate else "guide_series"
     if state.kind == "waterfall" and state.stacked:
         return "guide_waterfall_stacked"
+    if state.gauge:
+        return "guide_gauge"
     return f"guide_{state.kind}"

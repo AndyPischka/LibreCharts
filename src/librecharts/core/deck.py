@@ -63,6 +63,10 @@ _CHART_KEYS = frozenset(
         "calendar",
         "interpolate",
         "other_threshold",
+        "pareto",
+        "gauge",
+        "concentric",
+        "exploded",
     }
 )
 _FLAGS = (
@@ -74,8 +78,11 @@ _FLAGS = (
     "stacked",
     "pareto",
     "interpolate",
+    "gauge",
+    "concentric",
 )
-_INDICES = ("lines", "secondary")
+_PIE_VARIANTS = ("doughnut", "gauge", "concentric")
+_INDICES = ("lines", "secondary", "exploded")
 _CALENDAR_KEYS = frozenset({"working_days", "holidays"})
 
 
@@ -216,6 +223,8 @@ def chart_state(
     for key in _FLAGS:
         if key in raw:
             options[key] = _flag(key, raw[key])
+    if any(options.get(key) for key in _PIE_VARIANTS):  # wins over the variant of a template
+        options = {**dict.fromkeys(_PIE_VARIANTS, False), **options}
     if "sort" in raw:
         options["sort"] = _sort(raw["sort"])
     for key in _INDICES:

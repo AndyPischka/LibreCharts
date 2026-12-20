@@ -68,6 +68,8 @@ def chart_menu(
     line_menu = _line_menu(state, data, locale)
     if line_menu.children:
         items.append(line_menu)
+    if options.can_break_out(state):
+        items.append(_break_out_menu(state, data, locale))
     colour_menu = _colour_menu(state, data, palette, locale)
     if colour_menu.children:
         items.append(colour_menu)
@@ -291,6 +293,20 @@ def _line_menu(state: ChartState, data: ChartData, locale: str) -> MenuItem:
                     )
                 )
     return MenuItem(text("menu_line_series", locale), children=tuple(entries))
+
+
+def _break_out_menu(state: ChartState, data: ChartData, locale: str) -> MenuItem:
+    """The "Break out segment" submenu of a pie chart: one switch per series (M35)."""
+    return MenuItem(
+        text("menu_break_out", locale),
+        children=tuple(
+            MenuItem(
+                ("✓ " if index in state.exploded else "") + series.name,
+                PROTOCOL + options.explode_query(index, index not in state.exploded),
+            )
+            for index, series in enumerate(data.series)
+        ),
+    )
 
 
 def _colour_menu(

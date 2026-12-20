@@ -38,6 +38,8 @@ def state_to_entry(placeholder: str, state: ChartState) -> dict[str, object]:
         "stacked",
         "pareto",
         "interpolate",
+        "gauge",
+        "concentric",
     ):
         if getattr(state, flag):
             entry[flag] = True
@@ -47,6 +49,8 @@ def state_to_entry(placeholder: str, state: ChartState) -> dict[str, object]:
         entry["lines"] = list(state.lines)
     if state.secondary:
         entry["secondary"] = list(state.secondary)
+    if state.exploded:
+        entry["exploded"] = list(state.exploded)
     if state.colors:
         entry["colors"] = list(state.colors)
     if state.other_threshold is not None:

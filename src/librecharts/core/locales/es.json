@@ -681,5 +681,13 @@
   "gallery_hint_table": "Muestra valores exactos y textos, con bolas de Harvey y marcas.",
   "gallery_keywords_table": "cuadrícula, bola de Harvey, marca, minigráfico, cuadro de mando",
   "gallery_hint_matrix": "Sitúa opciones en cuatro campos según dos criterios.",
-  "gallery_keywords_matrix": "cartera, cuadrante, BCG, priorización, DAFO, esfuerzo impacto"
+  "gallery_keywords_matrix": "cartera, cuadrante, BCG, priorización, DAFO, esfuerzo impacto",
+  "menu_gauge": "Indicador",
+  "menu_concentric": "Anillos concéntricos",
+  "kind_gauge": "Gráfico de indicador",
+  "kind_concentric": "Gráfico de anillos concéntricos",
+  "menu_break_out": "Separar segmento",
+  "panel_break_out": "Separar segmento",
+  "rings_from_inside": "Desde dentro: {names}",
+  "guide_gauge": "La primera fila es el valor del indicador, la segunda el resto hasta el arco completo. Un indicador por columna. Con más de dos filas, en el centro aparece la suma."
 }

@@ -681,5 +681,13 @@
   "gallery_hint_table": "Mostra valori esatti e testi, con sfere di Harvey e segni di spunta.",
   "gallery_keywords_table": "griglia, sfera di Harvey, spunta, sparkline, scheda di valutazione",
   "gallery_hint_matrix": "Colloca le opzioni in quattro campi secondo due criteri.",
-  "gallery_keywords_matrix": "portafoglio, quadrante, BCG, priorità, SWOT, sforzo impatto"
+  "gallery_keywords_matrix": "portafoglio, quadrante, BCG, priorità, SWOT, sforzo impatto",
+  "menu_gauge": "Tachimetro",
+  "menu_concentric": "Anelli concentrici",
+  "kind_gauge": "Grafico a tachimetro",
+  "kind_concentric": "Grafico ad anelli concentrici",
+  "menu_break_out": "Estrai segmento",
+  "panel_break_out": "Estrai segmento",
+  "rings_from_inside": "Dall'interno: {names}",
+  "guide_gauge": "La prima riga è il valore del tachimetro, la seconda il resto fino all'arco completo. Un tachimetro per colonna. Con più di due righe al centro compare la somma."
 }

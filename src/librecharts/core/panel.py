@@ -581,6 +581,17 @@ def _series(state: ChartState, locale: str, context: Context, section: _Section)
                 allowed,
             ),
         ]
+    if state.kind == "pie":
+        controls.append(
+            Toggle(
+                "explode",
+                text("panel_break_out", locale),
+                index in state.exploded,
+                PROTOCOL + options.explode_query(index, True),
+                PROTOCOL + options.explode_query(index, False),
+                options.can_break_out(state) and index < rows,
+            )
+        )
     focused = state.focus is not None and index in state.focus.series
     query = f"{PROTOCOL}ChangeChart?focus=series&index={index}&on="
     controls.append(

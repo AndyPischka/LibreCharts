@@ -681,5 +681,13 @@
   "gallery_hint_table": "Montre des valeurs exactes et des textes, avec boules de Harvey et coches.",
   "gallery_keywords_table": "grille, boule de Harvey, coche, sparkline, tableau de bord",
   "gallery_hint_matrix": "Place des options dans quatre cases selon deux critères.",
-  "gallery_keywords_matrix": "portefeuille, quadrant, BCG, priorisation, SWOT, effort impact"
+  "gallery_keywords_matrix": "portefeuille, quadrant, BCG, priorisation, SWOT, effort impact",
+  "menu_gauge": "Jauge",
+  "menu_concentric": "Anneaux concentriques",
+  "kind_gauge": "Graphique en jauge",
+  "kind_concentric": "Graphique en anneaux concentriques",
+  "menu_break_out": "Détacher un segment",
+  "panel_break_out": "Détacher le segment",
+  "rings_from_inside": "De l'intérieur : {names}",
+  "guide_gauge": "La première ligne est la valeur de la jauge, la deuxième le reste jusqu'à l'arc complet. Une jauge par colonne. Au-delà de deux lignes, la somme s'affiche au centre."
 }

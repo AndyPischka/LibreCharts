@@ -34,6 +34,8 @@ def kind_key(state: ChartState) -> str:
         return "column_lines"
     if kind == "pie" and state.doughnut:
         return "doughnut"
+    if kind == "pie" and (state.gauge or state.concentric):
+        return "gauge" if state.gauge else "concentric"
     if kind == "scatter" and parse_scatter(state).bubbles:
         return "bubble"
     return kind

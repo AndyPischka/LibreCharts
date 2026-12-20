@@ -3,7 +3,8 @@
 Column and bar charts switch between stacked, clustered and 100 %, between floating (from/to)
 bars and bars from the baseline, and between error bars and none, and sort their categories by
 value (a butterfly chart sorts too, a Gantt chart by start date, a pie chart its segments). A pie
-chart switches between pie and doughnut. Area charts switch between stacked and 100 %. A
+chart switches between pie, doughnut, gauge and concentric rings and breaks out single segments
+(M35). Area charts switch between stacked and 100 %. A
 Marimekko chart switches between percent and units. A waterfall chart switches between vertical
 and horizontal and between a single and a stacked running total. A line chart switches error bars
 on and off and bridges empty values with straight lines instead of gaps (M32). On a column chart,
@@ -18,8 +19,8 @@ The sidebar offers the column and bar variants as one list and switches them wit
 which also drops what the new variant forbids (M37).
 
 Every switch is one ``ChangeChart`` command with a single argument, so each click is one undo step.
-The two line switches ``line=<index>`` and ``secondary=<index>`` carry ``on=true`` or ``on=false``
-along with the series index.
+The switches ``line=<index>``, ``secondary=<index>`` and ``explode=<index>`` carry ``on=true`` or
+``on=false`` along with the series index.
 """
 
 from __future__ import annotations
@@ -54,8 +55,14 @@ def variants(state: ChartState) -> tuple[Switch, ...]:
         )
     if state.kind == "pie":
         return (
-            Switch("menu_pie", "ChangeChart?doughnut=false", not state.doughnut),
+            Switch(
+                "menu_pie",
+                "ChangeChart?doughnut=false",
+                not (state.doughnut or state.gauge or state.concentric),
+            ),
             Switch("menu_doughnut", "ChangeChart?doughnut=true", state.doughnut),
+            Switch("menu_gauge", "ChangeChart?gauge=true", state.gauge),
+            Switch("menu_concentric", "ChangeChart?concentric=true", state.concentric),
         )
     if state.kind == "area":
         return (
@@ -190,6 +197,16 @@ def secondary_query(index: int, on: bool) -> str:
     return f"ChangeChart?secondary={index}&on={'true' if on else 'false'}"
 
 
+def can_break_out(state: ChartState) -> bool:
+    """Whether segments can be broken out: of a pie chart, but not of its concentric rings."""
+    return state.kind == "pie" and not state.concentric
+
+
+def explode_query(index: int, on: bool) -> str:
+    """The command that breaks the segments of series ``index`` out of their pies (or back)."""
+    return f"ChangeChart?explode={index}&on={'true' if on else 'false'}"
+
+
 def color_query(index: int, palette: int | None) -> str:
     """The command that gives series ``index`` a palette entry, or its default colour."""
     entry = "default" if palette is None else str(palette)
@@ -212,6 +229,8 @@ def changed(state: ChartState, query: str) -> ChartState:
         key, value = "line", args["line"]
     elif set(args) == {"secondary", "on"}:
         key, value = "secondary", args["secondary"]
+    elif set(args) == {"explode", "on"}:
+        key, value = "explode", args["explode"]
     elif set(args) == {"color", "palette"}:
         key, value = "color", args["color"]
     else:
@@ -222,8 +241,10 @@ def changed(state: ChartState, query: str) -> ChartState:
         return _variant(state, _grouping(state, value))
     if key == "percent":
         return _variant(state, _percent(state, value))
-    if key == "doughnut":
-        return _variant(state, _doughnut(state, value))
+    if key in ("doughnut", "gauge", "concentric"):
+        return _variant(state, _pie_variant(state, key, value))
+    if key == "explode":
+        return _explode(state, value, args.get("on", "true"))
     if key == "pareto":
         return _variant(state, _pareto(state, value))
     if key in ("range", "errors", "horizontal", "stacked", "interpolate"):
@@ -335,13 +356,40 @@ def _percent(state: ChartState, value: str) -> ChartState:
     return replace(state, grouping="stacked", percent=True, lines=(), secondary=())
 
 
-def _doughnut(state: ChartState, value: str) -> ChartState:
+def _pie_variant(state: ChartState, key: str, value: str) -> ChartState:
+    """A pie chart as doughnut, gauge or concentric rings; switched off it is a plain pie."""
     enabled = {"true": True, "false": False}.get(value)
     if enabled is None:
-        raise ValueError(f"doughnut must be true or false, not {value!r}")
+        raise ValueError(f"{key} must be true or false, not {value!r}")
     if state.kind != "pie":
-        raise ValueError(f"a {state.kind} chart has no doughnut option")
-    return replace(state, doughnut=enabled)
+        raise ValueError(f"a {state.kind} chart has no {key} option")
+    flags = {name: enabled and name == key for name in ("doughnut", "gauge", "concentric")}
+    return replace(state, **flags)  # type: ignore[arg-type]
+
+
+def _explode(state: ChartState, index_text: str, on_text: str) -> ChartState:
+    """Break the segments of one series out of their pies, or put them back."""
+    if not can_break_out(state):
+        raise ValueError("this chart has no segments to break out")
+    index, on = _series_switch(state, index_text, on_text)
+    exploded = [i for i in state.exploded if i != index]
+    if on:
+        exploded.append(index)
+    return replace(state, exploded=tuple(sorted(exploded)))
+
+
+def _series_switch(state: ChartState, index_text: str, on_text: str) -> tuple[int, bool]:
+    """The series index and the on/off value of a switch for one series."""
+    on = {"true": True, "false": False}.get(on_text)
+    if on is None:
+        raise ValueError(f"on must be true or false, not {on_text!r}")
+    try:
+        index = int(index_text)
+    except ValueError:
+        raise ValueError(f"series index must be a number, not {index_text!r}") from None
+    if not 0 <= index < len(state.values) - 1:
+        raise ValueError(f"no series with index {index}")
+    return index, on
 
 
 def _pareto(state: ChartState, value: str) -> ChartState:
@@ -427,15 +475,7 @@ def _line(state: ChartState, key: str, index_text: str, on_text: str) -> ChartSt
         raise ValueError(f"a {state.kind} chart cannot draw series as lines")
     if state.percent:
         raise ValueError("a 100 % chart cannot draw series as lines")
-    on = {"true": True, "false": False}.get(on_text)
-    if on is None:
-        raise ValueError(f"on must be true or false, not {on_text!r}")
-    try:
-        index = int(index_text)
-    except ValueError:
-        raise ValueError(f"series index must be a number, not {index_text!r}") from None
-    if not 0 <= index < len(state.values) - 1:
-        raise ValueError(f"no series with index {index}")
+    index, on = _series_switch(state, index_text, on_text)
     lines = set(state.lines)
     secondary = set(state.secondary)
     if key == "line":

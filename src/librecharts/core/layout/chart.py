@@ -163,6 +163,9 @@ def _layout(
             state.format,
             state.annotations,
             state.sort,
+            gauge=state.gauge,
+            concentric=state.concentric,
+            exploded=state.exploded,
         )
     if state.kind == "butterfly":
         return layout_butterfly(data, width, height, state.format, length_per_unit)

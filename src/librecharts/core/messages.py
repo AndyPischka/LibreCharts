@@ -2905,6 +2905,45 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Next state of Harvey ball or check mark",
         "de": "Nächster Zustand von Harvey Ball oder Häkchen",
     },
+    "menu_gauge": {
+        "en": "Gauge",
+        "de": "Tachodiagramm",
+    },
+    "menu_concentric": {
+        "en": "Concentric rings",
+        "de": "Konzentrische Ringe",
+    },
+    "kind_gauge": {
+        "en": "Gauge chart",
+        "de": "Tachodiagramm",
+    },
+    "kind_concentric": {
+        "en": "Concentric doughnut chart",
+        "de": "Ringdiagramm mit konzentrischen Ringen",
+    },
+    "menu_break_out": {
+        "en": "Break out segment",
+        "de": "Segment herausziehen",
+    },
+    "panel_break_out": {
+        "en": "Break out segment",
+        "de": "Segment herausziehen",
+    },
+    "rings_from_inside": {
+        "en": "From the inside: {names}",
+        "de": "Von innen: {names}",
+    },
+    "guide_gauge": {
+        "en": (
+            "The first row is the value of the gauge, the second the rest up to the full "
+            "arc. One gauge per column. With more than two rows the middle shows the sum."
+        ),
+        "de": (
+            "Die erste Zeile ist der Wert des Tachos, die zweite der Rest bis zum vollen "
+            "Bogen. Ein Tacho pro Spalte. Bei mehr als zwei Zeilen steht in der Mitte die "
+            "Summe."
+        ),
+    },
 }
 
 # The message of every add-on menu and toolbar entry (extension/Addons.xcu), by its command.
