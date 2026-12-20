@@ -80,13 +80,8 @@ class _Watcher(unohelper.Base, XModifyListener, XUndoManagerListener, XCallback)
             traceback.print_exc()
 
     def disposing(self, event: Any) -> None:
-        """Unregister our listeners so no reference cycle remains (issue #4).
-
-        The pyuno GC thread collects cycles involving UNO proxies on its own thread; releasing a
-        proxy to a torn-down SdrObject from there crashes LibreOffice. Unregistering here, while
-        the document is still alive, breaks the cycle on the main thread. We listen on both the
-        document and its undo manager, so this can run twice.
-        """
+        """Unregister our listeners, so that the document and the watcher do not keep each other
+        alive. We listen on both the document and its undo manager, so this can run twice."""
         if self._disposed:
             return
         self._disposed = True

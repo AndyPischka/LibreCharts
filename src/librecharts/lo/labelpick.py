@@ -123,9 +123,10 @@ class _Pick(unohelper.Base, XSelectionChangeListener, XKeyHandler, XCallback):
         return False
 
     def disposing(self, event: Any) -> None:
-        """Unregister so no reference cycle remains (issue #4): the pyuno GC thread must not
-        release the controller proxy from its own thread during document teardown."""
+        """Unregister and let go of the chart (ADR 0050). The controllers of Impress never call
+        this: a session that is still running when the presentation closes stays as it is."""
         self._disposed = True
+        self.group = None
         self._done = True
         _sessions.pop(self.key, None)
         with contextlib.suppress(Exception):

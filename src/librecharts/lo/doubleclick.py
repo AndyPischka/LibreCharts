@@ -77,11 +77,7 @@ class _Handler(unohelper.Base, XMouseClickHandler, XCallback):
         return False
 
     def disposing(self, event: Any) -> None:
-        """Unregister so no reference cycle remains (issue #4).
-
-        The pyuno GC thread must not release the frame proxy from its own thread while the main
-        thread tears the document down; unregistering here breaks the cycle on the main thread.
-        """
+        """Unregister from the controller."""
         if self._disposed:
             return
         self._disposed = True

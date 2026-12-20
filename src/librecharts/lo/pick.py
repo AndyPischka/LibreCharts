@@ -53,7 +53,8 @@ class _Pick(unohelper.Base, XSelectionChangeListener, XKeyHandler, XCallback):
     def __init__(
         self, key: str, ctx: Any, frame: Any, group: Any, state: ChartState, session: PickSession
     ) -> None:
-        self.key, self.ctx, self.frame, self.group = key, ctx, frame, group
+        self.key, self.ctx, self.frame = key, ctx, frame
+        self.group: Any = group  # None once the presentation closes
         self.state, self.session = state, session
         self.controller = frame.getController()
         self.chart_id = store.chart_id_of(group)
@@ -125,9 +126,10 @@ class _Pick(unohelper.Base, XSelectionChangeListener, XKeyHandler, XCallback):
         return False
 
     def disposing(self, event: Any) -> None:
-        """Unregister so no reference cycle remains (issue #4): the pyuno GC thread must not
-        release the controller proxy from its own thread during document teardown."""
+        """Unregister and let go of the chart (ADR 0050). The controllers of Impress never call
+        this: a session that is still running when the presentation closes stays as it is."""
         self._disposed = True
+        self.group = None
         self._done = True
         _sessions.pop(self.key, None)
         with contextlib.suppress(Exception):

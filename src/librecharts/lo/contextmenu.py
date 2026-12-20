@@ -41,8 +41,7 @@ class _Interceptor(unohelper.Base, XContextMenuInterceptor):
         self._disposed = False
 
     def disposing(self, event: Any) -> None:
-        """Unregister so no reference cycle remains (issue #4): the pyuno GC thread must not
-        release the controller proxy from its own thread during document teardown."""
+        """Unregister from the controller."""
         self._disposed = True
         _attached.discard(self.key)
 

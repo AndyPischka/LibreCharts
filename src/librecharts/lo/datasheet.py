@@ -316,15 +316,16 @@ class _Session:
             traceback.print_exc()
 
     def ended(self) -> None:
-        """Unregister all listeners so no reference cycle remains (issue #4).
+        """Unregister all listeners and let go of the chart.
 
-        Called when the data sheet or the presentation goes away. The pyuno GC thread must not
-        collect this session's cycles from its own thread while the main thread tears down
-        SdrObjects: unregistering here breaks the cycles on the main thread.
+        Called when the data sheet or the presentation goes away. The session and its listeners
+        know each other, so Python frees them at some later time, on any thread. For a shape that
+        could be just while its document closes, which crashes LibreOffice (ADR 0050).
         """
         if self._disposed:
             return
         self._disposed = True
+        self.group = None
         _sessions.pop(self.key, None)
         with contextlib.suppress(Exception):  # the presentation may already be gone
             self.doc.removeDocumentEventListener(self._doc_listener)
