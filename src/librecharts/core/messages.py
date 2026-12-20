@@ -3027,6 +3027,69 @@ MESSAGES: dict[str, dict[str, str]] = {
             "Text: {detail}"
         ),
     },
+    "menu_candlestick": {
+        "en": "Candlestick (open, high, low, close)",
+        "de": "Kerzen (Eröffnung, Hoch, Tief, Schluss)",
+    },
+    "kind_candlestick": {
+        "en": "Candlestick chart",
+        "de": "Kerzendiagramm",
+    },
+    "candle_rising": {
+        "en": "Rising",
+        "de": "Steigend",
+    },
+    "candle_falling": {
+        "en": "Falling",
+        "de": "Fallend",
+    },
+    "guide_candlestick": {
+        "en": (
+            "The first four rows are open, high, low and close, in this order. A category "
+            "with a missing or impossible value stays empty."
+        ),
+        "de": (
+            "Die ersten vier Zeilen sind Eröffnung, Hoch, Tief und Schluss, in dieser "
+            "Reihenfolge. Eine Kategorie mit einem fehlenden oder unmöglichen Wert bleibt "
+            "leer."
+        ),
+    },
+    "insert_gauge": {
+        "en": "Gauge chart",
+        "de": "Tachodiagramm",
+    },
+    "insert_concentric": {
+        "en": "Concentric doughnut chart",
+        "de": "Konzentrisches Ringdiagramm",
+    },
+    "insert_candlestick": {
+        "en": "Candlestick chart",
+        "de": "Kerzendiagramm",
+    },
+    "gallery_hint_gauge": {
+        "en": "Shows one value as a share of a target or a maximum.",
+        "de": "Zeigt einen Wert als Anteil an einem Ziel oder Höchstwert.",
+    },
+    "gallery_keywords_gauge": {
+        "en": "speedometer, half doughnut, KPI, target, progress",
+        "de": "Tachometer, Halbkreis, Kennzahl, Ziel, Fortschritt",
+    },
+    "gallery_hint_concentric": {
+        "en": "Compares the shares of two to four years or groups, one ring each.",
+        "de": "Vergleicht die Anteile von zwei bis vier Jahren oder Gruppen, je ein Ring.",
+    },
+    "gallery_keywords_concentric": {
+        "en": "doughnut, donut, rings, sunburst, share",
+        "de": "Doughnut, Donut, Ringe, Kreis, Anteil",
+    },
+    "gallery_hint_candlestick": {
+        "en": "Shows the open, high, low and close prices of each day or week.",
+        "de": "Zeigt Eröffnung, Hoch, Tief und Schluss eines Kurses je Tag oder Woche.",
+    },
+    "gallery_keywords_candlestick": {
+        "en": "stock, share price, OHLC, finance, floating",
+        "de": "Aktie, Kurs, Börse, OHLC, Finanzen",
+    },
 }
 
 # The message of every add-on menu and toolbar entry (extension/Addons.xcu), by its command.

@@ -1,7 +1,8 @@
-"""The chart gallery: every chart kind and template with a hint, and the search in them (M40).
+"""The chart gallery: every chart kind, some variants, and the templates with a hint (M40).
 
-``lo/gallerydialog.py`` shows it. A new chart kind needs the messages ``gallery_hint_<kind>`` and
-``gallery_keywords_<kind>`` and a preview (``scripts/make_previews.py``).
+``lo/gallerydialog.py`` shows it. A new chart kind or gallery variant needs the messages
+``gallery_hint_<kind>`` and ``gallery_keywords_<kind>`` and a preview
+(``scripts/make_previews.py``).
 """
 
 from __future__ import annotations
@@ -12,27 +13,31 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from urllib.parse import quote
 
-from librecharts.core.datasheet import SAMPLES
+from librecharts.core.datasheet import SAMPLES, VARIANT_SAMPLES
 from librecharts.core.messages import text
-from librecharts.core.model import ChartKind
 from librecharts.core.templates import Template
 
 
 @dataclass(frozen=True, slots=True)
 class Item:
-    """One entry: ``hint`` says when to use it, ``command`` inserts it, ``preview`` is the chart
-    kind whose picture shows it, ``keywords`` are other names to find it by."""
+    """One entry: ``hint`` says when to use it, ``command`` inserts it, ``preview`` names the
+    picture that shows it (a chart kind or variant), ``keywords`` are other names to find it by."""
 
     title: str
     hint: str
     command: str
-    preview: ChartKind
+    preview: str
     keywords: tuple[str, ...] = ()
 
 
-def command_of(kind: ChartKind) -> str:
+def command_of(kind: str) -> str:
     """The command that inserts a chart of ``kind``."""
     return f"Insert{kind.capitalize()}Chart"
+
+
+def variant_command(name: str) -> str:
+    """The command that inserts the variant ``name`` of ``VARIANT_SAMPLES``."""
+    return f"InsertChart?kind={name}"
 
 
 def template_command(name: str) -> str:
@@ -41,17 +46,21 @@ def template_command(name: str) -> str:
 
 
 def items(templates: Sequence[Template], locale: str) -> tuple[Item, ...]:
-    """Every chart kind in the order of the menu, then the templates by name."""
-    kinds = [
+    """Every chart kind in the order of the menu, the variants, then the templates by name."""
+    commands = {
+        **{str(kind): command_of(kind) for kind in SAMPLES},
+        **{name: variant_command(name) for name in VARIANT_SAMPLES},
+    }
+    charts = [
         Item(
-            text(f"insert_{kind}", locale),
-            text(f"gallery_hint_{kind}", locale),
-            command_of(kind),
-            kind,
+            text(f"insert_{name}", locale),
+            text(f"gallery_hint_{name}", locale),
+            command,
+            name,
             # the English title finds a chart in every language
-            (text(f"insert_{kind}", "en"), *_split(text(f"gallery_keywords_{kind}", locale))),
+            (text(f"insert_{name}", "en"), *_split(text(f"gallery_keywords_{name}", locale))),
         )
-        for kind in SAMPLES
+        for name, command in commands.items()
     ]
     own = [
         Item(
@@ -62,7 +71,7 @@ def items(templates: Sequence[Template], locale: str) -> tuple[Item, ...]:
         )
         for template in sorted(templates, key=lambda t: _plain(t.name))
     ]
-    return (*kinds, *own)
+    return (*charts, *own)
 
 
 def search(entries: Sequence[Item], query: str) -> tuple[Item, ...]:

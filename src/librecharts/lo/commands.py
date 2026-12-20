@@ -41,14 +41,13 @@ from librecharts.core import regions as core_regions
 from librecharts.core import samescale as core_samescale
 from librecharts.core import table as core_table
 from librecharts.core import templates as core_templates
-from librecharts.core.datasheet import SAMPLES
+from librecharts.core.datasheet import SAMPLES, VARIANT_SAMPLES
 from librecharts.core.deck import DeckError
 from librecharts.core.layout.chart import layout_chart
 from librecharts.core.messages import text
 from librecharts.core.model import (
     Annotation,
     AnnotationKind,
-    ChartKind,
     ChartState,
     Link,
     MatrixSpec,
@@ -109,12 +108,13 @@ _format_slot: ChartState | None = None
 _last_inserted = ""
 
 
-def insert_chart(ctx: Any, frame: Any, kind: ChartKind) -> None:
-    """Insert a chart of ``kind`` with sample data (the ``Insert...Chart`` commands) and open its
-    data sheet, unless the user switched that off."""
+def insert_chart(ctx: Any, frame: Any, kind: str) -> None:
+    """Insert a chart of ``kind`` (or a variant of the gallery) with sample data (the
+    ``Insert...Chart`` commands) and open its data sheet, unless the user switched that off."""
     global _last_inserted
     group = _insert_state(ctx, frame, chart.new_state(kind, ui.ui_locale(ctx)))
-    _last_inserted = gallery.command_of(kind)
+    variant = kind in VARIANT_SAMPLES
+    _last_inserted = (gallery.variant_command if variant else gallery.command_of)(kind)
     _open_new_data(ctx, frame, group)
 
 
@@ -123,9 +123,8 @@ def insert_from_gallery(ctx: Any, frame: Any, query: str) -> None:
     chart without the dialog."""
     locale = ui.ui_locale(ctx)
     if query:
-        kinds: dict[str, ChartKind] = {str(known): known for known in SAMPLES}
-        kind = kinds.get(_query_arg(query, "kind"))
-        if kind is None:
+        kind = _query_arg(query, "kind")
+        if kind not in SAMPLES and kind not in VARIANT_SAMPLES:
             ui.show_info(ctx, frame, text("option_unsupported", locale))
         else:
             insert_chart(ctx, frame, kind)

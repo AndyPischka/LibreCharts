@@ -128,7 +128,10 @@ def manual_axis(
 
 
 def _log_ticks(low: float, high: float) -> list[float]:
-    """Powers of ten and their 2 and 5 multiples inside ``[low, high]``."""
+    """Powers of ten and their 2 and 5 multiples inside ``[low, high]``.
+
+    A range too short for two of them, such as 51 to 63, gets multiples of a nice step instead.
+    """
     if low <= 0 or high <= 0 or low >= high:
         return []
     first = math.floor(math.log10(low))
@@ -139,4 +142,8 @@ def _log_ticks(low: float, high: float) -> list[float]:
             value = factor * 10.0**exponent
             if low - 1e-12 <= value <= high + 1e-12:
                 out.append(round(value, 12))
-    return out
+    if len(out) >= 2:
+        return out
+    step = _nice_step((high - low) / 5)
+    first, last = math.ceil(round(low / step, 9)), math.floor(round(high / step, 9))
+    return [round(i * step, 12) for i in range(first, last + 1)]

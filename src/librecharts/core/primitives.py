@@ -67,6 +67,7 @@ class Line:
     arrow: bool = False  # arrowhead at (x2, y2)
     category: int | None = None  # data sheet category, for focus muting (M22)
     muted: bool = False
+    series: int | None = None  # whose whisker it is, for focus muting; never its colour
     part: Part | None = field(default=None, compare=False)
 
 

@@ -14,6 +14,7 @@ from urllib.parse import parse_qs
 
 from librecharts.core import annotations as notes
 from librecharts.core import sorting
+from librecharts.core.candlestick import candles, shown_format
 from librecharts.core.datasheet import errored, parse, ranged
 from librecharts.core.layout.bar import bar_at
 from librecharts.core.layout.chart import body_height
@@ -40,6 +41,9 @@ def target_at(state: ChartState, width: float, height: float, x: float, y: float
     """
     height = body_height(state, height)
     if state.kind == "column":
+        if state.candlestick:
+            data, fmt = candles(state)[0], shown_format(state.format)
+            return column_at(data, "clustered", width, state.annotations, x, y, fmt, height=height)
         if state.range:  # floating bars are picked like a clustered chart, at their to level
             data, _bases = ranged(state)
             order = sorting.order(data, "clustered", state.sort)
@@ -234,5 +238,7 @@ def placed(state: ChartState, annotation: Annotation) -> Annotation:
 
 def supports(state: ChartState, kind: AnnotationKind) -> bool:
     if state.percent and not (state.kind == "mekko" and kind == "difference"):
+        return False
+    if state.candlestick and kind == "axis_break":  # its axis starts near the lowest value
         return False
     return kind in notes.SUPPORTED.get(state.kind, frozenset())

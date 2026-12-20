@@ -709,5 +709,19 @@
   "region_missing": "Cette zone n'existe pas.",
   "region_invalid": "Cette zone n'est pas possible.",
   "alt_region": "Zone « {name} » : x de {x1} à {x2}, y de {y1} à {y2}.",
-  "deck_bad_region": "Une zone nécessite des limites x1 < x2 et y1 < y2, une couleur de palette et un texte : {detail}"
+  "deck_bad_region": "Une zone nécessite des limites x1 < x2 et y1 < y2, une couleur de palette et un texte : {detail}",
+  "menu_candlestick": "Chandeliers (ouverture, haut, bas, clôture)",
+  "kind_candlestick": "Graphique en chandeliers",
+  "candle_rising": "En hausse",
+  "candle_falling": "En baisse",
+  "guide_candlestick": "Les quatre premières lignes sont l'ouverture, le haut, le bas et la clôture, dans cet ordre. Une catégorie avec une valeur manquante ou impossible reste vide.",
+  "insert_gauge": "Graphique en jauge",
+  "insert_concentric": "Anneaux concentriques",
+  "insert_candlestick": "Graphique en chandeliers",
+  "gallery_hint_gauge": "Montre une valeur comme part d'un objectif ou d'un maximum.",
+  "gallery_keywords_gauge": "compteur, demi-anneau, indicateur, objectif, progression",
+  "gallery_hint_concentric": "Compare les parts de deux à quatre années ou groupes, un anneau chacun.",
+  "gallery_keywords_concentric": "anneau, donut, part",
+  "gallery_hint_candlestick": "Montre les cours d'ouverture, haut, bas et de clôture par jour ou semaine.",
+  "gallery_keywords_candlestick": "bourse, action, cours, OHLC, finance"
 }

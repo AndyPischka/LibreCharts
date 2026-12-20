@@ -27,6 +27,8 @@ def kind_key(state: ChartState) -> str:
     kind = state.kind
     if state.pareto:
         return "pareto"
+    if state.candlestick:
+        return "candlestick"
     if kind == "mekko" and not state.percent:
         return "mekko_units"
     if kind in ("column", "bar", "area") and state.percent:

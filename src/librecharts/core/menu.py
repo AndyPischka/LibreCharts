@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from librecharts.core import annotations as notes
-from librecharts.core import elements, options, regions, style
+from librecharts.core import candlestick, elements, options, regions, style
 from librecharts.core import format as formats
 from librecharts.core import labels as core_labels
 from librecharts.core.axis_break import describe
@@ -361,7 +361,7 @@ def _colour_menu(
 
 def series_names(state: ChartState, data: ChartData, locale: str) -> list[str]:
     """What gets its own colour: the series, on a scatter chart the groups, on a Gantt chart the
-    phases (all bars, if there is no phase)."""
+    phases (all bars, if there is no phase), on a candlestick chart rising and falling."""
     if state.kind == "scatter":
         return [name or f"{index + 1}" for index, name in enumerate(parse_scatter(state).groups)]
     if state.kind == "gantt":
@@ -369,6 +369,8 @@ def series_names(state: ChartState, data: ChartData, locale: str) -> list[str]:
         return [name or f"{index + 1}" for index, name in enumerate(phases)] or [
             text("menu_gantt_bars", locale)
         ]
+    if state.candlestick:
+        return list(candlestick.names(locale))
     return [series.name for series in data.series]
 
 
@@ -483,7 +485,7 @@ def _format_menu(state: ChartState, locale: str) -> MenuItem:
         entries.append(_command("matrix_options_title", "MatrixOptions", locale))
     if formats.supports(state, "axis_min"):
         entries.append(_command("menu_axis_dialog", "Axes", locale))
-    if state.kind in ("line", "scatter", "column") and not state.percent:
+    if state.kind in ("line", "scatter", "column") and not (state.percent or state.candlestick):
         names = series_names(state, notes.measured(state), locale)
         trend_items: list[MenuItem] = [
             MenuItem(

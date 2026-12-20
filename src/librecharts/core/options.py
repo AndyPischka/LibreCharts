@@ -16,7 +16,8 @@ share threshold (M34).
 Switching the layout variant clears the labels the user moved; sorting and colours keep them.
 
 The sidebar offers the column and bar variants as one list and switches them with ``variant=``,
-which also drops what the new variant forbids (M37).
+which also drops what the new variant forbids (M37). A candlestick chart (M35) is only offered
+for a column chart whose first rows are open, high, low and close values.
 
 Every switch is one ``ChangeChart`` command with a single argument, so each click is one undo step.
 The switches ``line=<index>``, ``secondary=<index>`` and ``explode=<index>`` carry ``on=true`` or
@@ -28,13 +29,13 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from urllib.parse import parse_qs
 
-from librecharts.core import focus
+from librecharts.core import candlestick, focus
 from librecharts.core.model import ChartState, Grouping, SortOrder
 from librecharts.core.other import parse_threshold
 
 SORTABLE = frozenset({"column", "bar", "butterfly", "gantt", "pie", "dumbbell"})
 # the values of ``variant=`` for column and bar charts, in the order the UI lists them
-VARIANTS = ("stacked", "clustered", "percent", "floating", "pareto")
+VARIANTS = ("stacked", "clustered", "percent", "floating", "pareto", "candlestick")
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,6 +91,12 @@ def variants(state: ChartState) -> tuple[Switch, ...]:
         )
     if state.kind not in ("column", "bar"):
         return ()
+    if state.candlestick:
+        return (
+            Switch("menu_candlestick", "ChangeChart?variant=candlestick", True),
+            Switch("menu_clustered", "ChangeChart?variant=clustered"),
+            Switch("menu_floating", "ChangeChart?variant=floating"),
+        )
     if state.range:  # floating bars are always clustered and draw from their from level
         return (Switch("menu_baseline", "ChangeChart?range=false", True),)
     clustered = state.grouping == "clustered"
@@ -121,6 +128,8 @@ def variants(state: ChartState) -> tuple[Switch, ...]:
             Switch("menu_error_bars", "ChangeChart?errors=true", state.errors),
             Switch("menu_no_error_bars", "ChangeChart?errors=false", not state.errors),
         ]
+    if "candlestick" in offered(state):
+        switches.append(Switch("menu_candlestick", "ChangeChart?variant=candlestick"))
     return tuple(switches)
 
 
@@ -142,9 +151,13 @@ def calendar_options(state: ChartState) -> tuple[Switch, ...]:
     )
 
 
+def _sortable(state: ChartState) -> bool:
+    return state.kind in SORTABLE and not state.candlestick
+
+
 def sort_options(state: ChartState) -> tuple[Switch, ...]:
     """The sort orders of a sortable chart, the current one included."""
-    if state.kind not in SORTABLE:
+    if not _sortable(state):
         return ()
     if state.kind == "gantt":
         return (
@@ -167,7 +180,7 @@ def sort_toggle(state: ChartState) -> Switch | None:
 
     A Gantt chart toggles between data sheet order and start date order.
     """
-    if state.kind not in SORTABLE:
+    if not _sortable(state):
         return None
     if state.kind == "gantt":
         if state.sort == "none":
@@ -183,8 +196,8 @@ def sort_toggle(state: ChartState) -> Switch | None:
 
 
 def can_draw_lines(state: ChartState) -> bool:
-    """Whether the chart can show series as lines: a column chart that is not 100 %."""
-    return state.kind == "column" and not state.percent
+    """Whether the chart can show series as lines: a column chart, neither 100 % nor candlestick."""
+    return state.kind == "column" and not state.percent and not state.candlestick
 
 
 def line_query(index: int, on: bool) -> str:
@@ -277,6 +290,8 @@ def _variant(before: ChartState, after: ChartState) -> ChartState:
 
 def variant_of(state: ChartState) -> str:
     """The name of a column or bar chart's variant, as ``variant=`` takes it."""
+    if state.candlestick:
+        return "candlestick"
     if state.pareto:
         return "pareto"
     if state.range:
@@ -291,6 +306,14 @@ def can_be_pareto(state: ChartState) -> bool:
     return state.pareto or len(state.cells) <= 2
 
 
+def offered(state: ChartState) -> list[str]:
+    """The variants of a column or bar chart that its data allow, as ``variant=`` takes them."""
+    allowed = {"pareto": can_be_pareto(state), "candlestick": False}
+    if state.kind == "column":
+        allowed["candlestick"] = state.candlestick or candlestick.possible(state)
+    return [name for name in VARIANTS if allowed.get(name, True)]
+
+
 def _named(state: ChartState, value: str) -> ChartState:
     """A column or bar chart switched to the variant ``value``: grouping, percent, floating and
     Pareto together, without the options that variant forbids."""
@@ -300,6 +323,23 @@ def _named(state: ChartState, value: str) -> ChartState:
         raise ValueError(f"variant must be one of {', '.join(VARIANTS)}, not {value!r}")
     if value == variant_of(state):
         return state
+    if value == "candlestick" and value not in offered(state):
+        raise ValueError("a candlestick chart needs open, high, low and close rows")
+    state = replace(state, candlestick=False)
+    if value == "candlestick":
+        return replace(
+            state,
+            grouping="clustered",
+            percent=False,
+            range=False,
+            pareto=False,
+            errors=False,
+            lines=(),
+            secondary=(),
+            trends=(),
+            sort="none",
+            candlestick=True,
+        )
     if value == "pareto":
         return _pareto(state, "true")
     if value == "percent":
@@ -338,7 +378,7 @@ def _grouping(state: ChartState, value: str) -> ChartState:
         raise ValueError("an area chart is always stacked")
     grouping: Grouping = "clustered" if value == "clustered" else "stacked"
     # Choosing a layout leaves the 100 % variant.
-    return replace(state, grouping=grouping, percent=False)
+    return replace(state, grouping=grouping, percent=False, candlestick=False)
 
 
 def _percent(state: ChartState, value: str) -> ChartState:
@@ -353,7 +393,9 @@ def _percent(state: ChartState, value: str) -> ChartState:
         return replace(state, percent=False)
     # 100 % works from every variant: a clustered chart becomes stacked first. Line series have no
     # meaning in a 100 % chart, so they fall back to columns.
-    return replace(state, grouping="stacked", percent=True, lines=(), secondary=())
+    return replace(
+        state, grouping="stacked", percent=True, lines=(), secondary=(), candlestick=False
+    )
 
 
 def _pie_variant(state: ChartState, key: str, value: str) -> ChartState:
@@ -408,6 +450,7 @@ def _pareto(state: ChartState, value: str) -> ChartState:
             errors=False,
             lines=(),
             secondary=(),
+            candlestick=False,
         )
     return replace(state, pareto=False)
 
@@ -446,7 +489,7 @@ def _working(state: ChartState, value: str) -> ChartState:
 
 
 def _sort(state: ChartState, value: str) -> ChartState:
-    if state.kind not in SORTABLE:
+    if not _sortable(state):
         raise ValueError(f"a {state.kind} chart cannot be sorted")
     if value not in ("none", "descending", "ascending"):
         raise ValueError(f"sort must be none, descending or ascending, not {value!r}")

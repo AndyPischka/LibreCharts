@@ -68,6 +68,7 @@ _CHART_KEYS = frozenset(
         "concentric",
         "exploded",
         "regions",
+        "candlestick",
     }
 )
 _FLAGS = (
@@ -81,6 +82,7 @@ _FLAGS = (
     "interpolate",
     "gauge",
     "concentric",
+    "candlestick",
 )
 _PIE_VARIANTS = ("doughnut", "gauge", "concentric")
 _INDICES = ("lines", "secondary", "exploded")

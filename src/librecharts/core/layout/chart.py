@@ -5,6 +5,7 @@ from __future__ import annotations
 from librecharts.core import focus, labels, sorting
 from librecharts.core.boxplot import parse as parse_boxplot
 from librecharts.core.bullet import parse as parse_bullet
+from librecharts.core.candlestick import candles, shown_format
 from librecharts.core.datasheet import ChartData, Series, errored, parse, ranged
 from librecharts.core.gantt import parse_gantt
 from librecharts.core.layout.area import layout_area
@@ -147,6 +148,17 @@ def _layout(
             state.annotations,
             state.format,
             state.calendar,
+        )
+    if state.candlestick:
+        data, found = candles(state)
+        return layout_column(
+            data,
+            "clustered",
+            width,
+            height,
+            state.annotations,
+            fmt=shown_format(state.format),
+            candles=found,
         )
     data, annotations = display_data(state)
     bases: tuple[tuple[float | None, ...], ...] | None = None

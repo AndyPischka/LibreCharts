@@ -51,6 +51,7 @@ _VARIANT_TITLES = {
     "percent": "menu_percent",
     "floating": "menu_floating",
     "pareto": "menu_pareto",
+    "candlestick": "menu_candlestick",
 }
 
 _ARRANGE_ICONS = {  # by the ``op`` of the Arrange command
@@ -402,7 +403,7 @@ def _kind_controls(state: ChartState, locale: str) -> tuple[Control, ...]:
     found: list[Control] = []
     kind = state.kind
     if kind in ("column", "bar"):
-        names = [n for n in options.VARIANTS if n != "pareto" or options.can_be_pareto(state)]
+        names = options.offered(state)
         found.append(
             Choice(
                 "variant",
@@ -417,7 +418,9 @@ def _kind_controls(state: ChartState, locale: str) -> tuple[Control, ...]:
     elif kind in ("mekko", "pie", "area"):
         found.append(_choice("variant", "panel_variant", options.variants(state), locale))
     if kind in ("column", "bar", "line"):
-        allowed = kind == "line" or not (state.pareto or state.percent or state.range)
+        allowed = kind == "line" or not (
+            state.pareto or state.percent or state.range or state.candlestick
+        )
         found.append(
             _flag("errors", "panel_errors", state.errors, locale, allowed and not state.lines)
         )
@@ -538,7 +541,8 @@ def _axes(state: ChartState, locale: str, section: _Section) -> Section:
     if formats.supports(state, "axis"):
         controls.append(_format_flag("axis", "panel_axis", fmt.axis, locale))
     if formats.supports(state, "gridlines"):
-        drawn = fmt.axis or state.kind in ("scatter", "gantt")  # gridlines need an axis
+        # gridlines need an axis, which these always have
+        drawn = fmt.axis or state.candlestick or state.kind in ("scatter", "gantt")
         controls.append(_format_flag("gridlines", "panel_gridlines", fmt.gridlines, locale, drawn))
     if formats.supports(state, "axis_min"):
         controls.append(_button("menu_axis_dialog", "Axes", "", locale))
@@ -608,7 +612,7 @@ def _series(state: ChartState, locale: str, context: Context, section: _Section)
         Toggle("focus", text("panel_focus", locale), focused, query + "true", query + "false")
     )
     if state.kind in ("line", "scatter", "column"):
-        possible = not state.percent and index < rows
+        possible = not (state.percent or state.candlestick) and index < rows
         controls += [
             Toggle(
                 "trendline",

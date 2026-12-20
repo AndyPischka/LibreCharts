@@ -9,10 +9,10 @@ from dataclasses import replace
 from typing import Any
 
 from librecharts.core import alttext, annotations, style
-from librecharts.core.datasheet import SAMPLES
+from librecharts.core.datasheet import SAMPLES, VARIANT_SAMPLES
 from librecharts.core.format import default_format
 from librecharts.core.layout.chart import layout_chart
-from librecharts.core.model import Annotation, ChartKind, ChartState
+from librecharts.core.model import Annotation, ChartState
 from librecharts.core.placement import centred
 from librecharts.core.state_io import StateError
 from librecharts.lo import render, samescale, scheme, store, undo
@@ -20,13 +20,17 @@ from librecharts.lo import render, samescale, scheme, store, undo
 INSERT_TITLE = "Insert LibreCharts chart"  # in the undo list; lo/resize.py looks for the name
 
 
-def new_state(kind: ChartKind, locale: str = "") -> ChartState:
+def new_state(kind: str, locale: str = "") -> ChartState:
     """What a chart inserted from the menu starts with: sample data and the kind's default format.
 
+    ``kind`` is a chart kind or a variant of the gallery (``VARIANT_SAMPLES``).
     ``locale`` (e.g. ``de-DE``) sets the decimal separator and the language of magnitude suffixes.
     """
-    state = SAMPLES[kind]()
-    return replace(state, format=default_format(kind, state.grouping, locale))
+    state = {**SAMPLES, **VARIANT_SAMPLES}[kind]()
+    fmt = default_format(state.kind, state.grouping, locale)
+    if state.candlestick:  # nothing else says what its two colours mean
+        fmt = replace(fmt, series_names="legend")
+    return replace(state, format=fmt)
 
 
 def insert_at(

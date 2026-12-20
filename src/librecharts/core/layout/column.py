@@ -34,7 +34,9 @@ from librecharts.core import trend as trends_module
 from librecharts.core import value_line
 from librecharts.core.axis_break import Break, column_tops, resolve
 from librecharts.core.axis_break import axis as shortened_axis
-from librecharts.core.datasheet import ChartData, with_error_margins, with_from_levels
+from librecharts.core.candlestick import Candle
+from librecharts.core.candlestick import names as candle_names
+from librecharts.core.datasheet import ChartData, Series, with_error_margins, with_from_levels
 from librecharts.core.layout.common import (
     AXIS_BAND,
     AXIS_TITLE_BAND,
@@ -101,6 +103,7 @@ BREAK_SLANT = 100.0  # how far the break lines fall from left to right
 BREAK_OVERHANG = 100.0  # how far a break mark reaches beyond a stacked column
 LINE_LABEL_GAP = 100.0  # between a line point and its value label
 PICK_TOLERANCE = 900.0  # how far a click may miss a line point and still pick it, 1/100 mm
+MIN_CANDLE = 40.0  # the height of a candle whose open and close values are equal, 1/100 mm
 ERROR_CAP = 150.0  # half the width of an error bar's cap, 1/100 mm
 
 _YScale = Callable[[float], float]
@@ -136,6 +139,7 @@ class _Geometry:
     columns: int
     bases: tuple[tuple[float | None, ...], ...] | None = None  # from levels of floating bars
     errors: tuple[tuple[float | None, ...], ...] | None = None  # error magnitudes per series
+    candles: tuple[Candle | None, ...] | None = None  # per category, of a candlestick chart
     length_per_unit: float | None = None
 
 
@@ -153,6 +157,7 @@ def layout_column(
     bases: tuple[tuple[float | None, ...], ...] | None = None,
     errors: tuple[tuple[float | None, ...], ...] | None = None,
     trends: tuple[Trend, ...] = (),
+    candles: tuple[Candle | None, ...] | None = None,
 ) -> tuple[Primitive, ...]:
     """Lay out ``data`` into a ``width`` x ``height`` box.
 
@@ -165,6 +170,9 @@ def layout_column(
 
     With ``errors`` every column gets a whisker with caps at value ± ``errors[i][c]``; the scale
     covers value ± error as well.
+
+    With ``candles`` (one per category, ``None`` for a gap) ``data`` holds only the close values,
+    which the annotations measure; the scale covers the low and high values and leaves out zero.
 
     ``lines`` draws those series as lines instead of columns; ``secondary`` puts a subset of them on
     a right-hand axis, which is drawn even without ``Format.axis``.
@@ -189,6 +197,7 @@ def layout_column(
         length_per_unit,
         bases,
         errors,
+        candles,
     )
     if not data.categories or not data.series:
         return ()
@@ -203,6 +212,8 @@ def layout_column(
 
     def y(value: float) -> float:
         """The y of a value already on the (folded) axis scale."""
+        if geo.candles is not None:
+            return geo.top_band + (1.0 - axis.fraction(value)) * geo.scale_height
         value = max(value, axis.minimum)
         if geo.length_per_unit is not None:
             return geo.top_band + geo.scale_height - (value - axis.minimum) * geo.length_per_unit
@@ -235,8 +246,10 @@ def layout_column(
 
     out: list[Primitive] = []
     if fmt.series_names == "legend":
-        out.extend(legend([s.name for s in data.series], width, fmt.legend, height))
-    out.append(Line(geo.plot_left, y(0), geo.plot_left + geo.plot_width, y(0), "baseline"))
+        shown = [s.name for s in data.series] if candles is None else candle_names(fmt.language)
+        out.extend(legend(shown, width, fmt.legend, height))
+    foot = y(0 if candles is None else axis.minimum)
+    out.append(Line(geo.plot_left, foot, geo.plot_left + geo.plot_width, foot, "baseline"))
     if fmt.axis:
         out.extend(_grid(axis, cut, y, geo.plot_left, geo.plot_width) if fmt.gridlines else [])
         out.extend(_axis(axis, cut, y, geo.plot_left, fmt))
@@ -257,13 +270,15 @@ def layout_column(
                 geo.plot_width,
             )
         )
-    if axis.minimum > 0:
+    if axis.minimum > 0 and candles is None:
         out.extend(baseline_cut(geo.plot_left, geo.top_band + geo.scale_height))
 
     for c, category in enumerate(data.categories):
         left = slot_x(c)
         column_x = left + (slot - column_width) / 2
-        if geo.bases is not None:
+        if geo.candles is not None:
+            out.extend(_candle(geo.candles[c], c, column_x, column_width, y))
+        elif geo.bases is not None:
             out.extend(
                 _range_column(
                     columns_data, geo.bases, c, column_x, column_width, y, cut, fmt, geo.columns
@@ -334,6 +349,10 @@ def layout_column(
             scale = y_secondary if series in secondary else y_data
             return centre(category), scale(value) - LABEL_HEIGHT - LANE_LINE_GAP
         left, right = edges(category, series)
+        if geo.candles is not None:
+            candle = geo.candles[category]
+            high = axis.minimum if candle is None else candle.high
+            return (left + right) / 2, y(high) - LANE_LINE_GAP
         measured_grouping = "clustered" if geo.bases is not None else grouping
         return (left + right) / 2, y_data(
             column_top(columns_data, measured_grouping, category, series)
@@ -517,6 +536,7 @@ def _geometry(
     length_per_unit: float | None = None,
     bases: tuple[tuple[float | None, ...], ...] | None = None,
     errors: tuple[tuple[float | None, ...], ...] | None = None,
+    candles: tuple[Candle | None, ...] | None = None,
 ) -> _Geometry:
     """Plot rectangle, axes and drawable annotations of a column chart."""
     line_set: frozenset[int] = (
@@ -551,16 +571,21 @@ def _geometry(
     plot_height = height - top_band - inset_bottom - CATEGORY_BAND - category_band
     # Floating bars: the scale covers the from levels as well, and the bars measure clustered.
     # Error bars: the scale covers value ± error as well.
-    if bases is not None:
-        scale_data = with_from_levels(data, bases)
+    if candles is not None:
+        lows = tuple(None if candle is None else candle.low for candle in candles)
+        highs = tuple(None if candle is None else candle.high for candle in candles)
+        scale_data = ChartData(data.categories, (Series("Low", lows), Series("High", highs)))
         scale_grouping: Grouping = "clustered"
+    elif bases is not None:
+        scale_data = with_from_levels(data, bases)
+        scale_grouping = "clustered"
     elif errors is not None:
         scale_data = with_error_margins(columns_data, errors)
         scale_grouping = grouping
     else:
         scale_data = columns_data
         scale_grouping = grouping
-    has_negative = not percent and (
+    has_negative = not (percent or candles) and (
         any(v is not None and v < 0 for s in data.series for v in s.values)
         or any(v is not None and v < 0 for base in (bases or ()) for v in base)
     )
@@ -571,7 +596,7 @@ def _geometry(
 
     cut = (
         None
-        if percent or length_per_unit is not None
+        if percent or length_per_unit is not None or candles is not None
         else resolve(annotations, scale_data, scale_grouping)
     )
     fold = cut.fold if cut else _same
@@ -583,7 +608,7 @@ def _geometry(
         axis = (
             shortened_axis(scale_data, scale_grouping, cut)
             if cut
-            else value_axis(scale_data, scale_grouping, fmt)
+            else value_axis(scale_data, scale_grouping, fmt, include_zero=candles is None)
         )
     primary_lines = tuple(i for i in sorted(line_set) if i not in secondary_set)
     axis = _with_line_values(axis, data, primary_lines, fold)
@@ -615,6 +640,7 @@ def _geometry(
         columns=len(data.series) - len(line_set),
         bases=bases,
         errors=errors,
+        candles=candles,
         length_per_unit=length_per_unit,
     )
 
@@ -1306,6 +1332,24 @@ def _whisker(cx: float, value: float, err: float, y: _YScale, fold: _YScale) -> 
         Line(cx, top, cx, bottom, "annotation"),
         Line(cx - ERROR_CAP, top, cx + ERROR_CAP, top, "annotation"),
         Line(cx - ERROR_CAP, bottom, cx + ERROR_CAP, bottom, "annotation"),
+    ]
+
+
+def _candle(candle: Candle | None, c: int, x: float, width: float, y: _YScale) -> list[Primitive]:
+    """One category of a candlestick chart: a whisker from high to low behind the body.
+
+    The body runs from open to close; where they are equal it keeps a little height.
+    """
+    if candle is None:
+        return []
+    top, bottom = y(max(candle.open, candle.close)), y(min(candle.open, candle.close))
+    missing = max(MIN_CANDLE - (bottom - top), 0.0)
+    centre, series = x + width / 2, candle.series
+    return [
+        Line(
+            centre, y(candle.high), centre, y(candle.low), "annotation", category=c, series=series
+        ),
+        Rect(x, top - missing / 2, width, bottom - top + missing, series, category=c),
     ]
 
 

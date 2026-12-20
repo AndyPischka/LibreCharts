@@ -4,7 +4,12 @@ from urllib.parse import parse_qs
 
 import pytest
 
-from librecharts.core.datasheet import SAMPLES, sample_gantt_state, sample_pie_state
+from librecharts.core.datasheet import (
+    SAMPLES,
+    VARIANT_SAMPLES,
+    sample_gantt_state,
+    sample_pie_state,
+)
 from librecharts.core.gallery import Item, items, position, search
 from librecharts.core.messages import MESSAGES
 from librecharts.core.templates import Template
@@ -16,7 +21,7 @@ def _titles(query: str, locale: str = "en-US", *templates: Template) -> list[str
     return [item.title for item in search(items(templates, locale), query)]
 
 
-@pytest.mark.parametrize("kind", SAMPLES)
+@pytest.mark.parametrize("kind", [*SAMPLES, *VARIANT_SAMPLES])
 def test_every_chart_kind_has_a_hint_keywords_and_a_preview(kind: str) -> None:
     for name in ("hint", "keywords"):
         assert set(MESSAGES[f"gallery_{name}_{kind}"]) == {"en", "de"}
@@ -30,9 +35,11 @@ def test_charts_come_in_menu_order_then_templates_by_name() -> None:
         Template("\u00c4nderungen & Co", sample_pie_state()),
     )
     found = items(own, "en-US")
-    assert [item.preview for item in found[: len(SAMPLES)]] == list(SAMPLES)
+    charts = [*SAMPLES, *VARIANT_SAMPLES]
+    assert [item.preview for item in found[: len(charts)]] == charts
     assert found[0].command == "InsertColumnChart"
-    first, second = found[len(SAMPLES) :]
+    assert found[len(SAMPLES)].command == "InsertChart?kind=gauge"
+    first, second = found[len(charts) :]
     assert first.title == "Template: \u00c4nderungen & Co"
     assert first.hint == "Your saved template."
     assert parse_qs(first.command.partition("?")[2]) == {"name": ["\u00c4nderungen & Co"]}
@@ -46,7 +53,7 @@ def test_search_ignores_case_and_accents() -> None:
 
 
 def test_every_word_must_start_a_word() -> None:
-    assert _titles("donut") == ["Pie chart"]
+    assert _titles("donut") == ["Pie chart", "Concentric doughnut chart"]
     assert _titles("pie donut") == ["Pie chart"]
     assert _titles("pie milestone") == []
     assert _titles("onut") == []

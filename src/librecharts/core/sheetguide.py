@@ -43,6 +43,8 @@ def guide(state: ChartState) -> Guide:
 
 def _hint(state: ChartState) -> str:
     if state.kind in ("column", "bar", "line"):
+        if state.candlestick:
+            return "guide_candlestick"
         if state.range:
             return "guide_range"
         if state.errors:

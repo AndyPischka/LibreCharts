@@ -240,6 +240,11 @@ def _v24_to_v25(raw: _Raw) -> _Raw:
     return {**raw, "regions": []}
 
 
+def _v25_to_v26(raw: _Raw) -> _Raw:
+    """Version 26 added candlestick charts (M35)."""
+    return {**raw, "candlestick": False}
+
+
 # Maps a schema version to the function that upgrades its raw JSON object to the next version.
 _MIGRATIONS: dict[int, Callable[[_Raw], _Raw]] = {
     1: _v1_to_v2,
@@ -266,6 +271,7 @@ _MIGRATIONS: dict[int, Callable[[_Raw], _Raw]] = {
     22: _v22_to_v23,
     23: _v23_to_v24,
     24: _v24_to_v25,
+    25: _v25_to_v26,
 }
 
 
@@ -308,6 +314,7 @@ def to_json(state: ChartState) -> str:
             "other_threshold": state.other_threshold,
             "gauge": state.gauge,
             "concentric": state.concentric,
+            "candlestick": state.candlestick,
             "exploded": list(state.exploded),
             "regions": [_region_to_raw(region) for region in state.regions],
         },
@@ -357,6 +364,7 @@ def from_json(text: str) -> ChartState:
             other_threshold=_as_number(_get(raw, "other_threshold")),
             gauge=_as_flag(_get(raw, "gauge"), "gauge"),
             concentric=_as_flag(_get(raw, "concentric"), "concentric"),
+            candlestick=_as_flag(_get(raw, "candlestick"), "candlestick"),
             exploded=_as_indices(_get(raw, "exploded"), "broken out series"),
             regions=tuple(_as_region(item) for item in _as_array(_get(raw, "regions"), "regions")),
             version=raw["v"],

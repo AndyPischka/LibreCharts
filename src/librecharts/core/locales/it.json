@@ -709,5 +709,19 @@
   "region_missing": "Questa zona non esiste.",
   "region_invalid": "Questa zona non è possibile.",
   "alt_region": "Zona \"{name}\": x da {x1} a {x2}, y da {y1} a {y2}.",
-  "deck_bad_region": "Una zona richiede limiti x1 < x2 e y1 < y2, un colore di tavolozza e un testo: {detail}"
+  "deck_bad_region": "Una zona richiede limiti x1 < x2 e y1 < y2, un colore di tavolozza e un testo: {detail}",
+  "menu_candlestick": "Candele (apertura, massimo, minimo, chiusura)",
+  "kind_candlestick": "Grafico a candele",
+  "candle_rising": "In rialzo",
+  "candle_falling": "In ribasso",
+  "guide_candlestick": "Le prime quattro righe sono apertura, massimo, minimo e chiusura, in quest'ordine. Una categoria con un valore mancante o impossibile resta vuota.",
+  "insert_gauge": "Grafico a tachimetro",
+  "insert_concentric": "Anelli concentrici",
+  "insert_candlestick": "Grafico a candele",
+  "gallery_hint_gauge": "Mostra un valore come quota di un obiettivo o di un massimo.",
+  "gallery_keywords_gauge": "tachimetro, mezza ciambella, KPI, obiettivo, avanzamento",
+  "gallery_hint_concentric": "Confronta le quote di due-quattro anni o gruppi, un anello ciascuno.",
+  "gallery_keywords_concentric": "ciambella, donut, anello, quota",
+  "gallery_hint_candlestick": "Mostra i prezzi di apertura, massimo, minimo e chiusura per giorno o settimana.",
+  "gallery_keywords_candlestick": "borsa, azione, quotazione, OHLC, finanza"
 }

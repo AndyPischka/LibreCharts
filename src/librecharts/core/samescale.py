@@ -29,7 +29,7 @@ ChartSize = tuple[ChartState, float, float]
 
 def orientation(state: ChartState) -> Orientation | None:
     """How the chart grows values, or ``None`` if it has no comparable value scale."""
-    if state.percent:
+    if state.percent or state.candlestick:  # a candlestick's scale does not start at zero
         return None
     if state.kind == "mekko":
         return "vertical"

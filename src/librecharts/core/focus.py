@@ -40,10 +40,8 @@ def _mute(p: Primitive, focus: Focus) -> Primitive:
         return p
     if isinstance(p, Rect):
         series, category = (p.series if p.series >= 0 else None), p.category
-    elif isinstance(p, (Polyline, Polygon, Marker, Bubble)):
+    elif isinstance(p, (Polyline, Polygon, Marker, Bubble, Line)):
         series, category = p.series, p.category
-    elif isinstance(p, Line):
-        category = p.category
     else:  # Text
         category = p.key.category if p.key is not None else None
         if p.key is not None and p.key.series is not None:

@@ -99,6 +99,8 @@ def default_format(kind: str, grouping: Grouping, locale: str) -> Format:
 def supports(state: ChartState, option: str) -> bool:
     """Whether the chart kind (and variant) has the format option."""
     if option == "axis":  # a scatter chart always has its axes, a Gantt chart its date scale
+        if state.candlestick:  # its values have no labels: the axis always stays
+            return False
         return state.kind not in ("pie", "scatter", "gantt", "table", "matrix") and (
             state.kind != "mekko" or not state.percent
         )
@@ -245,7 +247,9 @@ def format_options(state: ChartState) -> tuple[Switch, ...]:
                 f"ChangeFormat?axis={'false' if state.format.axis else 'true'}",
             )
         )
-    if supports(state, "gridlines") and (state.format.axis or state.kind in ("scatter", "gantt")):
+    if supports(state, "gridlines") and (
+        state.format.axis or state.candlestick or state.kind in ("scatter", "gantt")
+    ):
         switches.append(  # gridlines are only drawn with an axis
             Switch(
                 "menu_gridlines_hide" if state.format.gridlines else "menu_gridlines_show",

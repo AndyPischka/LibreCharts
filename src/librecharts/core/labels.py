@@ -44,8 +44,8 @@ def key_from_name(name: str) -> LabelKey | None:
 
 
 def movable(state: ChartState) -> bool:
-    """Whether the chart has labels the user can move (every kind but Gantt)."""
-    return state.kind != "gantt"
+    """Whether the chart has labels the user can move: not a Gantt or candlestick chart."""
+    return state.kind != "gantt" and not state.candlestick
 
 
 def keyed(

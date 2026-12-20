@@ -12,6 +12,7 @@ from dataclasses import replace
 from typing import cast
 from urllib.parse import parse_qs
 
+from librecharts.core.candlestick import candles
 from librecharts.core.datasheet import ChartData, errored, parse, ranged
 from librecharts.core.gantt import parse_gantt, starts
 from librecharts.core.mekko import levels as mekko_levels
@@ -59,7 +60,8 @@ def measured(state: ChartState) -> ChartData:
     the segment values (their shares of the column in percent on a percent Mekko, so an absolute
     difference reads as percentage points); for a pie chart the segments' shares of their pie in
     percent, so a difference reads as percentage points; for a scatter chart one y value per
-    point; for a Gantt chart one row per category and its start serial number.
+    point; for a candlestick chart the close values; for a Gantt chart one row per
+    category and its start serial number.
     """
     if state.kind == "waterfall":
         return levels(parse_waterfall(state))
@@ -71,6 +73,8 @@ def measured(state: ChartState) -> ChartData:
         return scatter_levels(parse_scatter(state))
     if state.kind == "gantt":
         return starts(parse_gantt(state, state.sort))
+    if state.candlestick:
+        return candles(state)[0]
     if state.range:
         return ranged(state)[0]  # a floating bar is measured at its to level
     if state.errors:

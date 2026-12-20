@@ -7,6 +7,7 @@ from librecharts.core import format as formats
 from librecharts.core import options, style
 from librecharts.core.datasheet import (
     SAMPLES,
+    sample_candlestick_state,
     sample_gantt_state,
     sample_mekko_state,
     sample_scatter_state,
@@ -113,12 +114,19 @@ def test_a_new_value_keeps_the_structure(state: ChartState) -> None:
 
 
 def test_every_pair_of_variants_gives_a_valid_chart() -> None:
-    state = state_from_table("column", "stacked", [[None, "2024", "2025"], ["Sales", 1, 2]])
-    for first in options.VARIANTS:
-        for second in options.VARIANTS:
-            start = options.changed(state, f"variant={first}")
-            after = options.changed(start, f"variant={second}")
-            assert options.variant_of(after) == second
+    one = state_from_table("column", "stacked", [[None, "2024", "2025"], ["Sales", 1, 2]])
+    prices = replace(sample_candlestick_state(), candlestick=False)
+    pairs = [
+        (state, first, second)
+        for state in (one, prices)
+        for first in options.offered(state)
+        for second in options.offered(state)
+    ]
+    assert {first for _, first, _ in pairs} == set(options.VARIANTS)
+    for state, first, second in pairs:
+        start = options.changed(state, f"variant={first}")
+        after = options.changed(start, f"variant={second}")
+        assert options.variant_of(after) == second
 
 
 def test_a_variant_drops_what_it_forbids_in_one_step() -> None:

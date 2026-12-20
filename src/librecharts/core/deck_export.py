@@ -41,6 +41,7 @@ def state_to_entry(placeholder: str, state: ChartState) -> dict[str, object]:
         "interpolate",
         "gauge",
         "concentric",
+        "candlestick",
     ):
         if getattr(state, flag):
             entry[flag] = True

@@ -709,5 +709,19 @@
   "region_missing": "Esta zona no existe.",
   "region_invalid": "Esta zona no es posible.",
   "alt_region": "Zona \"{name}\": x de {x1} a {x2}, y de {y1} a {y2}.",
-  "deck_bad_region": "Una zona necesita límites x1 < x2 e y1 < y2, un color de paleta y un texto: {detail}"
+  "deck_bad_region": "Una zona necesita límites x1 < x2 e y1 < y2, un color de paleta y un texto: {detail}",
+  "menu_candlestick": "Velas (apertura, máximo, mínimo, cierre)",
+  "kind_candlestick": "Gráfico de velas",
+  "candle_rising": "Al alza",
+  "candle_falling": "A la baja",
+  "guide_candlestick": "Las cuatro primeras filas son apertura, máximo, mínimo y cierre, en este orden. Una categoría con un valor ausente o imposible queda vacía.",
+  "insert_gauge": "Gráfico de indicador",
+  "insert_concentric": "Anillos concéntricos",
+  "insert_candlestick": "Gráfico de velas",
+  "gallery_hint_gauge": "Muestra un valor como parte de un objetivo o un máximo.",
+  "gallery_keywords_gauge": "velocímetro, medio anillo, KPI, objetivo, progreso",
+  "gallery_hint_concentric": "Compara las partes de dos a cuatro años o grupos, un anillo cada uno.",
+  "gallery_keywords_concentric": "rosquilla, donut, anillo, parte",
+  "gallery_hint_candlestick": "Muestra los precios de apertura, máximo, mínimo y cierre por día o semana.",
+  "gallery_keywords_candlestick": "bolsa, acción, cotización, OHLC, finanzas"
 }

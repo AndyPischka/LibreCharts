@@ -456,6 +456,35 @@ def sample_matrix_state() -> ChartState:
     )
 
 
+def sample_gauge_state() -> ChartState:
+    """One value and the rest up to the full arc, as a gauge (M35)."""
+    table = [["", "Target reached"], ["Reached", 72], ["Open", 28]]
+    return replace(state_from_table("pie", "stacked", table), gauge=True)
+
+
+def sample_concentric_state() -> ChartState:
+    """The shares of three parts in three years, one ring per year (M35)."""
+    table = [
+        ["", "2023", "2024", "2025"],
+        ["Online", 25, 35, 45],
+        ["Stores", 50, 40, 32],
+        ["Partners", 25, 25, 23],
+    ]
+    return replace(state_from_table("pie", "stacked", table), concentric=True)
+
+
+def sample_candlestick_state() -> ChartState:
+    """Open, high, low and close of one share over eight weeks (M35)."""
+    table = [
+        ["", *(f"Week {week}" for week in range(1, 9))],
+        ["Open", 52, 54, 57, 56, 53, 55, 58, 61],
+        ["High", 55, 58, 59, 57, 56, 59, 62, 63],
+        ["Low", 51, 53, 55, 52, 52, 54, 57, 58],
+        ["Close", 54, 57, 56, 53, 55, 58, 61, 59],
+    ]
+    return replace(state_from_table("column", "clustered", table), candlestick=True)
+
+
 def _sample_bar_state() -> ChartState:
     return replace(sample_state(), kind="bar")
 
@@ -478,6 +507,14 @@ SAMPLES: dict[ChartKind, Callable[[], ChartState]] = {
     "boxplot": sample_boxplot_state,
     "table": sample_table_state,
     "matrix": sample_matrix_state,
+}
+
+
+# Variants that the gallery shows beside the kinds, as they are known as charts of their own.
+VARIANT_SAMPLES: dict[str, Callable[[], ChartState]] = {
+    "gauge": sample_gauge_state,
+    "concentric": sample_concentric_state,
+    "candlestick": sample_candlestick_state,
 }
 
 

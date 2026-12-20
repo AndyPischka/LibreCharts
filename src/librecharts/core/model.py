@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal, get_args
 
-SCHEMA_VERSION = 25
+SCHEMA_VERSION = 26
 MAX_REGIONS = 100  # of one scatter chart
 
 ChartKind = Literal[
@@ -544,6 +544,9 @@ class ChartState:
     waterfall chart on its side and ``stacked`` stacks the step rows of several series in one column
     per category; both are waterfall only.
 
+    ``candlestick`` draws the first four data rows of a column chart as open, high, low and close
+    values (M35, ``core/candlestick.py``); it combines with no other variant.
+
     ``interpolate`` bridges empty values of a line chart with a straight line instead of splitting
     the series into several lines (M32); it has no meaning for the other chart kinds.
 
@@ -586,6 +589,7 @@ class ChartState:
     concentric: bool = False
     exploded: tuple[int, ...] = ()
     regions: tuple[Region, ...] = ()
+    candlestick: bool = False
     version: int = SCHEMA_VERSION
 
     def __post_init__(self) -> None:
@@ -693,6 +697,19 @@ class ChartState:
                 raise ValueError("a Pareto chart cannot be stacked, floating or combined")
             if self.cells and len(self.cells) > 2:
                 raise ValueError("a Pareto chart has exactly one series")
+        if self.candlestick:
+            if self.kind != "column":
+                raise ValueError("only a column chart can be a candlestick chart")
+            if (
+                self.percent
+                or self.range
+                or self.errors
+                or self.lines
+                or self.trends
+                or self.pareto
+                or self.sort != "none"
+            ):
+                raise ValueError("a candlestick chart combines with no other variant")
         if not isinstance(self.interpolate, bool):  # pyright: ignore
             raise ValueError("interpolate must be true or false")
         if self.interpolate and self.kind != "line":

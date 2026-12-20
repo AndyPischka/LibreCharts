@@ -19,10 +19,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from librecharts.core import style  # noqa: E402
-from librecharts.core.datasheet import SAMPLES  # noqa: E402
+from librecharts.core.datasheet import SAMPLES, VARIANT_SAMPLES  # noqa: E402
 from librecharts.core.format import default_format  # noqa: E402
 from librecharts.core.layout.chart import layout_chart  # noqa: E402
-from librecharts.core.model import ChartKind  # noqa: E402
 from librecharts.core.primitives import (  # noqa: E402
     BACKGROUND,
     MARKER_SIZE,
@@ -133,9 +132,9 @@ def shapes_of(p: Primitive) -> list[raster.Shape]:
     return [raster.dot(p.x, p.y, p.diameter / 2, _rgb(light))]
 
 
-def preview(kind: ChartKind) -> bytes:
-    state = SAMPLES[kind]()
-    state = replace(state, format=default_format(kind, state.grouping, "en"))
+def preview(name: str) -> bytes:
+    state = {**SAMPLES, **VARIANT_SAMPLES}[name]()
+    state = replace(state, format=default_format(state.kind, state.grouping, "en"))
     width, height = (WIDTH - 2 * MARGIN) * UNIT, (HEIGHT - 2 * MARGIN) * UNIT
     shapes = [s for p in layout_chart(state, width, height) for s in shapes_of(p)]
     moved = [_moved(s, MARGIN * UNIT) for s in shapes]
@@ -151,9 +150,9 @@ def _moved(shape: raster.Shape, by: float) -> raster.Shape:
 
 def main() -> None:
     PREVIEWS.mkdir(parents=True, exist_ok=True)
-    for kind in SAMPLES:
-        (PREVIEWS / f"{kind}.png").write_bytes(preview(kind))
-        print("wrote", f"{kind}.png")
+    for name in (*SAMPLES, *VARIANT_SAMPLES):
+        (PREVIEWS / f"{name}.png").write_bytes(preview(name))
+        print("wrote", f"{name}.png")
 
 
 if __name__ == "__main__":
