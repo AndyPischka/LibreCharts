@@ -2,6 +2,7 @@
 """The chart gallery (M40). Headless LibreOffice closes a modal dialog at once, so the dialog is
 built and driven here without ``execute``; its look and keyboard use are checked by hand."""
 
+import uno
 from helpers import dispatch, first_page, new_impress
 
 from librecharts.core import gallery
@@ -89,11 +90,15 @@ def test_the_dialog_searches_previews_and_describes(ctx):
 
         dialog.window.getControl("search").setText("doughnut")
         dialog.search("doughnut")  # setText does not fire the listener everywhere
-        assert entries.StringItemList == (
-            text("insert_concentric", locale),  # in its title, so before the keyword of the pie
-            text("insert_pie", locale),
+        pie = text("insert_pie", locale)
+        found = gallery.search(gallery.items((), locale), "doughnut")
+        assert entries.StringItemList == tuple(item.title for item in found)
+        assert 1 < len(found) < len(SAMPLES)  # the rings and, depending on the language, the gauge
+        uno.invoke(
+            entries,
+            "setPropertyValue",
+            ("SelectedItems", uno.Any("[]short", (entries.StringItemList.index(pie),))),
         )
-        entries.SelectedItems = (1,)
         dialog.describe()
         assert model.getByName("hint").Label == text("gallery_hint_pie", locale)
         preview = model.getByName("preview")
