@@ -58,8 +58,9 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
    shows every chart and your templates with a preview and finds them by name or purpose ("bridge",
    "project"). The menu also inserts each chart directly. A new chart takes the place of an empty
    content placeholder, if the slide has one, and its data sheet opens in Calc; an info bar there
-   says what the rows and columns mean. Later, double-click a chart (or select it and choose *Edit
-   chart data*) to change its data. *Open the data after inserting* in the sidebar switches the
+   says what the rows and columns mean. Later, double-click a bar (or select the chart and choose
+   *Edit chart data*) to change its data. A double-click on a total, value line, axis, trendline,
+   note or source line edits that element instead. *Open the data after inserting* in the sidebar switches the
    automatic opening off. The **LibreCharts** deck in the sidebar (icon with the difference
    arrow; *View → Sidebar*) offers the same commands for the selected chart in sections that open
    and close: variant and sort order as lists, switches as checkboxes, axes, format, labels and

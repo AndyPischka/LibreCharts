@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Changed
+- **Double-click edits what you click** (M39, ADR 0048): a total, a label outside its shape, a value
+  line, group bracket, trendline, axis, axis break, source line or note opens its own dialog. Bars,
+  values inside them and everything else open the data sheet, as before.
 - **Sidebar controls** (M37, ADR 0046): options that are a state are lists and checkboxes instead
   of buttons, and each column or bar variant is one click and one undo step. The sections can be
   closed and stay that way; changing an option keeps the scroll position and the keyboard focus.

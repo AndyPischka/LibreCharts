@@ -91,8 +91,8 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `layout/chart.py` | `layout_chart(state, w, h, length_per_unit=None)`: applies sorting, picks the layout by chart kind, passes the shared scale of a same-scale group (ADR 0017) and applies the label offsets |
 | `labels.py` | Label placement: `place` applies offsets, hidden flags and custom text of value labels and totals, `moved` finds them again from the shapes' boxes (ADRs 0023, 0032) |
 | `focus.py` | Focus mode: mutes primitives outside the selected series or categories (ADR 0032) |
-| `hit.py` | Which primitive is at a chart point, texts before lines before areas (M39) |
-| `parts.py` | The command a double-click on a primitive runs, from its `Part` tag, label key or role (M39) |
+| `hit.py` | Which primitive is at a chart point, texts before lines before areas; the scale of a view (ADR 0048) |
+| `parts.py` | The command a double-click on a primitive runs, from its `Part` tag, label key or role (ADR 0048) |
 | `notes.py` | Chart source line and free callouts (ADR 0032) |
 | `trend.py` | Least-squares linear and exponential fits, R² and forecast labels (ADR 0033) |
 | `table.py`, `matrix.py` | Typed table cells and 2x2 matrix points (ADR 0035) |
@@ -148,7 +148,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `commands.py` | Menu commands (selection handling, messages, same scale, copy format, scheme files, data links, Gantt import, `BuildDeck`, `CheckDesign`, `ExportCsv`); called by `extension/entry.py` |
 | `resize.py` | One watcher per presentation: after a resize, re-lays charts out in place, including their scale group (ADRs 0007, 0017); looks for moved labels where one can have moved (ADR 0023) |
 | `labels.py` | Moved labels: reads the shapes' boxes, stores the offsets `core/labels.moved` finds (no undo action) and puts other dragged shapes back; the *Move labels* session (ADR 0023) |
-| `doubleclick.py` | One mouse click handler per presentation: double-click on a chart opens its data sheet |
+| `doubleclick.py` | One mouse click handler per presentation: double-click on a chart edits the element under the mouse or opens its data sheet (ADR 0048) |
 | `graphics.py` | Process, chevron, pyramid and icon groups: insert, change, fit (ADR 0036) |
 | `templates.py` | The user's template folder, listing, reading, writing and deck-template resolution (ADR 0037) |
 | `dataimport.py` | Reading CSV, ODS and XLSX files and the clipboard (ADR 0038) |
@@ -158,7 +158,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `listdialog.py` | Choose one entry of a list (modal, built in code): icons and chart templates |
 | `axisdialog.py` | The axis break dialog (modal, built in code); asks, then adds or changes the break |
 | `calendardialog.py` | The working-days dialog of a Gantt chart (modal, built in code): weekdays and holidays; validation in `core/calendar.py` (M17) |
-| `textdialog.py` | The group bracket label dialog (modal, built in code); asks for the text after the picks and for *Change text...* |
+| `textdialog.py` | The group bracket label dialog (modal, built in code); asks for the text after the picks and for *Change text...*; also the one-line dialog for source, notes and labels |
 | `formatdialog.py` | The number-format, value-line and *Other*-threshold dialogs (modal, built in code); validation lives in `core/format.py`, `core/value_line.py` and `core/other.py` |
 | `pick.py` | Pick mode: enters the chart group, turns selected shapes into an annotation; a group bracket asks for its label (ADRs 0010, 0024) |
 | `sidebar.py` | The two LibreCharts sidebar panels (charts, presentation): window with the controls of `core/panel.py`, follows selection and document, updates in place (ADR 0011, 0041, 0046) |

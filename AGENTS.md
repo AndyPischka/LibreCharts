@@ -197,6 +197,10 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
   test that reads an info bar waits for the view first (`tests/lo/test_messages.py`).
 - A new chart kind needs the messages `gallery_hint_<kind>` and `gallery_keywords_<kind>` and a
   preview; after changing a layout or a sample run `uv run python scripts/make_previews.py`.
+- A layout that draws a new editable element tags its primitives (`Part`) and gets a command in
+  `core/parts.py`, or a double-click on it opens the data sheet (ADR 0048).
+- `helpers.click` is too rough for a double-click test: what is hit decides what opens. Use
+  `_click_exactly` of `tests/lo/test_doubleclick.py`.
 - A default shortcut goes into `extension/Accelerators.xcu` and `core/shortcuts.py`. The key must be
   free in every UI language we ship (ADR 0047).
 - Menu and toolbar titles in `extension/Addons.xcu` stay English + German; give a new entry a
