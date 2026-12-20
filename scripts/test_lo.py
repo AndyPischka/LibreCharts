@@ -61,6 +61,7 @@ def run_module(program: Path, python: Path, env: dict[str, str], profile: str, m
             f"--accept=pipe,name={pipe};urp;",
         ]
     )
+    killed = False
     try:
         result = subprocess.run([str(python), str(RUNNER), pipe, module], check=False, env=env)
     finally:
@@ -68,8 +69,14 @@ def run_module(program: Path, python: Path, env: dict[str, str], profile: str, m
         try:
             soffice.wait(timeout=SHUTDOWN_TIMEOUT_S)
         except subprocess.TimeoutExpired:
+            print(f"LibreOffice did not end within {SHUTDOWN_TIMEOUT_S} s: killed", flush=True)
             soffice.kill()
             soffice.wait()
+            killed = True
+    if result.returncode == 0 and soffice.returncode != 0 and not killed:
+        # It crashed after the last test, when the runner was no longer looking.
+        print(f"ABORT LibreOffice ended with exit code {soffice.returncode}", flush=True)
+        return 1
     return result.returncode
 
 
