@@ -99,3 +99,83 @@ def test_pie_segment_sorting_applies(ctx):
     finally:
         close_datasheets(ctx)
         doc.close(True)
+
+
+GAUGE = "org.librecharts:ChangeChart?gauge=true"
+RINGS = "org.librecharts:ChangeChart?concentric=true"
+BREAK_OUT = "org.librecharts:ChangeChart?explode=1&on=true"
+CANDLES = "org.librecharts:ChangeChart?variant=candlestick"
+COLUMNS = "org.librecharts:ChangeChart?variant=clustered"
+
+
+def test_pie_variants_are_one_undo_step_each_and_survive_a_round_trip(ctx):
+    doc = new_impress(ctx)
+    try:
+        dispatch(ctx, doc, INSERT_PIE)
+        _, chart_id = store.find_charts(first_page(doc))[0]
+        manager = doc.getUndoManager()
+        depth = len(manager.getAllUndoActionTitles())
+        dispatch(ctx, doc, RINGS)
+        assert _state(doc, chart_id).concentric
+        dispatch(ctx, doc, GAUGE)
+        dispatch(ctx, doc, BREAK_OUT)
+        state = _state(doc, chart_id)
+        assert (state.concentric, state.gauge, state.exploded) == (False, True, (1,))
+        assert len(manager.getAllUndoActionTitles()) == depth + 3
+        uno_command(ctx, doc, ".uno:Undo")
+        assert _state(doc, chart_id).exploded == ()
+        uno_command(ctx, doc, ".uno:Redo")
+        assert _state(doc, chart_id).exploded == (1,)
+
+        for fmt in ("odp", "pptx"):
+            reloaded = save_and_reload(ctx, doc, fmt)
+            try:
+                ((_, reloaded_id),) = store.find_charts(first_page(reloaded))
+                saved = _state(reloaded, reloaded_id)
+                assert (saved.gauge, saved.exploded) == (True, (1,)), fmt
+            finally:
+                reloaded.close(True)
+    finally:
+        close_datasheets(ctx)
+        doc.close(True)
+
+
+def test_candlesticks_switch_on_and_off_and_survive_a_round_trip(ctx):
+    doc = new_impress(ctx)
+    try:
+        dispatch(ctx, doc, "org.librecharts:InsertChart?kind=candlestick")
+        group, chart_id = store.find_charts(first_page(doc))[0]
+        texts = [group.getByIndex(i).String for i in range(group.getCount())]
+        assert "Week 8" in texts
+        assert "50" in texts  # the axis starts near the lowest value
+
+        for fmt in ("odp", "pptx"):
+            reloaded = save_and_reload(ctx, doc, fmt)
+            try:
+                ((_, reloaded_id),) = store.find_charts(first_page(reloaded))
+                assert _state(reloaded, reloaded_id).candlestick, fmt
+            finally:
+                reloaded.close(True)
+
+        dispatch(ctx, doc, COLUMNS)
+        assert not _state(doc, chart_id).candlestick
+        dispatch(ctx, doc, CANDLES)
+        assert _state(doc, chart_id).candlestick
+        uno_command(ctx, doc, ".uno:Undo")
+        assert not _state(doc, chart_id).candlestick
+    finally:
+        close_datasheets(ctx)
+        doc.close(True)
+
+
+def test_candlesticks_are_refused_for_other_data(ctx):
+    doc = new_impress(ctx)
+    try:
+        dispatch(ctx, doc, INSERT_COLUMN)
+        _, chart_id = store.find_charts(first_page(doc))[0]
+        before = _state(doc, chart_id)
+        dispatch(ctx, doc, CANDLES)
+        assert _state(doc, chart_id) == before
+    finally:
+        close_datasheets(ctx)
+        doc.close(True)
