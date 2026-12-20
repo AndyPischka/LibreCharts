@@ -196,6 +196,14 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.edit_trendline(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("RemoveTrendline"):
                 commands.remove_trendline(self.ctx, self.frame, _query(url))
+            elif url.Path.startswith("AddRegion"):
+                commands.add_region(self.ctx, self.frame, _query(url))
+            elif url.Path.startswith("EditRegion"):
+                commands.edit_region(self.ctx, self.frame, _query(url))
+            elif url.Path == "RemoveRegions":  # before its prefix "RemoveRegion"
+                commands.remove_region(self.ctx, self.frame, "", "RemoveRegions")
+            elif url.Path.startswith("RemoveRegion"):
+                commands.remove_region(self.ctx, self.frame, _query(url))
             elif url.Path == "SameScale":
                 commands.same_scale(self.ctx, self.frame)
             elif url.Path == "RemoveSameScale":

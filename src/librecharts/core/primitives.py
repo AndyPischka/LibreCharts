@@ -15,15 +15,16 @@ from librecharts.core.model import LabelKey
 TextRole = Literal["value", "total", "category", "series", "annotation", "axis", "heading", "note"]
 LineRole = Literal["baseline", "connector", "annotation", "helper", "axis", "grid"]
 Align = Literal["left", "center", "right"]
-PartKind = Literal["axis_break", "value_line", "group_bracket", "trend", "source", "note"]
+PartKind = Literal["axis_break", "value_line", "group_bracket", "trend", "source", "note", "region"]
 
 
 @dataclass(frozen=True, slots=True)
 class Part:
     """The editable element of a chart a primitive belongs to (``core/parts.py``).
 
-    ``index`` is the position of the annotation or note in the stored state, or the series of a
-    trendline. Value labels and totals need no part: they have their label key, and axes their role.
+    ``index`` is the position of the annotation, note or region in the stored state, or the series
+    of a trendline. Value labels and totals need no part: they have their label key, and axes
+    their role.
     """
 
     kind: PartKind
@@ -39,6 +40,7 @@ class Rect:
     series: int  # index into ChartData.series, selects the fill colour; or BACKGROUND, SHADE
     category: int | None = None  # data sheet category, for focus muting (M22)
     muted: bool = False  # outside the chart's focus: draw the colour towards the background
+    tint: bool = False  # a region: ``series`` is a palette entry, drawn light and never muted
     part: Part | None = field(default=None, compare=False)
 
 

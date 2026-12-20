@@ -115,6 +115,7 @@ def _layout(
             state.annotations,
             state.format,
             state.trends,
+            state.regions,
         )
     if state.kind == "table":
         return layout_table(parse_table(state), width, height, state.format)

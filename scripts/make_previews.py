@@ -109,7 +109,8 @@ def _text(p: Text) -> list[raster.Shape]:
 
 def shapes_of(p: Primitive) -> list[raster.Shape]:
     if isinstance(p, Rect):
-        return [raster.rect(p.x, p.y, p.width, p.height, _rgb(_fill(p.series)))]
+        colour = SCHEME.tint(p.series) if p.tint else _fill(p.series)
+        return [raster.rect(p.x, p.y, p.width, p.height, _rgb(colour))]
     if isinstance(p, Text):
         return _text(p)
     if isinstance(p, Line):

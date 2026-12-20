@@ -12,7 +12,16 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from librecharts.core import annotations as notes
-from librecharts.core import colorblind, gallery, links, options, shortcuts, style, textlinks
+from librecharts.core import (
+    colorblind,
+    gallery,
+    links,
+    options,
+    regions,
+    shortcuts,
+    style,
+    textlinks,
+)
 from librecharts.core import format as formats
 from librecharts.core import labels as core_labels
 from librecharts.core.alttext import kind_key
@@ -307,6 +316,7 @@ def content(
             _series(state, locale, context, section),
             _labels(state, locale, section),
             _annotations(state, locale, section),
+            _regions(state, locale, section),
         ]
     presentation = [
         section(
@@ -718,6 +728,30 @@ def _annotations(state: ChartState, locale: str, section: _Section) -> Section:
         Icons("add", tuple(buttons)),
         *listed,
         _button("menu_remove_all", "RemoveAnnotations", "", locale, bool(entries)),
+    )
+
+
+def _regions(state: ChartState, locale: str, section: _Section) -> Section:
+    """The coloured areas of a scatter chart (M35)."""
+    if state.kind != "scatter":
+        return section("regions", "menu_regions")
+    entries = [
+        Entry(
+            f"region:{index}",
+            regions.title(region, index, locale),
+            (
+                _button("menu_change_region", f"EditRegion?index={index}", "change", locale),
+                _button("menu_remove", f"RemoveRegion?index={index}", "remove", locale),
+            ),
+        )
+        for index, region in enumerate(state.regions[: regions.LISTED])
+    ]
+    return section(
+        "regions",
+        "menu_regions",
+        _button("menu_add_region", "AddRegion", "", locale),
+        *entries,
+        _button("menu_remove_regions", "RemoveRegions", "", locale, bool(entries)),
     )
 
 

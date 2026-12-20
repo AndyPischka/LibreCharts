@@ -209,7 +209,7 @@ def _fill_under(primitives: tuple[Primitive, ...], x: float, y: float) -> int | 
     An *Other* segment reports ``NEUTRAL``, so a label moved onto it keeps its contrast.
     """
     for p in reversed(primitives):
-        if isinstance(p, Rect) and (p.series >= 0 or p.series == NEUTRAL):
+        if isinstance(p, Rect) and not p.tint and (p.series >= 0 or p.series == NEUTRAL):
             if p.x <= x <= p.x + p.width and p.y <= y <= p.y + p.height:
                 return p.series
         elif isinstance(p, Polygon) and not p.outline and p.series >= 0 and _inside(p.points, x, y):

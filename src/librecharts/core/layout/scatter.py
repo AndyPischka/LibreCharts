@@ -7,6 +7,8 @@ the box). Points of one group share a colour; a legend names the groups. Value l
 right of the plot; difference and CAGR arrows (M14) measure the points' y values, in bracket lanes
 above the plot or level lanes right of it. A CAGR counts the x distance of its two points.
 
+Regions (M35) are light rectangles behind everything else, clipped to the plot.
+
 The kinds and order of the primitives depend on the data only, never on the size (ADR 0007).
 """
 
@@ -18,6 +20,7 @@ from collections.abc import Callable
 from librecharts.core import annotations as notes
 from librecharts.core import trend as trends_module
 from librecharts.core import value_line
+from librecharts.core.datasheet import ChartData, Series
 from librecharts.core.layout.column import LANE_HEIGHT, LANE_LINE_GAP
 from librecharts.core.layout.common import (
     AXIS_BAND,
@@ -36,8 +39,9 @@ from librecharts.core.layout.common import (
     legend,
     legend_insets,
     level_arrow,
+    value_axis,
 )
-from librecharts.core.model import Annotation, Format, LabelKey, Trend
+from librecharts.core.model import Annotation, Format, LabelKey, Region, Trend
 from librecharts.core.primitives import (
     MARKER_SIZE,
     Bubble,
@@ -46,10 +50,11 @@ from librecharts.core.primitives import (
     Part,
     Polyline,
     Primitive,
+    Rect,
     Text,
     tag_from,
 )
-from librecharts.core.scale import Axis, manual_axis, nice_axis
+from librecharts.core.scale import Axis, nice_axis
 from librecharts.core.scatter import ScatterData, levels
 
 TOP_BAND = 600.0  # room above the plot so that the topmost marker or bubble is not cut off
@@ -64,6 +69,30 @@ PICK_TOLERANCE = 900.0  # how far a click may miss a point and still pick it, 1/
 _Scale = Callable[[float], float]
 
 
+def scatter_axes(
+    data: ScatterData,
+    fmt: Format,
+    annotations: tuple[Annotation, ...] = (),
+    trends: tuple[Trend, ...] = (),
+) -> tuple[Axis, Axis]:
+    """The x and the y axis of a chart with at least one point: they cover the points, forecasts
+    and value lines, or what the format says.
+
+    Raises ``ValueError`` for a logarithmic y axis with a value that is not positive.
+    """
+    measured = levels(data)
+    lines = notes.value_lines(annotations, measured, "scatter")
+    marked = [value_line.resolved(annotation, measured) for annotation in lines]
+    xs = [point.x for point in data.points]
+    ys = [point.y for point in data.points] + [level for level in marked if level is not None]
+    x_high = max([max(xs), *(max(xs) + item.forecast for item in trends)])
+    shown = ChartData((), (Series("", tuple(ys)),))
+    return (
+        nice_axis(min(xs), x_high, include_zero=False),
+        value_axis(shown, "clustered", fmt, include_zero=False),
+    )
+
+
 def layout_scatter(
     data: ScatterData,
     width: float,
@@ -71,6 +100,7 @@ def layout_scatter(
     annotations: tuple[Annotation, ...] = (),
     fmt: Format | None = None,
     trends: tuple[Trend, ...] = (),
+    regions: tuple[Region, ...] = (),
 ) -> tuple[Primitive, ...]:
     """Lay out ``data`` into a ``width`` x ``height`` box.
 
@@ -105,27 +135,21 @@ def layout_scatter(
 
     marked = [value_line.resolved(annotation, measured) for annotation in lines]
     shown = [level for level in marked if level is not None]
-    xs = [point.x for point in data.points]
-    ys = [point.y for point in data.points] + shown
-    x_high = max([max(xs), *(max(xs) + item.forecast for item in trends)])
-    x_axis = nice_axis(min(xs), x_high, include_zero=False)
-    fallback = nice_axis(min(ys), max(ys), include_zero=False)
-    y_axis = (
-        manual_axis(fmt.axis_min, fmt.axis_max, fmt.axis_step, fallback=fallback)
-        if fmt.axis_min is not None or fmt.axis_max is not None
-        else fallback
-    )
+    x_axis, y_axis = scatter_axes(data, fmt, annotations, trends)
 
     def x(value: float) -> float:
         return plot_left + (value - x_axis.minimum) / (x_axis.maximum - x_axis.minimum) * plot_width
 
     def y(value: float) -> float:
+        if y_axis.scale == "log":  # a trendline may fall to zero or below
+            value = max(value, y_axis.minimum)
         return top + (1.0 - y_axis.fraction(value)) * plot_height
 
     plot_bottom = top + plot_height
     out: list[Primitive] = []
     if any(data.groups):
         out.extend(legend(list(data.groups), width))
+    out.extend(_regions(regions, x_axis, y_axis, x, y))
     if fmt.gridlines:
         out.extend(_grid(x_axis, y_axis, x, y, plot_left, plot_width, top, plot_bottom))
     out.extend(_axes(x_axis, y_axis, x, y, plot_left, plot_bottom, fmt))
@@ -257,6 +281,41 @@ def layout_scatter(
     return tuple(out)
 
 
+def _regions(
+    regions: tuple[Region, ...], x_axis: Axis, y_axis: Axis, x: _Scale, y: _Scale
+) -> list[Primitive]:
+    """The regions, cut off at the axes; one that lies outside them is not drawn."""
+
+    def cut(axis: Axis, low: float | None, high: float | None) -> tuple[float, float]:
+        return (
+            axis.minimum if low is None else max(low, axis.minimum),
+            axis.maximum if high is None else min(high, axis.maximum),
+        )
+
+    out: list[Primitive] = []
+    for index, region in enumerate(regions):
+        x1, x2 = cut(x_axis, region.x1, region.x2)
+        y1, y2 = cut(y_axis, region.y1, region.y2)
+        if x1 >= x2 or y1 >= y2:
+            continue
+        left, top, start = x(x1), y(y2), len(out)
+        out.append(Rect(left, top, x(x2) - left, y(y1) - top, region.color, tint=True))
+        if region.text:
+            out.append(
+                Text(
+                    left + LABEL_GAP,
+                    top,
+                    max(x(x2) - left - LABEL_GAP, 0.0),
+                    LABEL_HEIGHT,
+                    region.text,
+                    "left",
+                    "annotation",
+                )
+            )
+        tag_from(out, start, Part("region", index))
+    return out
+
+
 def _bubble_diameters(
     data: ScatterData, top: float, plot_width: float, plot_height: float
 ) -> list[float]:
@@ -279,6 +338,7 @@ def scatter_at(
     y: float,
     annotations: tuple[Annotation, ...] = (),
     fmt: Format | None = None,
+    trends: tuple[Trend, ...] = (),
 ) -> tuple[int, None] | None:
     """The point at chart point (x, y), or ``None``.
 
@@ -311,17 +371,13 @@ def scatter_at(
         return None
     if not plot_left <= x <= plot_left + plot_width or not top <= y <= top + plot_height:
         return None
-    shown = [level for level in (value_line.resolved(a, measured) for a in lines) if level]
-    xs = [point.x for point in data.points]
-    ys = [point.y for point in data.points] + shown
-    x_axis = nice_axis(min(xs), max(xs), include_zero=False)
-    y_axis = nice_axis(min(ys), max(ys), include_zero=False)
+    x_axis, y_axis = scatter_axes(data, fmt, annotations, trends)
 
     def px(value: float) -> float:
         return plot_left + (value - x_axis.minimum) / (x_axis.maximum - x_axis.minimum) * plot_width
 
     def py(value: float) -> float:
-        return top + (y_axis.maximum - value) / (y_axis.maximum - y_axis.minimum) * plot_height
+        return top + (1.0 - y_axis.fraction(value)) * plot_height
 
     diameters = _bubble_diameters(data, top, plot_width, plot_height)
     best: tuple[float, int] | None = None

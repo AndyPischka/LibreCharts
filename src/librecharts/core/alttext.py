@@ -10,6 +10,7 @@ from __future__ import annotations
 from librecharts.core.datasheet import ChartData, parse
 from librecharts.core.gantt import parse_gantt
 from librecharts.core.layout.common import format_value
+from librecharts.core.layout.scatter import scatter_axes
 from librecharts.core.mekko import display as display_mekko
 from librecharts.core.messages import text
 from librecharts.core.model import ChartState, Format
@@ -74,6 +75,7 @@ def description(state: ChartState) -> str:
                 kind=text(f"trend_{trend.kind}", language),
             )
         )
+    lines += _regions(state)
     if state.source:
         lines.append(text("alt_source", language, source=state.source))
     for note in state.notes:
@@ -136,6 +138,34 @@ def _scatter(state: ChartState, kind: str) -> list[str] | None:
         name = f"{point.label} ({group})" if group and point.label else point.label or group
         lines.append(f"{name}: {detail}." if name else f"{detail}.")
     return lines
+
+
+def _regions(state: ChartState) -> list[str]:
+    """The regions with a text; the cells of a plain grid would only be noise."""
+    named = [region for region in state.regions if region.text]
+    data, fmt = parse_scatter(state) if named else None, state.format
+    if data is None or not data.points:
+        return []
+    try:
+        x_axis, y_axis = scatter_axes(data, fmt, state.annotations, state.trends)
+    except ValueError:  # no such axis for this data: the chart cannot be drawn either
+        return []
+
+    def edge(value: float | None, limit: float) -> str:
+        return format_value(limit if value is None else value, fmt)
+
+    return [
+        text(
+            "alt_region",
+            fmt.language,
+            name=region.text,
+            x1=edge(region.x1, x_axis.minimum),
+            x2=edge(region.x2, x_axis.maximum),
+            y1=edge(region.y1, y_axis.minimum),
+            y2=edge(region.y2, y_axis.maximum),
+        )
+        for region in named
+    ]
 
 
 def _gantt(state: ChartState, kind: str) -> list[str] | None:

@@ -20,6 +20,7 @@ _INDEXED = {
     "group_bracket": "EditBracketText?index=",
     "trend": "EditTrendline?series=",
     "note": "EditNote?index=",
+    "region": "EditRegion?index=",
 }
 
 

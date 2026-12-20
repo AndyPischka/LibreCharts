@@ -7,7 +7,8 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal, get_args
 
-SCHEMA_VERSION = 24
+SCHEMA_VERSION = 25
+MAX_REGIONS = 100  # of one scatter chart
 
 ChartKind = Literal[
     "column",
@@ -433,6 +434,34 @@ class Trend:
 
 
 @dataclass(frozen=True, slots=True)
+class Region:
+    """A coloured area behind the points of a scatter chart, in data coordinates (M35).
+
+    An edge of ``None`` reaches to the edge of the plot. ``color`` is a palette entry, drawn as a
+    light tint; ``text`` is shown in the top left corner.
+    """
+
+    x1: float | None = None
+    x2: float | None = None
+    y1: float | None = None
+    y2: float | None = None
+    color: int = 0
+    text: str = ""
+
+    def __post_init__(self) -> None:
+        for value in (self.x1, self.x2, self.y1, self.y2):
+            if value is not None and not math.isfinite(value):
+                raise ValueError("the edges of a region must be finite")
+        for low, high in ((self.x1, self.x2), (self.y1, self.y2)):
+            if low is not None and high is not None and low >= high:
+                raise ValueError("a region must end after it starts")
+        if isinstance(self.color, bool) or self.color < 0:
+            raise ValueError("the colour of a region must be a palette entry")
+        if len(self.text) > 80:
+            raise ValueError("the text of a region must be at most 80 characters")
+
+
+@dataclass(frozen=True, slots=True)
 class Link:
     """Where a linked chart takes its data from: a range of an external spreadsheet (ADR 0020).
 
@@ -487,7 +516,8 @@ class ChartState:
     ``doughnut`` turns a pie chart into a doughnut chart (ADR 0018), ``gauge`` into half doughnuts
     and ``concentric`` into one doughnut with a ring per category (M35, ADR 0049); at most one of
     them is set. ``exploded`` holds the series whose segments are broken out of their pie; rings
-    ignore it. A pie chart draws one pie per
+    ignore it. ``regions`` are the coloured areas behind the points of a scatter chart, the later
+    ones on top (M35). A pie chart draws one pie per
     category; a scatter chart reads its data sheet by column position (``core/scatter.py``) and a
     butterfly chart draws the first two series as mirrored bars. A Gantt chart reads its data sheet
     by column position too (``core/gantt.py``); its only sort order besides ``"none"`` is
@@ -555,6 +585,7 @@ class ChartState:
     gauge: bool = False
     concentric: bool = False
     exploded: tuple[int, ...] = ()
+    regions: tuple[Region, ...] = ()
     version: int = SCHEMA_VERSION
 
     def __post_init__(self) -> None:
@@ -589,6 +620,10 @@ class ChartState:
             raise ValueError("only a pie chart can be a doughnut chart")
         if (self.gauge or self.concentric or self.exploded) and self.kind != "pie":
             raise ValueError("only a pie chart can be a gauge, have rings or break out segments")
+        if self.regions and self.kind != "scatter":
+            raise ValueError("only a scatter chart has regions")
+        if len(self.regions) > MAX_REGIONS:
+            raise ValueError(f"a chart has at most {MAX_REGIONS} regions")
         if self.doughnut + self.gauge + self.concentric > 1:
             raise ValueError("a pie chart is either a doughnut, a gauge or concentric rings")
         if len(set(self.exploded)) != len(self.exploded) or any(i < 0 for i in self.exploded):

@@ -37,6 +37,7 @@ from librecharts.core import labels as core_labels
 from librecharts.core import links as core_links
 from librecharts.core import matrix as core_matrix
 from librecharts.core import notes as core_notes
+from librecharts.core import regions as core_regions
 from librecharts.core import samescale as core_samescale
 from librecharts.core import table as core_table
 from librecharts.core import templates as core_templates
@@ -77,6 +78,7 @@ from librecharts.lo import (
     matrixdialog,
     pick,
     placement,
+    regiondialog,
     resize,
     samescale,
     scheme,
@@ -1048,6 +1050,56 @@ def remove_trendline(ctx: Any, frame: Any, query: str) -> None:
     trends = tuple(item for item in state.trends if item.series != series)
     if trends != state.trends:
         chart.redraw(frame.getController().getModel(), group, replace(state, trends=trends))
+
+
+def add_region(ctx: Any, frame: Any, query: str) -> None:
+    """Add a coloured region to a scatter chart, or a grid of them (M35); one undo step. Without
+    a query a dialog asks."""
+    if not query:
+        found = _annotatable_chart(ctx, frame, None)
+        if found is None:
+            return
+        answer = regiondialog.ask(ctx, frame, found[1], None)
+        if answer is None:
+            return
+        query = answer
+    _change_region(ctx, frame, query, "AddRegion")
+
+
+def edit_region(ctx: Any, frame: Any, query: str) -> None:
+    """Change the region at ``index=...`` (M35); one undo step. With the index alone a dialog asks,
+    filled in with the present values."""
+    if set(parse_qs(query, keep_blank_values=True)) == {"index"}:
+        found = _annotatable_chart(ctx, frame, None)
+        if found is None:
+            return
+        index, state = _index(query), found[1]
+        if index is None or not 0 <= index < len(state.regions):
+            return
+        answer = regiondialog.ask(ctx, frame, state, index)
+        if answer is None:
+            return
+        query = answer
+    _change_region(ctx, frame, query, "EditRegion")
+
+
+def remove_region(ctx: Any, frame: Any, query: str, command: str = "RemoveRegion") -> None:
+    """Remove the region at ``index=...``, or all of them (M35); one undo step."""
+    _change_region(ctx, frame, query, command)
+
+
+def _change_region(ctx: Any, frame: Any, query: str, command: str) -> None:
+    found = _annotatable_chart(ctx, frame, None)
+    if found is None:
+        return
+    group, state = found
+    try:
+        changed = core_regions.changed(state, query, command)
+    except core_regions.RegionError as exc:
+        ui.show_info(ctx, frame, text(exc.key, ui.ui_locale(ctx)))
+        return
+    if changed != state:
+        chart.redraw(frame.getController().getModel(), group, changed)
 
 
 def number_format(ctx: Any, frame: Any) -> None:

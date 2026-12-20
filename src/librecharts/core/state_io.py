@@ -25,6 +25,7 @@ from librecharts.core.model import (
     Magnitude,
     MatrixSpec,
     Note,
+    Region,
     TableSpec,
     Trend,
     ValueLineMode,
@@ -234,6 +235,11 @@ def _v23_to_v24(raw: _Raw) -> _Raw:
     return {**raw, "gauge": False, "concentric": False, "exploded": []}
 
 
+def _v24_to_v25(raw: _Raw) -> _Raw:
+    """Version 25 added the regions of a scatter chart (M35)."""
+    return {**raw, "regions": []}
+
+
 # Maps a schema version to the function that upgrades its raw JSON object to the next version.
 _MIGRATIONS: dict[int, Callable[[_Raw], _Raw]] = {
     1: _v1_to_v2,
@@ -259,6 +265,7 @@ _MIGRATIONS: dict[int, Callable[[_Raw], _Raw]] = {
     21: _v21_to_v22,
     22: _v22_to_v23,
     23: _v23_to_v24,
+    24: _v24_to_v25,
 }
 
 
@@ -302,6 +309,7 @@ def to_json(state: ChartState) -> str:
             "gauge": state.gauge,
             "concentric": state.concentric,
             "exploded": list(state.exploded),
+            "regions": [_region_to_raw(region) for region in state.regions],
         },
         separators=(",", ":"),
         ensure_ascii=False,
@@ -350,6 +358,7 @@ def from_json(text: str) -> ChartState:
             gauge=_as_flag(_get(raw, "gauge"), "gauge"),
             concentric=_as_flag(_get(raw, "concentric"), "concentric"),
             exploded=_as_indices(_get(raw, "exploded"), "broken out series"),
+            regions=tuple(_as_region(item) for item in _as_array(_get(raw, "regions"), "regions")),
             version=raw["v"],
         )
     except ValueError as exc:
@@ -470,6 +479,17 @@ def _trend_to_raw(trend: Trend) -> _Raw:
         "forecast": trend.forecast,
         "show_r2": trend.show_r2,
         "show_equation": trend.show_equation,
+    }
+
+
+def _region_to_raw(region: Region) -> _Raw:
+    return {
+        "x1": region.x1,
+        "x2": region.x2,
+        "y1": region.y1,
+        "y2": region.y2,
+        "color": region.color,
+        "text": region.text,
     }
 
 
@@ -740,6 +760,18 @@ def _as_trend(value: object) -> Trend:
         forecast=_as_index(_get(raw, "forecast"), "the forecast"),
         show_r2=_as_flag(_get(raw, "show_r2"), "show_r2"),
         show_equation=_as_flag(_get(raw, "show_equation"), "show_equation"),
+    )
+
+
+def _as_region(value: object) -> Region:
+    raw = _as_object(value)
+    return Region(
+        x1=_as_number(_get(raw, "x1")),
+        x2=_as_number(_get(raw, "x2")),
+        y1=_as_number(_get(raw, "y1")),
+        y2=_as_number(_get(raw, "y2")),
+        color=_as_index(_get(raw, "color"), "the colour of a region"),
+        text=_as_text(_get(raw, "text"), "the text of a region"),
     )
 
 

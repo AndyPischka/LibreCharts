@@ -2944,6 +2944,89 @@ MESSAGES: dict[str, dict[str, str]] = {
             "Summe."
         ),
     },
+    "menu_regions": {
+        "en": "Regions",
+        "de": "Bereiche",
+    },
+    "menu_add_region": {
+        "en": "Add region...",
+        "de": "Bereich hinzufügen...",
+    },
+    "menu_change_region": {
+        "en": "Change region...",
+        "de": "Bereich ändern...",
+    },
+    "menu_remove_regions": {
+        "en": "Remove all regions",
+        "de": "Alle Bereiche entfernen",
+    },
+    "region_number": {
+        "en": "Region {number}",
+        "de": "Bereich {number}",
+    },
+    "region_title": {
+        "en": "Region",
+        "de": "Bereich",
+    },
+    "region_x": {
+        "en": "X from, to",
+        "de": "X von, bis",
+    },
+    "region_y": {
+        "en": "Y from, to",
+        "de": "Y von, bis",
+    },
+    "region_open_hint": {
+        "en": "Leave a field empty to reach the edge of the chart.",
+        "de": "Ein leeres Feld reicht bis zum Rand des Diagramms.",
+    },
+    "region_text": {
+        "en": "Label",
+        "de": "Beschriftung",
+    },
+    "region_grid": {
+        "en": "Grid: columns, rows",
+        "de": "Raster: Spalten, Zeilen",
+    },
+    "region_order": {
+        "en": "A region must end after it starts.",
+        "de": "Ein Bereich muss nach seinem Anfang enden.",
+    },
+    "region_not_a_number": {
+        "en": "Enter numbers for the edges, or leave them empty.",
+        "de": "Gib für die Grenzen Zahlen ein oder lass sie leer.",
+    },
+    "region_grid_size": {
+        "en": "A grid has 1 to 10 columns and rows.",
+        "de": "Ein Raster hat 1 bis 10 Spalten und Zeilen.",
+    },
+    "region_too_many": {
+        "en": "A chart can have at most 100 regions.",
+        "de": "Ein Diagramm kann höchstens 100 Bereiche haben.",
+    },
+    "region_no_points": {
+        "en": "A grid needs a chart with points.",
+        "de": "Ein Raster braucht ein Diagramm mit Punkten.",
+    },
+    "region_missing": {
+        "en": "This region does not exist.",
+        "de": "Diesen Bereich gibt es nicht.",
+    },
+    "region_invalid": {
+        "en": "This region is not possible.",
+        "de": "Dieser Bereich ist nicht möglich.",
+    },
+    "alt_region": {
+        "en": 'Region "{name}": x from {x1} to {x2}, y from {y1} to {y2}.',
+        "de": 'Bereich "{name}": x von {x1} bis {x2}, y von {y1} bis {y2}.',
+    },
+    "deck_bad_region": {
+        "en": "A region needs edges x1 < x2 and y1 < y2, a palette colour and a text: {detail}",
+        "de": (
+            "Ein Bereich braucht Grenzen x1 < x2 und y1 < y2, eine Palettenfarbe und einen "
+            "Text: {detail}"
+        ),
+    },
 }
 
 # The message of every add-on menu and toolbar entry (extension/Addons.xcu), by its command.

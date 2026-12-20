@@ -535,9 +535,11 @@ def _style(shape: Any, spec: _Spec, look: Look, *, update: bool = False) -> None
             color = look.scheme.background
         elif p.series == SHADE:
             color = look.scheme.shade()
+        elif p.tint:
+            color = look.scheme.tint(p.series)
         else:
             color = _muted_color(look, p.series, p.muted)
-        _series_fill(style, p.series, color, look)
+        _series_fill(style, BACKGROUND if p.tint else p.series, color, look)  # never hatched
         style.set("LineStyle", _LINE_NONE)
     elif isinstance(p, Bubble):
         _series_fill(style, p.series, _muted_color(look, p.series, p.muted), look)

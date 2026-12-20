@@ -114,7 +114,14 @@ def target_at(state: ChartState, width: float, height: float, x: float, y: float
         )
     if state.kind == "scatter":
         return scatter_at(
-            parse_scatter(state), width, height, x, y, state.annotations, state.format
+            parse_scatter(state),
+            width,
+            height,
+            x,
+            y,
+            state.annotations,
+            state.format,
+            state.trends,
         )
     return None
 

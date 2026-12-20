@@ -35,7 +35,7 @@ from librecharts.core import format as formats
 from librecharts.core import links
 from librecharts.core.datasheet import Cell, state_from_table
 from librecharts.core.messages import text
-from librecharts.core.model import Calendar, ChartKind, ChartState, Grouping
+from librecharts.core.model import Calendar, ChartKind, ChartState, Grouping, Region
 
 VERSION = 1
 MAX_CELLS = links.MAX_CELLS  # a larger grid is almost certainly a mistake
@@ -67,6 +67,7 @@ _CHART_KEYS = frozenset(
         "gauge",
         "concentric",
         "exploded",
+        "regions",
     }
 )
 _FLAGS = (
@@ -83,6 +84,7 @@ _FLAGS = (
 )
 _PIE_VARIANTS = ("doughnut", "gauge", "concentric")
 _INDICES = ("lines", "secondary", "exploded")
+_REGION_KEYS = frozenset({"x1", "x2", "y1", "y2", "color", "text"})
 _CALENDAR_KEYS = frozenset({"working_days", "holidays"})
 
 
@@ -234,6 +236,10 @@ def chart_state(
         options["colors"] = _colors(raw["colors"])
     if "calendar" in raw:
         options["calendar"] = _calendar(raw["calendar"])
+    if "regions" in raw:
+        options["regions"] = tuple(
+            _region(item) for item in _list(raw["regions"], "deck_bad_region")
+        )
     if "other_threshold" in raw:
         options["other_threshold"] = _other_threshold(raw["other_threshold"])
     table = None if base is not None and "data" not in raw else _table(raw.get("data"))
@@ -346,6 +352,22 @@ def _colors(value: object) -> tuple[int | None, ...]:
         else:
             raise DeckError("deck_invalid_chart", f"colors: {_shown(items)}")
     return tuple(found)
+
+
+def _region(value: object) -> Region:
+    """One region of a scatter chart (M35): edges in data coordinates, all optional."""
+    if not isinstance(value, dict):
+        raise DeckError("deck_bad_region", _shown(value))
+    raw = cast("dict[str, Any]", value)
+    _unknown(raw, _REGION_KEYS)
+    for key, found in raw.items():
+        wanted = str if key == "text" else int if key == "color" else (int, float, type(None))
+        if isinstance(found, bool) or not isinstance(found, wanted):
+            raise DeckError("deck_bad_region", _shown(raw))
+    try:
+        return Region(**raw)
+    except ValueError as exc:
+        raise DeckError("deck_bad_region", str(exc)) from exc
 
 
 def _calendar(value: object) -> Calendar:

@@ -76,6 +76,10 @@ class Scheme:
         """A very light colour for bands behind the data: a little line colour in the background."""
         return mix(self.background, self.line, 0.08)
 
+    def tint(self, entry: int) -> int:
+        """A light version of a palette entry, for regions behind the data."""
+        return mix(self.color(entry), self.background, 0.6)
+
     def text_on(self, fill: int) -> int:
         """A readable text colour on ``fill`` (WCAG relative luminance)."""
         return text_color(fill)

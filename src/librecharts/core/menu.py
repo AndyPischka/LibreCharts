@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from librecharts.core import annotations as notes
-from librecharts.core import elements, options, style
+from librecharts.core import elements, options, regions, style
 from librecharts.core import format as formats
 from librecharts.core import labels as core_labels
 from librecharts.core.axis_break import describe
@@ -130,6 +130,8 @@ def chart_menu(
     if add_items:
         items.append(SEPARATOR)
         items += add_items
+    if state.kind == "scatter":
+        items.append(_region_menu(state, locale))
     shown = [
         (index, annotation)
         for index, annotation in enumerate(state.annotations)
@@ -293,6 +295,24 @@ def _line_menu(state: ChartState, data: ChartData, locale: str) -> MenuItem:
                     )
                 )
     return MenuItem(text("menu_line_series", locale), children=tuple(entries))
+
+
+def _region_menu(state: ChartState, locale: str) -> MenuItem:
+    """The "Regions" submenu of a scatter chart: add, change and remove coloured areas (M35)."""
+    entries = [_command("menu_add_region", "AddRegion", locale)]
+    entries += [
+        MenuItem(
+            regions.title(region, index, locale),
+            children=(
+                _command("menu_change_region", f"EditRegion?index={index}", locale),
+                _command("menu_remove", f"RemoveRegion?index={index}", locale),
+            ),
+        )
+        for index, region in enumerate(state.regions[: regions.LISTED])
+    ]
+    if state.regions:
+        entries.append(_command("menu_remove_regions", "RemoveRegions", locale))
+    return MenuItem(text("menu_regions", locale), children=tuple(entries))
 
 
 def _break_out_menu(state: ChartState, data: ChartData, locale: str) -> MenuItem:

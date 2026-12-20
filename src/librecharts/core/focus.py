@@ -36,6 +36,8 @@ def apply(primitives: tuple[Primitive, ...], focus: Focus | None) -> tuple[Primi
 def _mute(p: Primitive, focus: Focus) -> Primitive:
     series: int | None = None
     category: int | None = None
+    if isinstance(p, Rect) and p.tint:
+        return p
     if isinstance(p, Rect):
         series, category = (p.series if p.series >= 0 else None), p.category
     elif isinstance(p, (Polyline, Polygon, Marker, Bubble)):
