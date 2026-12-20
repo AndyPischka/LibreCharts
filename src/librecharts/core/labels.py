@@ -104,6 +104,25 @@ def place(
     return tuple(out)
 
 
+def key_from_query(query: str) -> LabelKey:
+    """The label ``role``, ``category`` and optionally ``series`` in ``query`` name. Invalid
+    arguments raise ``ValueError``."""
+    args = {key: values[-1] for key, values in parse_qs(query).items()}
+    try:
+        return LabelKey(
+            args.get("role", "value"),  # pyright: ignore[reportArgumentType]
+            int(args["category"]),
+            None if "series" not in args else int(args["series"]),
+        )
+    except (KeyError, ValueError) as exc:
+        raise ValueError("a label override needs role, category and optional series") from exc
+
+
+def text_of(primitives: tuple[Primitive, ...], key: LabelKey) -> str | None:
+    """The text of the label ``key``, ``None`` if the chart does not draw it."""
+    return next((p.text for p in primitives if isinstance(p, Text) and p.key == key), None)
+
+
 def override(state: ChartState, query: str, *, command: str = "SetLabel") -> ChartState:
     """``state`` with the label override in ``query`` applied; one undo step.
 
@@ -116,14 +135,7 @@ def override(state: ChartState, query: str, *, command: str = "SetLabel") -> Cha
         key: values[-1]
         for key, values in parse_qs(query, strict_parsing=True, keep_blank_values=True).items()
     }
-    try:
-        key = LabelKey(
-            args.get("role", "value"),  # pyright: ignore[reportArgumentType]
-            int(args["category"]),
-            None if "series" not in args else int(args["series"]),
-        )
-    except (KeyError, ValueError) as exc:
-        raise ValueError("a label override needs role, category and optional series") from exc
+    key = key_from_query(query)
     existing = next((offset for offset in state.labels if offset.key == key), None)
     if command == "ResetLabel":
         wanted = None

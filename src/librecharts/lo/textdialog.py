@@ -46,16 +46,24 @@ def ask(ctx: Any, frame: Any, initial: str) -> str | None:
 
 
 def ask_text(
-    ctx: Any, frame: Any, title_key: str, label_key: str, initial: str, *, limit: int = 200
+    ctx: Any,
+    frame: Any,
+    title_key: str,
+    label_key: str,
+    initial: str,
+    *,
+    limit: int = 200,
+    allow_empty: bool = True,
 ) -> str | None:
     """A one-line text dialog for the source line, a note or a label (M22); ``None`` if cancelled.
 
-    The returned text is stripped. An empty text is allowed (it clears a source or a custom label).
+    The returned text is stripped. An empty text clears a source or a custom label; with
+    ``allow_empty=False`` the dialog refuses it.
     """
     locale = ui.ui_locale(ctx)
     dialog = _build_text(ctx, frame, locale, title_key, label_key, initial, limit)
     outcome: list[str] = []
-    ok = _OkTextListener(dialog, locale, outcome, limit, allow_empty=True)
+    ok = _OkTextListener(dialog, locale, outcome, limit, allow_empty=allow_empty)
     dialog.getControl("ok").addActionListener(ok)
     try:
         dialog.execute()

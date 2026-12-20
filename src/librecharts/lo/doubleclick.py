@@ -1,11 +1,13 @@
 # pyright: reportMissingImports=false, reportMissingModuleSource=false
-"""Double-click on a chart opens its data sheet instead of entering the group.
+"""Double-click on a chart opens the editor for what was clicked, else its data sheet (M39).
 
 One mouse click handler per presentation, registered by the document-open job and by the
 LibreCharts commands. The first click of a double-click selects the chart; on the second press the
-handler swallows the event (so Impress does not enter the group) and opens the data sheet
-asynchronously, outside the mouse event processing. Double-clicks on anything else, or inside a
-group the user entered, pass through untouched.
+handler swallows the event (so Impress does not enter the group), remembers where on the slide it
+was and acts asynchronously, outside the mouse event processing: ``core/hit`` finds the element in
+the chart's layout, ``core/parts`` names its command. Whatever goes wrong ends in the data sheet.
+Double-clicks on anything else, inside a group the user entered, or during a pick session pass
+through untouched.
 """
 
 from __future__ import annotations
@@ -14,12 +16,19 @@ import contextlib
 import traceback
 from typing import Any
 
+import uno
 import unohelper
 from com.sun.star.awt import XCallback, XMouseClickHandler
 
-from librecharts.lo import commands
+from librecharts.core import hit, parts
+from librecharts.lo import commands, labelpick, labels, pick, render, samescale, scheme, store, ui
 
 _LEFT = 1  # com.sun.star.awt.MouseButton.LEFT
+_MM_100TH = 0  # com.sun.star.util.MeasureUnit.MM_100TH
+_TOLERANCE = 4  # pixels a click may miss a thin line by
+_PROTOCOL = "org.librecharts:"
+
+_Place = tuple[float, float, float]  # slide position and size of a pixel, 1/100 mm
 
 _handlers: dict[str, _Handler] = {}
 
@@ -38,6 +47,7 @@ class _Handler(unohelper.Base, XMouseClickHandler, XCallback):
     def __init__(self, key: str, ctx: Any, frame: Any) -> None:
         self.key, self.ctx, self.frame = key, ctx, frame
         self._disposed = False
+        self._place: _Place | None = None
         self._async = ctx.ServiceManager.createInstanceWithContext(
             "com.sun.star.awt.AsyncCallback", ctx
         )
@@ -49,8 +59,13 @@ class _Handler(unohelper.Base, XMouseClickHandler, XCallback):
                 return False
             if event.Buttons != _LEFT or event.ClickCount != 2:
                 return False
-            if commands.selected_chart(self.frame.getController()) is None:
+            controller = self.frame.getController()
+            if commands.selected_chart(controller) is None:
                 return False
+            doc = controller.getModel()
+            if pick.active(doc) or labelpick.active(doc) or labels.active(doc):
+                return False
+            self._place = _place_of(event, controller)
             self._async.addCallback(self, None)  # None: void any, see lo/resize.py
             return True  # swallow it: Impress would enter the group
         except Exception:
@@ -79,6 +94,56 @@ class _Handler(unohelper.Base, XMouseClickHandler, XCallback):
         if self._disposed:  # disposed while the callback was pending
             return
         try:
-            commands.edit_data(self.ctx, self.frame)
+            command = _command(self.frame.getController(), self._place)
+            if command == parts.EDIT_DATA:
+                commands.edit_data(self.ctx, self.frame)
+            else:
+                ui.uno_command(self.ctx, self.frame, _PROTOCOL + command)
         except Exception:
             traceback.print_exc()
+
+
+def view_of(window: Any, controller: Any) -> tuple[float, float, float]:
+    """Slide position of the corner of ``window`` and its scale in pixels per 1/100 mm.
+
+    ``window`` is the inner edit window, the ``Source`` of a mouse event: mouse coordinates are
+    relative to it, not to the frame's window (ADR 0010).
+    """
+    size, area, offset = window.getPosSize(), controller.VisibleArea, controller.ViewOffset
+    zoom = float(controller.ZoomValue)
+    sample = uno.createUnoStruct("com.sun.star.awt.Size", 100000, 100000)
+    nominal = window.convertSizeToPixel(sample, _MM_100TH).Width / 100000 * zoom / 100
+    scale = hit.view_scale((size.Width, size.Height), (area.Width, area.Height), nominal, zoom)
+    return offset.X, offset.Y, scale
+
+
+def _place_of(event: Any, controller: Any) -> _Place | None:
+    """Where on the slide ``event`` was; ``None`` if that cannot be told."""
+    try:
+        left, top, scale = view_of(event.Source, controller)
+        return left + (event.X + 0.5) / scale, top + (event.Y + 0.5) / scale, 1 / scale
+    except Exception:  # the click still opens the data sheet
+        traceback.print_exc()
+        return None
+
+
+def _command(controller: Any, place: _Place | None) -> str:
+    """The command for a double-click at ``place`` on the selected chart."""
+    try:
+        group = commands.selected_chart(controller)
+        if place is None or group is None or group.RotateAngle:
+            return parts.EDIT_DATA
+        doc = controller.getModel()
+        chart_id = store.resolve(doc, group)
+        state = store.read_state(doc, chart_id) if chart_id else None
+        if chart_id is None or state is None:
+            return parts.EDIT_DATA  # it explains what is wrong with the chart
+        x, y, pixel = place
+        left, top, _, _ = render.layout_box(group)
+        primitives = samescale.drawn(doc, group, chart_id, state)
+        font_size = scheme.look(doc, state).font_size
+        index = hit.at(primitives, x - left, y - top, _TOLERANCE * pixel, font_size)
+        return parts.command_for(state, None if index is None else primitives[index])
+    except Exception:  # e.g. an unreadable state or a chart too small to lay out
+        traceback.print_exc()
+        return parts.EDIT_DATA

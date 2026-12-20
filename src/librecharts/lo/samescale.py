@@ -18,6 +18,7 @@ from typing import Any
 from librecharts.core import alttext, samescale
 from librecharts.core.layout.chart import layout_chart
 from librecharts.core.model import ChartState
+from librecharts.core.primitives import Primitive
 from librecharts.core.state_io import StateError
 from librecharts.lo import render, scheme, store, undo
 
@@ -142,6 +143,13 @@ def group_length_per_unit(doc: Any, chart_id: str, state: ChartState) -> float |
             _, _, width, height = render.layout_box(group)
             charts.append((state, float(width), float(height)))
     return samescale.common_length_per_unit(charts)
+
+
+def drawn(doc: Any, group: Any, chart_id: str, state: ChartState) -> tuple[Primitive, ...]:
+    """The primitives the chart in ``group`` shows: its layout at its size and shared scale.
+    Raises ``ValueError`` if the chart is too small to be laid out."""
+    _, _, width, height = render.layout_box(group)
+    return layout_chart(state, width, height, group_length_per_unit(doc, chart_id, state))
 
 
 def peers(doc: Any, chart_id: str, state: ChartState) -> list[tuple[Any, ChartState]]:

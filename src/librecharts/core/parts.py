@@ -1,4 +1,4 @@
-"""The command a double-click on a part of a chart runs (M39). Pure.
+"""The command a double-click on a part of a chart runs (ADR 0048). Pure.
 
 Everything without an editor of its own opens the data sheet: bars, category labels and series
 names, whose text is data, and arrows. A value inside its bar or segment does so too: it sits where

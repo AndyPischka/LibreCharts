@@ -7,7 +7,7 @@ from dataclasses import replace
 import pytest
 
 from librecharts.core import format as formats
-from librecharts.core import hit, parts
+from librecharts.core import hit, labels, parts
 from librecharts.core.annotations import SUPPORTED
 from librecharts.core.datasheet import SAMPLES
 from librecharts.core.layout.chart import layout_chart
@@ -206,3 +206,27 @@ def test_hidden_labels_are_not_hit_and_the_topmost_wins() -> None:
 
     assert hit.at((bar, hidden), 500, 500, 0, FONT) == 0
     assert hit.at((bar, bar), 500, 500, 0, FONT) == 1
+
+
+def test_the_view_scale_ignores_the_axis_with_a_stale_area() -> None:
+    nominal, zoom = 0.0313, 75.0
+
+    # An info bar took 41 pixels of the height; LibreOffice still reports the old area.
+    assert hit.view_scale((978, 491), (31216, 16966), nominal, zoom) == 978 / 31216
+    assert hit.view_scale((700, 532), (31216, 16966), nominal, zoom) == 532 / 16966
+    # Both are stale, or unknown: the zoom decides.
+    assert hit.view_scale((700, 491), (31216, 16966), nominal, zoom) == nominal
+    assert hit.view_scale((978, 532), (0, 0), nominal, zoom) == nominal
+
+
+def test_the_label_command_names_a_label_the_chart_draws() -> None:
+    state = SAMPLES["line"]()
+    primitives = _layout(state)
+    label = next(p for p in primitives if isinstance(p, Text) and p.role == "value")
+    query = parts.command_for(state, label).partition("?")[2]
+
+    key = labels.key_from_query(query)
+
+    assert key == label.key
+    assert labels.text_of(primitives, key) == label.text
+    assert labels.text_of((), key) is None

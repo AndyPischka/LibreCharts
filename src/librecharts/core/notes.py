@@ -18,7 +18,7 @@ def changed(state: ChartState, query: str, command: str) -> ChartState:
 
     ``SetSource`` takes ``text=...`` (empty clears the source). ``AddNote`` takes ``text``, ``x``
     and ``y`` (fractions in 0..1); ``RemoveNote`` an ``index``; ``MoveNote`` an ``index``, ``x``
-    and ``y``. Invalid arguments raise ``ValueError``.
+    and ``y``; ``EditNote`` an ``index`` and ``text``. Invalid arguments raise ``ValueError``.
     """
     args = {
         key: values[-1]
@@ -40,9 +40,12 @@ def changed(state: ChartState, query: str, command: str) -> ChartState:
     if command == "RemoveNote":
         notes = tuple(note for i, note in enumerate(state.notes) if i != index)
         return replace(state, notes=notes)
-    if command == "MoveNote":
+    if command in ("MoveNote", "EditNote"):
         note = state.notes[index]
-        moved = Note(note.text, _number(args, "x"), _number(args, "y"))
+        if command == "EditNote":
+            moved = replace(note, text=args.get("text", ""))
+        else:
+            moved = Note(note.text, _number(args, "x"), _number(args, "y"))
         return replace(
             state,
             notes=tuple(moved if i == index else other for i, other in enumerate(state.notes)),

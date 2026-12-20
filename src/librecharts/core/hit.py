@@ -1,4 +1,4 @@
-"""Which primitive is at a point of a chart (double-click on chart elements, M39). Pure geometry.
+"""Which primitive is at a point of a chart (double-click, ADR 0048). Pure geometry.
 
 The renderer draws one shape per primitive, but the layout is searched instead of the shapes: it
 knows what each primitive means, and texts are only as large as their letters (estimated), not as
@@ -45,6 +45,23 @@ def at(
         if rank is not None and (best is None or (rank, -index) < best):
             best = (rank, -index)
     return None if best is None else -best[1]
+
+
+def view_scale(
+    window: tuple[float, float], area: tuple[float, float], nominal: float, zoom: float
+) -> float:
+    """Pixels per 1/100 mm of a view showing ``area`` (1/100 mm) in a ``window`` (pixels).
+
+    LibreOffice keeps the old ``area`` after an info bar or a panel resized the window, so each axis
+    is only trusted if it agrees with ``nominal``, the scale computed from ``zoom``. That one is
+    less exact, because ``zoom`` is a rounded percentage (ADR 0010).
+    """
+    scales = [pixels / length for pixels, length in zip(window, area, strict=True) if length > 0]
+    if scales:
+        best = min(scales, key=lambda value: abs(value / nominal - 1))
+        if abs(best / nominal - 1) <= 0.5 / zoom + 0.002:
+            return best
+    return nominal
 
 
 def _rank(p: Primitive, at_point: Point, tolerance: float, font_size: float) -> int | None:

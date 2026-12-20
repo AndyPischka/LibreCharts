@@ -137,6 +137,10 @@ def test_source_and_note_commands_edit_the_chart_content() -> None:
     assert with_note.notes == (Note("Watch this", 0.25, 0.5),)
     moved = notes.changed(with_note, "index=0&x=0.5&y=0.25", "MoveNote")
     assert moved.notes[0].x == 0.5
+    edited = notes.changed(moved, "index=0&text=Look", "EditNote")
+    assert edited.notes == (Note("Look", 0.5, 0.25),)
+    with pytest.raises(ValueError, match="text"):
+        notes.changed(moved, "index=0&text=", "EditNote")
     assert notes.changed(moved, "index=0", "RemoveNote").notes == ()
     with pytest.raises(ValueError, match="index"):
         notes.changed(with_note, "index=3", "RemoveNote")

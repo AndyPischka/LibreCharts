@@ -160,12 +160,16 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.reset_labels(self.ctx, self.frame)
             elif url.Path.startswith("ResetLabel"):
                 commands.set_label(self.ctx, self.frame, _query(url), "ResetLabel")
+            elif url.Path.startswith("EditLabel"):
+                commands.edit_label(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("SetSource"):
                 commands.set_source(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("AddNote"):
                 commands.add_note(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("RemoveNote"):
                 commands.remove_note(self.ctx, self.frame, _query(url))
+            elif url.Path.startswith("EditNote"):
+                commands.edit_note(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("MoveNote"):
                 commands.move_note(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("ChangeFormat"):

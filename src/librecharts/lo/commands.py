@@ -819,6 +819,30 @@ def set_label(ctx: Any, frame: Any, query: str, command: str = "SetLabel") -> No
         chart.redraw(frame.getController().getModel(), group, changed)
 
 
+def edit_label(ctx: Any, frame: Any, query: str) -> None:
+    """Ask for the text of the label ``role``, ``category`` and ``series`` in ``query`` name, with
+    its current text filled in (M39); one undo step. Scripts and tests pass ``text=...``."""
+    found = _annotatable_chart(ctx, frame, None)
+    if found is None:
+        return
+    group, state = found
+    doc = frame.getController().getModel()
+    if "text" not in parse_qs(query, keep_blank_values=True):
+        try:
+            key = core_labels.key_from_query(query)
+            drawn = samescale.drawn(doc, group, store.chart_id_of(group) or "", state)
+        except ValueError:
+            ui.show_info(ctx, frame, text("label_unsupported", ui.ui_locale(ctx)))
+            return
+        current = core_labels.text_of(drawn, key) or ""
+        value = textdialog.ask_text(ctx, frame, "label_title", "label_text", current, limit=80)
+        # An unchanged text must not become a custom text: it would no longer follow the data.
+        if value is None or value == current:
+            return
+        query += "&" + urlencode({"text": value})
+    set_label(ctx, frame, query, "SetLabelText")
+
+
 def set_source(ctx: Any, frame: Any, query: str) -> None:
     """Set or clear the chart's source line (M22); one undo step."""
     found = _annotatable_chart(ctx, frame, None)
@@ -863,6 +887,25 @@ def add_note(ctx: Any, frame: Any, query: str) -> None:
 def remove_note(ctx: Any, frame: Any, query: str) -> None:
     """Remove the note at ``index=...`` (M22); one undo step."""
     _change_note(ctx, frame, query, "RemoveNote")
+
+
+def edit_note(ctx: Any, frame: Any, query: str) -> None:
+    """Ask for the text of the note at ``index=...``, with the current one filled in (M39); one undo
+    step. Scripts and tests pass ``text=...``."""
+    if "text" not in parse_qs(query, keep_blank_values=True):
+        found = _annotatable_chart(ctx, frame, None)
+        if found is None:
+            return
+        index, notes = _index(query), found[1].notes
+        if index is None or not 0 <= index < len(notes):
+            return
+        value = textdialog.ask_text(
+            ctx, frame, "note_title", "note_label", notes[index].text, allow_empty=False
+        )
+        if value is None:
+            return
+        query += "&" + urlencode({"text": value})
+    _change_note(ctx, frame, query, "EditNote")
 
 
 def move_note(ctx: Any, frame: Any, query: str) -> None:
