@@ -6,6 +6,7 @@ from dataclasses import replace
 
 import uno
 from helpers import (
+    close,
     dispatch,
     first_page,
     new_impress,
@@ -78,7 +79,7 @@ def test_resized_chart_is_laid_out_again(ctx):
         assert (group.Size.Width, group.Size.Height) == (size.Width, size.Height * 2)
         assert len(_category_heights(group)) == 3
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_relayout_adds_no_undo_step(ctx):
@@ -91,7 +92,7 @@ def test_relayout_adds_no_undo_step(ctx):
         _wait_for(lambda: _laid_out(group))
         assert manager.getAllUndoActionTitles() == titles
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_undo_and_redo_of_a_resize(ctx):
@@ -125,7 +126,7 @@ def test_undo_and_redo_of_a_resize(ctx):
         _wait_for(lambda: group.Size.Height == original_size[1] + 6000)
         _wait_for(lambda: _close(_geometry(group), resized))
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_charts_in_a_reloaded_presentation_are_watched(ctx):
@@ -141,9 +142,9 @@ def test_charts_in_a_reloaded_presentation_are_watched(ctx):
             _resize(group, group.Size.Width, group.Size.Height * 2)
             _wait_for(lambda: _laid_out(group))
         finally:
-            reloaded.close(True)
+            close(ctx, reloaded)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_too_small_chart_is_left_stretched_and_recovers(ctx):
@@ -157,7 +158,7 @@ def test_too_small_chart_is_left_stretched_and_recovers(ctx):
         _resize(group, size.Width, size.Height)
         _wait_for(lambda: _laid_out(group))
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_undo_of_a_resize_still_works_after_a_value_edit(ctx):
@@ -193,4 +194,4 @@ def test_undo_of_a_resize_still_works_after_a_value_edit(ctx):
         uno_command(ctx, doc, ".uno:Undo")  # the resize
         _wait_for(lambda: (group.Size.Width, group.Size.Height) == original_size)
     finally:
-        doc.close(True)
+        close(ctx, doc)

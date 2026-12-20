@@ -11,6 +11,7 @@ from dataclasses import replace
 
 import uno
 from helpers import (
+    close,
     close_datasheets,
     datasheets,
     dispatch,
@@ -128,7 +129,7 @@ def test_moving_a_total_stores_its_offset(ctx):
         assert (moved.X - before.X, moved.Y - before.Y) == (500, -300)
         assert _consistent(doc, group, chart_id)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_moving_a_value_label_out_of_its_segment_recolours_and_shows_it(ctx):
@@ -143,7 +144,7 @@ def test_moving_a_value_label_out_of_its_segment_recolours_and_shows_it(ctx):
         assert moved.String
         _wait_for(lambda: moved.CharColor != inside)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_undo_clears_the_offset_and_redo_restores_it(ctx):
@@ -159,7 +160,7 @@ def test_undo_clears_the_offset_and_redo_restores_it(ctx):
         _wait_for(lambda: _offsets(doc, chart_id).get(TOTAL) == (400, -200))
         assert _consistent(doc, group, chart_id)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_label_dragged_back_onto_its_place_snaps_there(ctx):
@@ -172,7 +173,7 @@ def test_a_label_dragged_back_onto_its_place_snaps_there(ctx):
         _wait_for(lambda: not _offsets(doc, chart_id))
         assert _consistent(doc, group, chart_id)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_offsets_survive_data_edits_sorting_and_a_new_scheme(ctx):
@@ -193,7 +194,7 @@ def test_offsets_survive_data_edits_sorting_and_a_new_scheme(ctx):
         dispatch(ctx, doc, "org.librecharts:SetScheme?name=Grey")
         assert _offsets(doc, chart_id)[TOTAL] == (500, -300)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_resize_keeps_the_label_at_its_distance(ctx):
@@ -209,7 +210,7 @@ def test_a_resize_keeps_the_label_at_its_distance(ctx):
         _wait_for(lambda: _consistent(doc, group, chart_id))
         assert _offsets(doc, chart_id)[TOTAL] == (500, -300)  # absolute, not scaled
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_label_moved_out_of_the_frame_does_not_count_as_a_resize(ctx):
@@ -224,7 +225,7 @@ def test_a_label_moved_out_of_the_frame_does_not_count_as_a_resize(ctx):
         assert group.Size.Height > before[3]  # the group grew, the layout box did not
         assert _consistent(doc, group, chart_id)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_value_edit_redraws_in_place_so_older_undo_steps_keep_working(ctx):
@@ -241,14 +242,14 @@ def test_a_value_edit_redraws_in_place_so_older_undo_steps_keep_working(ctx):
         calc.getSheets().getByIndex(0).getCellRangeByName("B2").setValue(30)  # Product A, 2023
         _wait_for(lambda: _state(doc, chart_id).values[1][1] == 30.0)
         assert [group.getByIndex(i) for i in range(group.getCount())] == shapes
-        calc.close(True)
+        close(ctx, calc)
         uno_command(ctx, doc, ".uno:Undo")  # the edit
         uno_command(ctx, doc, ".uno:Undo")  # the move
         _wait_for(lambda: not _offsets(doc, chart_id))
         assert _consistent(doc, group, chart_id)
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_reset_label_positions_is_one_undo_step(ctx):
@@ -268,7 +269,7 @@ def test_reset_label_positions_is_one_undo_step(ctx):
         _wait_for(lambda: set(_offsets(doc, chart_id)) == {TOTAL, VALUE})
         assert _consistent(doc, group, chart_id)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_any_other_text_dragged_by_hand_is_put_back(ctx):
@@ -281,7 +282,7 @@ def test_any_other_text_dragged_by_hand_is_put_back(ctx):
         _wait_for(lambda: home == (category.Position.X, category.Position.Y))
         assert not _offsets(doc, chart_id)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_offsets_survive_odp_and_pptx(ctx):
@@ -300,8 +301,8 @@ def test_offsets_survive_odp_and_pptx(ctx):
             assert _consistent(again, again_group, again_id)
     finally:
         for again in reloaded:
-            again.close(True)
-        doc.close(True)
+            close(ctx, again)
+        close(ctx, doc)
 
 
 def test_a_variant_change_clears_the_offsets(ctx):
@@ -315,7 +316,7 @@ def test_a_variant_change_clears_the_offsets(ctx):
         dispatch(ctx, doc, "org.librecharts:ChangeChart?grouping=clustered")
         assert not _offsets(doc, chart_id)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_picking_a_moved_label_picks_its_own_column(ctx):
@@ -335,4 +336,4 @@ def test_picking_a_moved_label_picks_its_own_column(ctx):
         annotation = _state(doc, chart_id).annotations[0]
         assert (annotation.start, annotation.end) == (0, 2)
     finally:
-        doc.close(True)
+        close(ctx, doc)

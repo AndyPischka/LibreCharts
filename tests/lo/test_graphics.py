@@ -1,7 +1,7 @@
 # pyright: reportMissingImports=false, reportMissingModuleSource=false
 """Process, chevron and pyramid graphics: insert, labels and undo (M26)."""
 
-from helpers import dispatch, new_impress, uno_command
+from helpers import close, dispatch, new_impress, uno_command
 
 from librecharts.core import graphics
 from librecharts.lo import graphics as lo_graphics
@@ -42,7 +42,7 @@ def test_the_sidebar_pyramid_command_inserts_a_vertical_pyramid(ctx):
         uno_command(ctx, doc, ".uno:Undo")
         assert lo_graphics.all_graphics(doc) == []
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_inverted_pyramid_command_marks_the_group_as_inverted(ctx):
@@ -56,7 +56,7 @@ def test_the_inverted_pyramid_command_marks_the_group_as_inverted(ctx):
         top, bottom = _top_and_bottom_width(group)  # the first step narrows downwards
         assert top > bottom
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_process_graphic_takes_its_steps_and_labels(ctx):
@@ -71,4 +71,4 @@ def test_a_process_graphic_takes_its_steps_and_labels(ctx):
         assert group.Name == "librecharts-graphic:process:3:horizontal"
         assert lo_graphics.labels(group) == ("A", "B", "C")
     finally:
-        doc.close(True)
+        close(ctx, doc)

@@ -9,6 +9,7 @@ import time
 
 import uno
 from helpers import (
+    close,
     close_datasheets,
     datasheets,
     dispatch,
@@ -67,4 +68,4 @@ def test_context_menu_of_a_chart_opens_its_data_sheet(ctx):
         _wait_for(lambda: len(datasheets(ctx)) == 1)
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)

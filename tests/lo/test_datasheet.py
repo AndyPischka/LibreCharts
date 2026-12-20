@@ -4,6 +4,7 @@
 import time
 
 from helpers import (
+    close,
     close_datasheets,
     datasheets,
     dispatch,
@@ -57,7 +58,7 @@ def test_datasheet_shows_the_stored_cells(ctx):
         assert not calc.isModified()
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_editing_a_value_updates_state_and_chart(ctx):
@@ -71,7 +72,7 @@ def test_editing_a_value_updates_state_and_chart(ctx):
         assert not calc.isModified(), "closing the data sheet would ask to save"
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_formula_survives_closing_and_reopening(ctx):
@@ -80,7 +81,7 @@ def test_formula_survives_closing_and_reopening(ctx):
         _cell(calc, "B2").setFormula("=4*5")
         _wait_for(lambda: _state(doc, chart_id).cells[1][1] == "=4*5")
         assert _state(doc, chart_id).values[1][1] == 20
-        calc.close(True)
+        close(ctx, calc)
         assert datasheets(ctx) == []
 
         doc.getCurrentController().select(group)
@@ -89,7 +90,7 @@ def test_formula_survives_closing_and_reopening(ctx):
         assert _cell(reopened, "B2").getFormula() == "=4*5"
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_editing_again_reuses_the_open_window(ctx):
@@ -99,7 +100,7 @@ def test_editing_again_reuses_the_open_window(ctx):
         assert len(datasheets(ctx)) == 1
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_datasheet_of_a_hidden_presentation_is_hidden(ctx):
@@ -108,12 +109,12 @@ def test_datasheet_of_a_hidden_presentation_is_hidden(ctx):
         assert not calc.getCurrentController().getFrame().getContainerWindow().isVisible()
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_closing_the_presentation_closes_its_datasheet(ctx):
     doc, _, _, _ = _chart_with_open_datasheet(ctx)
-    doc.close(True)
+    close(ctx, doc)
     _wait_for(lambda: datasheets(ctx) == [])
 
 
@@ -152,7 +153,7 @@ def test_every_kind_reads_back_what_its_data_sheet_shows(ctx):
             assert changed == [], kind
         finally:
             close_datasheets(ctx)
-            doc.close(True)
+            close(ctx, doc)
 
 
 def test_headings_are_set_off_and_names_get_room(ctx):
@@ -166,7 +167,7 @@ def test_headings_are_set_off_and_names_get_room(ctx):
         assert abs(width - guide(_state(doc, chart_id)).widths[0]) < 50
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_undo_in_a_new_data_sheet_cannot_empty_it(ctx):
@@ -176,7 +177,7 @@ def test_undo_in_a_new_data_sheet_cannot_empty_it(ctx):
         assert titles == (), titles
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_table_without_headings_shows_none(ctx):
@@ -192,7 +193,7 @@ def test_a_table_without_headings_shows_none(ctx):
         assert _cell(calc, "A1").CharWeight == 150  # still in the column of names
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_new_chart_opens_its_data_with_a_hint_until_that_is_closed(ctx):
@@ -233,4 +234,4 @@ def test_a_new_chart_opens_its_data_with_a_hint_until_that_is_closed(ctx):
         assert settings.read(settings.HIDDEN_GUIDES, (), ctx) == ("column", "pie")
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)

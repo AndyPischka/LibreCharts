@@ -8,6 +8,7 @@ import time
 
 import uno
 from helpers import (
+    close,
     dispatch,
     first_page,
     new_impress,
@@ -95,7 +96,7 @@ def test_a_text_shows_the_formatted_cell_and_undo_restores_the_old_text(ctx):
         assert shape.String == "12.3 Mio. EUR"
         assert shape.Name == linked_name
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_undoing_the_link_of_an_empty_title_brings_its_prompt_back(ctx):
@@ -114,7 +115,7 @@ def test_undoing_the_link_of_an_empty_title_brings_its_prompt_back(ctx):
         uno_command(ctx, doc, ".uno:Undo")
         assert title.IsEmptyPresentationObject
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_updating_refreshes_charts_and_texts_in_one_undo_step(ctx):
@@ -146,7 +147,7 @@ def test_updating_refreshes_charts_and_texts_in_one_undo_step(ctx):
         assert shape.String == "12.3 Mio. EUR"
         assert _value(doc, chart_id) == 12.3
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_bad_cells_leave_the_text_unchanged(ctx):
@@ -159,7 +160,7 @@ def test_bad_cells_leave_the_text_unchanged(ctx):
             assert shape.String == "Keep me", reference
             assert links_of(doc) == [], reference
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_removing_the_link_keeps_the_text_and_gives_the_name_back(ctx):
@@ -177,7 +178,7 @@ def test_removing_the_link_keeps_the_text_and_gives_the_name_back(ctx):
         uno_command(ctx, doc, ".uno:Undo")
         assert links_of(doc) == [(1, "12.3 Mio. EUR", "B2")]
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_undo_works_on_a_shape_that_was_deleted_in_between(ctx):
@@ -193,7 +194,7 @@ def test_undo_works_on_a_shape_that_was_deleted_in_between(ctx):
         uno_command(ctx, doc, ".uno:Undo")
         assert first_page(doc).getByIndex(0).String == "Before"
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_texts_of_a_chart_and_of_a_master_slide_are_not_linked(ctx):
@@ -211,7 +212,7 @@ def test_texts_of_a_chart_and_of_a_master_slide_are_not_linked(ctx):
         link(ctx, doc, shape, source)
         assert shape.String == "Master"
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_text_that_is_being_edited_is_linked_too(ctx):
@@ -235,7 +236,7 @@ def test_a_text_that_is_being_edited_is_linked_too(ctx):
         controller.select(None)  # ends any text editing that is still on
         assert shape.String == "12.3 Mio. EUR"
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_audit_lists_links_and_only_changed_sources_as_stale(ctx):
@@ -256,4 +257,4 @@ def test_the_audit_lists_links_and_only_changed_sources_as_stale(ctx):
         keys = [finding.key for finding in audit.inspect(ctx, doc)]
         assert keys.count("audit_stale_link") == 2
     finally:
-        doc.close(True)
+        close(ctx, doc)

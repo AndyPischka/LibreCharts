@@ -5,6 +5,7 @@ import time
 
 import uno
 from helpers import (
+    close,
     close_datasheets,
     datasheets,
     dispatch,
@@ -69,9 +70,9 @@ def test_mekko_is_inserted_and_survives_odp_and_pptx(ctx):
                     without_format(store.read_state(reloaded, reloaded_id)) == sample_mekko_state()
                 ), fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_width_row_in_the_data_sheet_changes_the_column_widths(ctx):
@@ -95,7 +96,7 @@ def test_a_width_row_in_the_data_sheet_changes_the_column_widths(ctx):
         assert "10" in _texts(group)
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def _state(doc, chart_id):
@@ -134,7 +135,7 @@ def test_switching_to_units_is_one_undo_step(ctx):
         dispatch(ctx, doc, TO_PERCENT)
         assert _state(doc, chart_id).percent
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_units_variant_survives_odp_and_pptx(ctx):
@@ -146,9 +147,9 @@ def test_the_units_variant_survives_odp_and_pptx(ctx):
                 ((_, reloaded_id),) = store.find_charts(first_page(reloaded))
                 assert not _state(reloaded, reloaded_id).percent, fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_data_sheet_edit_keeps_the_units_variant(ctx):
@@ -161,7 +162,7 @@ def test_a_data_sheet_edit_keeps_the_units_variant(ctx):
         assert not _state(doc, chart_id).percent
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_difference_arrows_measure_segments_in_both_variants(ctx):
@@ -180,7 +181,7 @@ def test_difference_arrows_measure_segments_in_both_variants(ctx):
         uno_command(ctx, doc, ".uno:Undo")
         assert "-55.6%" in _texts(group)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_mekko_arrow_survives_odp_and_pptx(ctx):
@@ -198,9 +199,9 @@ def test_a_mekko_arrow_survives_odp_and_pptx(ctx):
                 labels = [group.getByIndex(i).String for i in range(group.getCount())]
                 assert "-55.6%" in labels, fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 COMBINE = "org.librecharts:CombineOther"
@@ -234,7 +235,7 @@ def test_combining_small_segments_is_one_undo_step(ctx):
         assert _state(doc, chart_id).other_threshold is None
         assert "Product C" in _texts(group)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_an_arrow_to_a_combined_series_hides_and_returns(ctx):
@@ -251,7 +252,7 @@ def test_an_arrow_to_a_combined_series_hides_and_returns(ctx):
         dispatch(ctx, doc, COMBINE + "?other_threshold=0")
         assert "+77.8%" in _texts(group)  # lowering the threshold draws it again
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_other_threshold_survives_odp_and_pptx(ctx):
@@ -270,6 +271,6 @@ def test_the_other_threshold_survives_odp_and_pptx(ctx):
                 assert "Product C" not in strings, fmt
                 assert text("other_series", state.format.language) in strings, fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
-        doc.close(True)
+        close(ctx, doc)

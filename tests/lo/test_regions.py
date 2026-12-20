@@ -2,7 +2,7 @@
 """Coloured regions of a scatter chart (M35). Headless LibreOffice closes a modal dialog at once, so
 the dialog is built and driven without ``execute``; its look is checked by hand."""
 
-from helpers import dispatch, first_page, new_impress, save_and_reload, uno_command
+from helpers import close, dispatch, first_page, new_impress, save_and_reload, uno_command
 
 from librecharts.core.messages import text
 from librecharts.core.model import Region
@@ -53,9 +53,9 @@ def test_regions_are_added_changed_and_removed_in_one_undo_step_each(ctx):
                 ((_, reloaded_id),) = store.find_charts(first_page(reloaded))
                 assert len(_state(reloaded, reloaded_id).regions) == 4, fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_wrong_region_changes_nothing(ctx):
@@ -67,7 +67,7 @@ def test_a_wrong_region_changes_nothing(ctx):
             dispatch(ctx, doc, "org.librecharts:" + command)
             assert _state(doc, chart_id).regions == ()
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_dialog_checks_and_returns_the_region(ctx):
@@ -101,4 +101,4 @@ def test_the_dialog_checks_and_returns_the_region(ctx):
         finally:
             dialog.dispose()
     finally:
-        doc.close(True)
+        close(ctx, doc)

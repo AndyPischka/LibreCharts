@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 import uno
-from helpers import dispatch, first_page, new_impress, uno_command
+from helpers import close, dispatch, first_page, new_impress, uno_command
 
 from librecharts import api
 from librecharts.core import style
@@ -72,7 +72,7 @@ def test_a_check_finds_colours_fonts_positions_and_the_scheme_without_changing_a
         assert _font(text) == "Liberation Serif"
         assert scheme.load(doc) == style.DEFAULT
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_fixing_corrects_every_deviation_as_one_undo_step(ctx):
@@ -104,7 +104,7 @@ def test_fixing_corrects_every_deviation_as_one_undo_step(ctx):
         assert scheme.load(doc) == style.DEFAULT
         assert store.chart_id_of(group) is not None
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_chart_outside_the_margins_is_moved_by_its_frame(ctx):
@@ -123,7 +123,7 @@ def test_a_chart_outside_the_margins_is_moved_by_its_frame(ctx):
         assert x == 500
         assert (new_width, new_height) == (width, height)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_an_unreadable_design_file_changes_nothing(ctx):
@@ -139,4 +139,4 @@ def test_an_unreadable_design_file_changes_nothing(ctx):
         assert len(doc.getUndoManager().getAllUndoActionTitles()) == depth
         assert scheme.load(doc) == style.DEFAULT
     finally:
-        doc.close(True)
+        close(ctx, doc)

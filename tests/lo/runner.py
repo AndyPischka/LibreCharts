@@ -22,6 +22,8 @@ sys.path[:0] = [str(HERE), str(HERE.parent.parent / "src")]
 
 import helpers  # noqa: E402 - needs the path above
 
+from librecharts.lo import closing  # noqa: E402
+
 CONNECT_TIMEOUT_S = 60
 
 
@@ -92,6 +94,8 @@ def main() -> int:
             failed += 1
             print("ABORT LibreOffice died after the last test of this run")
     finally:
+        with contextlib.suppress(Exception):  # LibreOffice may be gone
+            closing.settle(ctx)
         with contextlib.suppress(Exception):  # connection drops while LibreOffice shuts down
             desktop.terminate()
     print(f"{passed} passed, {failed} failed, {skipped} skipped")

@@ -4,6 +4,7 @@
 import time
 
 from helpers import (
+    close,
     close_datasheets,
     datasheets,
     dispatch,
@@ -86,7 +87,7 @@ def test_a_line_chart_draws_one_polyline_per_series_with_markers(ctx):
         assert "12" in texts
         assert "33" in texts
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_markers_can_be_hidden_in_one_undo_step(ctx):
@@ -113,7 +114,7 @@ def test_markers_can_be_hidden_in_one_undo_step(ctx):
         assert _state(doc, chart_id).format.markers is True
         assert len(_of_type(_children(group), "EllipseShape")) == 12
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_line_chart_survives_reload_and_a_data_sheet_edit(ctx):
@@ -144,10 +145,10 @@ def test_a_line_chart_survives_reload_and_a_data_sheet_edit(ctx):
                 assert "Revenue" in texts, (fmt, texts)
                 assert "20" in texts, (fmt, texts)
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_interpolation_bridges_a_gap_in_one_undo_step(ctx):
@@ -187,10 +188,10 @@ def test_interpolation_bridges_a_gap_in_one_undo_step(ctx):
                 if fmt == "odp":  # PPTX turns lines into custom shapes, so count only ODP's
                     assert _line_segments(_children(reloaded_group)) == 2, fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_median_value_line_is_added_in_one_undo_step(ctx):
@@ -225,9 +226,9 @@ def test_a_median_value_line_is_added_in_one_undo_step(ctx):
                     Annotation("value_line", 0, 0, value_line_mode="median"),
                 ), fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_resize_keeps_the_markers_small(ctx):
@@ -239,7 +240,7 @@ def test_a_resize_keeps_the_markers_small(ctx):
         group.Size = _size(group.Size.Width, big)
         _wait_for(lambda: group.Size.Height == big and _markers_small(group))
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def _size(width, height):

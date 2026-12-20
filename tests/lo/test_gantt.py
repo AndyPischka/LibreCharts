@@ -8,6 +8,7 @@ from pathlib import Path
 
 import uno
 from helpers import (
+    close,
     close_datasheets,
     datasheets,
     dispatch,
@@ -86,7 +87,7 @@ def test_a_gantt_chart_draws_rows_milestones_and_bold_phases(ctx):
         assert weights["Concept"] == 150  # a phase label is bold
         assert weights["Testing"] < 150
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_data_sheet_shows_dates_and_an_edited_date_moves_the_bar(ctx):
@@ -111,7 +112,7 @@ def test_the_data_sheet_shows_dates_and_an_edited_date_moves_the_bar(ctx):
         assert not calc.isModified()
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_an_extra_bar_pair_is_a_date_column_and_draws_a_second_bar(ctx):
@@ -135,7 +136,7 @@ def test_an_extra_bar_pair_is_a_date_column_and_draws_a_second_bar(ctx):
         assert not calc.isModified()
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 PROJECT = """<?xml version="1.0" encoding="UTF-8"?>
@@ -211,7 +212,7 @@ def test_a_csv_import_replaces_the_data_sheet_in_one_undo_step(ctx):
         assert restored.values[1][1] == serial(datetime.date(2026, 1, 5))
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_project_import_reads_tasks_and_the_calendar(ctx):
@@ -232,7 +233,7 @@ def test_a_project_import_reads_tasks_and_the_calendar(ctx):
         assert state.calendar.working_days == (0, 1, 2, 3, 4)
         assert state.calendar.holidays == (datetime.date(2026, 12, 25),)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_date_line_and_a_today_line_are_one_undo_step_each(ctx):
@@ -260,7 +261,7 @@ def test_a_date_line_and_a_today_line_are_one_undo_step_each(ctx):
         uno_command(ctx, doc, ".uno:Undo")
         assert _state(doc, chart_id).annotations == ()
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_date_line_refuses_the_median_mode(ctx):
@@ -283,7 +284,7 @@ def test_a_date_line_refuses_the_median_mode(ctx):
         assert annotations[0].value_line_mode is None
         assert len(manager.getAllUndoActionTitles()) == depth
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_working_days_are_set_in_one_undo_step_and_survive_reload(ctx):
@@ -310,12 +311,12 @@ def test_working_days_are_set_in_one_undo_step_and_survive_reload(ctx):
                 ((_, reloaded_id),) = store.find_charts(first_page(reloaded))
                 assert _state(reloaded, reloaded_id).calendar == state.calendar, fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
 
         uno_command(ctx, doc, ".uno:Undo")
         assert _state(doc, chart_id).calendar.working_days == (0, 1, 2, 3, 4, 5, 6)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_sorting_by_start_date_is_one_undo_step(ctx):
@@ -328,7 +329,7 @@ def test_sorting_by_start_date_is_one_undo_step(ctx):
         uno_command(ctx, doc, ".uno:Undo")
         assert _state(doc, chart_id).sort == "none"
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_resize_keeps_the_milestones_small(ctx):
@@ -346,7 +347,7 @@ def test_a_resize_keeps_the_milestones_small(ctx):
         resized = [width for _, width, _, _ in _shapes(group, "PolyPolygonShape")]
         assert all(abs(a - b) <= 2 for a, b in zip(resized, diamonds, strict=True))
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_gantt_chart_survives_reload(ctx):
@@ -365,6 +366,6 @@ def test_a_gantt_chart_survives_reload(ctx):
                     assert len(_shapes(reloaded_group, "PolyPolygonShape")) == 2, fmt
                 assert "Go-live" in _texts(reloaded_group), fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
-        doc.close(True)
+        close(ctx, doc)

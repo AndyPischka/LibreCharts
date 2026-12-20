@@ -3,7 +3,7 @@
 
 import time
 
-from helpers import dispatch, new_impress, save_and_reload, skip_on_headless_linux
+from helpers import close, dispatch, new_impress, save_and_reload, skip_on_headless_linux
 
 from librecharts.lo import scheme, simulation, ui
 
@@ -48,7 +48,7 @@ def test_a_hint_stays_and_a_success_message_goes_away(ctx):
         assert controller.hasInfobar(ui.MESSAGE_BAR)
         _wait_for(lambda: not controller.hasInfobar(ui.MESSAGE_BAR), 12)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_hint_after_a_success_message_is_not_removed_with_it(ctx):
@@ -62,7 +62,7 @@ def test_a_hint_after_a_success_message_is_not_removed_with_it(ctx):
         time.sleep(7)  # longer than a success message stays
         assert controller.hasInfobar(ui.MESSAGE_BAR)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_simulation_bar_comes_back_after_reopening(ctx):
@@ -83,5 +83,5 @@ def test_the_simulation_bar_comes_back_after_reopening(ctx):
         assert scheme.simulation(reloaded) is None
     finally:
         if reloaded is not None:
-            reloaded.close(True)
-        doc.close(True)
+            close(ctx, reloaded)
+        close(ctx, doc)

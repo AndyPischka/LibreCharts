@@ -1,7 +1,7 @@
 # pyright: reportMissingImports=false, reportMissingModuleSource=false
 """Colour schemes and series colours in a real LibreOffice (ADR 0016)."""
 
-from helpers import dispatch, first_page, new_impress, prop, save_and_reload, uno_command
+from helpers import close, dispatch, first_page, new_impress, prop, save_and_reload, uno_command
 
 from librecharts.core import colorblind, style
 from librecharts.lo import scheme, store
@@ -51,7 +51,7 @@ def test_a_built_in_scheme_recolours_a_chart_and_undoes_as_one_step(ctx):
         assert scheme.load(doc) == style.DEFAULT
         assert style.PALETTE[0] in _solid_fills(group)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_scheme_reaches_text_and_line_colours(ctx):
@@ -85,7 +85,7 @@ def test_the_scheme_reaches_text_and_line_colours(ctx):
         assert custom.text in colours
         assert custom.line in lines
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_series_colour_overrides_one_palette_entry_and_undoes(ctx):
@@ -108,7 +108,7 @@ def test_a_series_colour_overrides_one_palette_entry_and_undoes(ctx):
         assert _state(doc, chart_id).colors == ()
         assert style.PALETTE[0] in _solid_fills(group)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_configured_default_scheme_is_readable(ctx):
@@ -138,9 +138,9 @@ def test_a_scheme_survives_saving_as_odp_and_pptx(ctx):
                 if fmt == "odp":  # PPTX import turns shapes into custom shapes without FillColor
                     assert style.GREY.palette[0] in _solid_fills(group)
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_colour_blindness_simulation_keeps_the_scheme_and_ends_again(ctx):
@@ -167,7 +167,7 @@ def test_the_colour_blindness_simulation_keeps_the_scheme_and_ends_again(ctx):
         assert _palette_fills(group) == real
         assert scheme.simulation(doc) is None
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_saved_simulation_can_still_be_ended(ctx):
@@ -184,5 +184,5 @@ def test_a_saved_simulation_can_still_be_ended(ctx):
             assert style.PALETTE[0] in _solid_fills(group), fmt
         finally:
             if reloaded is not None:
-                reloaded.close(True)
-            doc.close(True)
+                close(ctx, reloaded)
+            close(ctx, doc)

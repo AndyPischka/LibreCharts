@@ -2,7 +2,7 @@
 """Linked texts after saving, copying and moving between files (M33, ADR 0044)."""
 
 import uno
-from helpers import dispatch, first_page, new_impress, save_and_reload, uno_command
+from helpers import close, dispatch, first_page, new_impress, save_and_reload, uno_command
 from textlink_helpers import change, folder, link, links_of, text_box, workbook
 
 from librecharts.lo import textlinks
@@ -47,9 +47,9 @@ def _round_trip(ctx, fmt):
             dispatch(ctx, reloaded, UPDATE_ALL)
             assert _cells(reloaded) == UPDATED
         finally:
-            reloaded.close(True)
+            close(ctx, reloaded)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_links_survive_odp(ctx):
@@ -70,9 +70,9 @@ def test_looking_for_links_changes_nothing(ctx):
             assert len(links_of(reloaded)) == 3
             assert [shape.Name for shape in first_page(reloaded)] == names
         finally:
-            reloaded.close(True)
+            close(ctx, reloaded)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_texts_on_a_duplicated_slide_have_links_of_their_own(ctx):
@@ -93,4 +93,4 @@ def test_texts_on_a_duplicated_slide_have_links_of_their_own(ctx):
         uno_command(ctx, doc, ".uno:Undo")
         assert len(links_of(doc)) == 6
     finally:
-        doc.close(True)
+        close(ctx, doc)

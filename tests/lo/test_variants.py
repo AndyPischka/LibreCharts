@@ -2,6 +2,7 @@
 """M15 variants on a real LibreOffice: floating bars, error bars, waterfall variants, pie sort."""
 
 from helpers import (
+    close,
     close_datasheets,
     dispatch,
     first_page,
@@ -57,10 +58,10 @@ def test_floating_bars_and_error_bars_are_one_undo_step_each_and_survive_a_round
                 ((_, reloaded_id),) = store.find_charts(first_page(reloaded))
                 assert _state(reloaded, reloaded_id).range is True, fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_waterfall_variants_apply_and_survive_a_round_trip(ctx):
@@ -83,10 +84,10 @@ def test_waterfall_variants_apply_and_survive_a_round_trip(ctx):
                 assert saved.horizontal is True, fmt
                 assert saved.stacked is True, fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_pie_segment_sorting_applies(ctx):
@@ -98,7 +99,7 @@ def test_pie_segment_sorting_applies(ctx):
         assert _state(doc, chart_id).sort == "descending"
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 GAUGE = "org.librecharts:ChangeChart?gauge=true"
@@ -134,10 +135,10 @@ def test_pie_variants_are_one_undo_step_each_and_survive_a_round_trip(ctx):
                 saved = _state(reloaded, reloaded_id)
                 assert (saved.gauge, saved.exploded) == (True, (1,)), fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_candlesticks_switch_on_and_off_and_survive_a_round_trip(ctx):
@@ -155,7 +156,7 @@ def test_candlesticks_switch_on_and_off_and_survive_a_round_trip(ctx):
                 ((_, reloaded_id),) = store.find_charts(first_page(reloaded))
                 assert _state(reloaded, reloaded_id).candlestick, fmt
             finally:
-                reloaded.close(True)
+                close(ctx, reloaded)
 
         dispatch(ctx, doc, COLUMNS)
         assert not _state(doc, chart_id).candlestick
@@ -165,7 +166,7 @@ def test_candlesticks_switch_on_and_off_and_survive_a_round_trip(ctx):
         assert not _state(doc, chart_id).candlestick
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_candlesticks_are_refused_for_other_data(ctx):
@@ -178,4 +179,4 @@ def test_candlesticks_are_refused_for_other_data(ctx):
         assert _state(doc, chart_id) == before
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)

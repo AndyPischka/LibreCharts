@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import uno
-from helpers import desktop, dispatch, first_page, prop, url_of
+from helpers import close, desktop, dispatch, first_page, prop, url_of
 
 from librecharts.lo import textlinks
 
@@ -40,7 +40,7 @@ def workbook(ctx, path):
         calc.NamedRanges.addNewByName("Revenue", "$Data.$B$2", origin, 0)
         calc.storeToURL(url_of(path), (prop("FilterName", FILTERS[path.suffix[1:]]),))
     finally:
-        calc.close(True)
+        close(ctx, calc)
     return path
 
 
@@ -52,7 +52,7 @@ def change(ctx, path, cell, value):
         calc.getSheets().getByIndex(0).getCellRangeByName(cell).setValue(value)
         calc.store()
     finally:
-        calc.close(True)
+        close(ctx, calc)
 
 
 def text_box(doc, text, y=8000, page=None):

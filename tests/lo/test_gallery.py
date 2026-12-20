@@ -3,7 +3,7 @@
 built and driven here without ``execute``; its look and keyboard use are checked by hand."""
 
 import uno
-from helpers import dispatch, first_page, new_impress
+from helpers import close, dispatch, first_page, new_impress
 
 from librecharts.core import gallery
 from librecharts.core.datasheet import SAMPLES, VARIANT_SAMPLES, sample_pie_state
@@ -29,7 +29,7 @@ def test_the_command_inserts_every_kind_without_the_dialog(ctx):
             dispatch(ctx, doc, f"org.librecharts:InsertChart?kind={kind}")
             assert _kinds(doc) == [kind]
         finally:
-            doc.close(True)
+            close(ctx, doc)
 
 
 def test_the_command_inserts_the_variants_as_they_are_sampled(ctx):
@@ -49,7 +49,7 @@ def test_the_command_inserts_the_variants_as_they_are_sampled(ctx):
         ]
         assert states[2].format.series_names == "legend"
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_an_unknown_kind_inserts_nothing(ctx):
@@ -58,7 +58,7 @@ def test_an_unknown_kind_inserts_nothing(ctx):
         dispatch(ctx, doc, "org.librecharts:InsertChart?kind=nonsense")
         assert _kinds(doc) == []
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_template_with_a_special_name_is_inserted(ctx):
@@ -72,7 +72,7 @@ def test_a_template_with_a_special_name_is_inserted(ctx):
         assert _kinds(doc) == ["pie"]
     finally:
         path.unlink()
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_dialog_searches_previews_and_describes(ctx):
@@ -119,4 +119,4 @@ def test_the_dialog_searches_previews_and_describes(ctx):
         assert dialog.outcome.command == "InsertColumnChart"
     finally:
         dialog.window.dispose()
-        doc.close(True)
+        close(ctx, doc)

@@ -4,10 +4,15 @@
 import json
 import sys
 import tempfile
+import threading
 from pathlib import Path
 
 import uno
+import unohelper
+from com.sun.star.awt import XCallback
 from com.sun.star.beans import PropertyValue
+
+from librecharts.lo import closing
 
 FILTERS = {"odp": "impress8", "pptx": "Impress MS PowerPoint 2007 XML"}
 
@@ -22,8 +27,49 @@ def desktop(ctx):
     return ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", ctx)
 
 
+class _Task(unohelper.Base, XCallback):
+    """A function that LibreOffice calls from its main thread, see ``on_main_thread``."""
+
+    def __init__(self, action):
+        self.action, self.error, self.done = action, None, threading.Event()
+
+    def notify(self, data):
+        try:
+            self.action()
+        except Exception as error:  # raised again in the test
+            self.error = error
+        finally:
+            self.done.set()
+
+
+def on_main_thread(ctx, action):
+    """Call ``action`` so that LibreOffice carries out its UNO calls on the main thread.
+
+    Other calls of a test run on a thread of the bridge, beside what LibreOffice and the extension
+    do on the main thread. A call made while the main thread waits for our callback runs there.
+    """
+    task = _Task(action)
+    service = ctx.ServiceManager.createInstanceWithContext("com.sun.star.awt.AsyncCallback", ctx)
+    service.addCallback(task, None)
+    while not task.done.wait(1):
+        desktop(ctx)  # raises if LibreOffice is gone
+    if task.error is not None:
+        raise task.error
+
+
+def close(ctx, doc):
+    """Close ``doc`` like a user does; tests use this instead of ``doc.close(True)``.
+
+    LibreOffice crashes when a shape loses its last reference while its document is being closed
+    (ADR 0050). So this first waits for the releases of the shapes the test has looked at, and
+    closes on the main thread, where the extension cannot be in the middle of something.
+    """
+    assert closing.settle(ctx), "LibreOffice did not handle our releases in time"
+    on_main_thread(ctx, lambda: doc.close(True))
+
+
 def new_impress(ctx, hidden=True):
-    """An empty presentation; the caller closes it.
+    """An empty presentation; the caller closes it with ``close``.
 
     Keep test documents hidden where possible: in headless mode LibreOffice 26.8 intermittently
     aborts when a *visible* Calc window is closed, and visible documents abort LibreOffice in
@@ -62,7 +108,7 @@ def dispatch(ctx, doc, command):
 
 
 def save_and_reload(ctx, doc, fmt, hidden=True):
-    """Store ``doc`` as ``fmt`` in a temp dir and load it again; the caller closes it.
+    """Store ``doc`` as ``fmt`` in a temp dir and load it again; the caller closes both.
 
     ``hidden=False`` is needed where document-open jobs matter: LibreOffice runs them for visible
     documents only.
@@ -94,7 +140,7 @@ def datasheets(ctx):
 
 def close_datasheets(ctx):
     for calc in datasheets(ctx):
-        calc.close(True)
+        close(ctx, calc)
 
 
 def uno_command(ctx, doc, command, args=()):
@@ -197,7 +243,7 @@ def deck_template(ctx, keys, pages=1):
         path = Path(tempfile.mkdtemp(prefix="librecharts_")) / "template.odp"
         doc.storeToURL(url_of(path), (prop("FilterName", FILTERS["odp"]),))
     finally:
-        doc.close(True)
+        close(ctx, doc)
     return path
 
 

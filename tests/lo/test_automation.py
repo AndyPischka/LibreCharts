@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from helpers import (
+    close,
     deck_spec,
     deck_template,
     desktop,
@@ -92,7 +93,7 @@ def test_a_build_replaces_every_placeholder_at_its_box(ctx):
         assert (state.kind, state.values[1]) == ("bar", (None, 10.0, 12.0))
         assert "Product B" in _texts(first)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_chart_without_a_placeholder_is_refused_and_writes_nothing(ctx):
@@ -115,7 +116,7 @@ def test_a_placeholder_without_a_chart_stays_and_is_reported(ctx):
         assert list(deck.placeholders(doc)) == ["unused"]
         assert len(store.find_charts(first_page(doc))) == 1
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_duplicated_placeholder_stops_the_build(ctx):
@@ -136,7 +137,7 @@ def test_the_template_keeps_its_slides_and_the_chart_lands_on_the_right_one(ctx)
         assert store.find_charts(doc.getDrawPages().getByIndex(0)) == []
         assert len(store.find_charts(doc.getDrawPages().getByIndex(1))) == 1
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_too_small_placeholder_names_itself(ctx):
@@ -146,7 +147,7 @@ def test_a_too_small_placeholder_names_itself(ctx):
         template = _folder() / "small.odp"
         doc.storeToURL(url_of(template), (prop("FilterName", "impress8"),))
     finally:
-        doc.close(True)
+        close(ctx, doc)
     out = _folder() / "deck.odp"
     spec = core_deck.parse(deck_spec([_chart("tiny")]).read_text("utf-8"), "en")
     error = _fails(lambda: deck.build(ctx, str(template), spec, str(out)))
@@ -161,7 +162,7 @@ def test_a_deck_can_be_saved_as_pptx(ctx):
     try:
         assert len(store.find_charts(first_page(doc))) == 1
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_an_unreadable_specification_is_a_deck_error(ctx):
@@ -179,7 +180,7 @@ def test_insert_chart_puts_one_chart_on_a_slide(ctx):
         assert state.kind == "pie"
         assert len(store.find_charts(first_page(doc))) == 1
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_insert_chart_rejects_a_slide_that_does_not_exist(ctx):
@@ -189,7 +190,7 @@ def test_insert_chart_rejects_a_slide_that_does_not_exist(ctx):
         error = _fails(lambda: api.insert_chart(ctx, doc, 5, spec, "en"))
         assert error.key == "deck_bad_slide"
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def _workbook(ctx, path, rows):
@@ -202,7 +203,7 @@ def _workbook(ctx, path, rows):
         sheet.getCellRangeByPosition(0, 0, len(rows[0]) - 1, len(rows) - 1).setDataArray(rows)
         calc.storeToURL(url_of(path), (prop("FilterName", CALC_FILTERS["ods"]),))
     finally:
-        calc.close(True)
+        close(ctx, calc)
     return path
 
 
@@ -213,7 +214,7 @@ def _change(ctx, path, cell, value):
         calc.getSheets().getByIndex(0).getCellRangeByName(cell).setValue(value)
         calc.store()
     finally:
-        calc.close(True)
+        close(ctx, calc)
 
 
 def test_update_links_refreshes_a_deck(ctx):
@@ -237,7 +238,7 @@ def test_update_links_refreshes_a_deck(ctx):
         assert updated is not None
         assert updated.values[1][1] == 99
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def _build_command(template, spec, out):
@@ -257,7 +258,7 @@ def test_the_build_command_builds_a_deck(ctx):
     try:
         dispatch(ctx, doc, _build_command(template, spec, out))
     finally:
-        doc.close(True)
+        close(ctx, doc)
     assert out.exists()
 
 
@@ -269,5 +270,5 @@ def test_the_build_command_writes_nothing_when_a_placeholder_is_missing(ctx):
     try:
         dispatch(ctx, doc, _build_command(template, spec, out))
     finally:
-        doc.close(True)
+        close(ctx, doc)
     assert not out.exists()

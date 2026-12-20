@@ -4,7 +4,7 @@
 import time
 
 import uno
-from helpers import dispatch, first_page, new_impress, skip_on_headless_linux, uno_command
+from helpers import close, dispatch, first_page, new_impress, skip_on_headless_linux, uno_command
 
 from librecharts.lo import render, store
 
@@ -63,7 +63,7 @@ def test_a_chart_replaces_the_placeholder_and_undo_brings_it_back(ctx):
             assert _placeholders(page) == before[:1]
             assert _chart_boxes(page) == [before[1][2]]
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_two_charts_fill_two_placeholders(ctx):
@@ -77,7 +77,7 @@ def test_two_charts_fill_two_placeholders(ctx):
         assert _chart_boxes(page) == boxes
         assert len(_placeholders(page)) == 1
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_selected_placeholder_is_taken(ctx):
@@ -89,7 +89,7 @@ def test_the_selected_placeholder_is_taken(ctx):
         dispatch(ctx, doc, INSERT)
         assert _chart_boxes(page) == [box]
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_placeholder_with_text_is_never_replaced(ctx):
@@ -102,7 +102,7 @@ def test_a_placeholder_with_text_is_never_replaced(ctx):
         assert page.getByIndex(1).String == "Keep me"
         assert len(_chart_boxes(page)) == 1
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_charts_without_a_placeholder_are_moved_apart(ctx):
@@ -113,7 +113,7 @@ def test_charts_without_a_placeholder_are_moved_apart(ctx):
         first, second = _chart_boxes(first_page(doc))
         assert (second[0] - first[0], second[1] - first[1]) == (500, 500)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_placeholders_of_a_master_slide_stay(ctx):
@@ -125,7 +125,7 @@ def test_the_placeholders_of_a_master_slide_stay(ctx):
         dispatch(ctx, doc, INSERT)
         assert _placeholders(master) == before
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_placeholder_whose_text_is_being_edited_is_replaced_too(ctx):
@@ -152,4 +152,4 @@ def test_a_placeholder_whose_text_is_being_edited_is_replaced_too(ctx):
         assert _chart_boxes(page) == [box]
         assert len(_placeholders(page)) == 2
     finally:
-        doc.close(True)
+        close(ctx, doc)

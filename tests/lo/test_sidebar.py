@@ -10,6 +10,7 @@ import datetime
 import time
 
 from helpers import (
+    close,
     close_datasheets,
     datasheets,
     dispatch,
@@ -129,7 +130,7 @@ def test_the_decks_split_the_sections(ctx):
         assert say("insert_harvey") in presentation
         assert say("insert_harvey") not in charts
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_panel_follows_the_selected_chart(ctx):
@@ -164,7 +165,7 @@ def test_panel_follows_the_selected_chart(ctx):
         difference = text("menu_bracket", ui.ui_locale(ctx), start="", end="").split(" ")[0]
         assert any(label.startswith(difference) for label in labels)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_redraw_refreshes_the_panel_once_not_per_shape(ctx):
@@ -198,7 +199,7 @@ def test_a_redraw_refreshes_the_panel_once_not_per_shape(ctx):
         assert "10" in status(), status()
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_start_chapter_is_pressable_without_updating_the_agenda_first(ctx):
@@ -219,7 +220,7 @@ def test_start_chapter_is_pressable_without_updating_the_agenda_first(ctx):
         labels = dict(_controls(element))
         assert labels[say("menu_start_chapter")] is True
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_checkbox_switches_opening_the_data_after_inserting(ctx):
@@ -242,7 +243,7 @@ def test_the_checkbox_switches_opening_the_data_after_inserting(ctx):
                 time.sleep(0.05)
             assert box.getModel().State == int(expected)  # still the same control
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_another_chart_of_the_same_kind_keeps_the_controls(ctx):
@@ -268,7 +269,7 @@ def test_another_chart_of_the_same_kind_keeps_the_controls(ctx):
         )
         assert _find(element, say("menu_edit_data")) != before
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_checkbox_changes_the_chart_in_one_undo_step(ctx):
@@ -291,7 +292,7 @@ def test_a_checkbox_changes_the_chart_in_one_undo_step(ctx):
         uno_command(ctx, doc, ".uno:Undo")
         _wait(lambda: box.getModel().State == 0, "undo is not shown in the panel")
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_list_applies_the_choice_and_only_then(ctx):
@@ -315,7 +316,7 @@ def test_a_list_applies_the_choice_and_only_then(ctx):
         assert box.getModel().SelectedItems == (1,)
         assert _find(element, say("panel_variant")) == box
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_series_list_and_its_swatches_colour_one_series(ctx):
@@ -336,7 +337,7 @@ def test_the_series_list_and_its_swatches_colour_one_series(ctx):
         _wait(lambda: _state(doc).colors[1:2] == (3,), "the swatch did not colour the series")
         _wait(lambda: _undo_steps(doc) == steps + 1, "not one undo step")
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_section_opens_closes_and_stays_that_way(ctx):
@@ -356,4 +357,4 @@ def test_a_section_opens_closes_and_stays_that_way(ctx):
         other = _panel(ctx, doc)  # a panel built later, as after a restart
         assert say("menu_link_data") in dict(_controls(other))
     finally:
-        doc.close(True)
+        close(ctx, doc)

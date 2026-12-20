@@ -5,12 +5,15 @@
 against the LibreOffice the test runner is connected to, so only the process handling is untested.
 """
 
+import contextlib
+import io
 import json
 import tempfile
 import time
 from pathlib import Path
 
 from helpers import (
+    close,
     deck_spec,
     deck_template,
     desktop,
@@ -22,8 +25,11 @@ from helpers import (
 
 from librecharts import api
 from librecharts.core import cli as core_cli
+from librecharts.core import style
+from librecharts.core.designcheck import Rules, rules_to_json
 from librecharts.lo import chart, links, store, worker
 
+CORPORATE = style.Scheme("Corporate", (0x003366, 0xFF9900, 0x99CCFF))
 DATA = [[None, "2023", "2024"], ["Product A", 10, 12], ["Product B", 20, 22]]
 
 
@@ -50,7 +56,7 @@ def test_build_writes_the_deck(ctx):
         assert state is not None
         assert state.kind == "pie"
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_a_broken_specification_returns_one_and_writes_nothing(ctx):
@@ -81,7 +87,33 @@ def test_update_saves_the_deck_in_place(ctx):
         assert state is not None
         assert state.values[1][1] == 99
     finally:
-        doc.close(True)
+        close(ctx, doc)
+
+
+def test_check_reports_deviations_and_fixes_them_on_request(ctx):
+    folder = Path(tempfile.mkdtemp(prefix="librecharts_cli_"))
+    design, fixed = folder / "corporate.json", folder / "fixed.odp"
+    design.write_text(rules_to_json(Rules(CORPORATE)), encoding="utf-8")
+    deck_path = deck_template(ctx, [str(number) for number in range(20)])
+
+    # Again and again: it looks at every shape and closes the deck at once. If LibreOffice is still
+    # busy letting go of them, it crashes (ADR 0050).
+    for _ in range(6):
+        code, report = _check(ctx, deck_path, design)
+        assert code == worker.DEVIATIONS
+        assert "fill colour" in report, report
+    assert _check(ctx, deck_path, design, "--fix", "--out", str(fixed))[0] == 0
+    code, report = _check(ctx, fixed, design)
+    assert code == 0, report
+
+
+def _check(ctx, deck_path, design, *options):
+    """The exit code and the report of ``check``."""
+    arguments = _args("check", str(deck_path), "--design", str(design), "--locale", "en", *options)
+    report = io.StringIO()
+    with contextlib.redirect_stdout(report):
+        code = worker.run(ctx, arguments)
+    return code, report.getvalue()
 
 
 def _workbook(ctx, path, rows):
@@ -94,7 +126,7 @@ def _workbook(ctx, path, rows):
         sheet.getCellRangeByPosition(0, 0, len(rows[0]) - 1, len(rows) - 1).setDataArray(rows)
         calc.storeToURL(url_of(path), (prop("FilterName", "calc8"),))
     finally:
-        calc.close(True)
+        close(ctx, calc)
     return path
 
 
@@ -105,7 +137,7 @@ def _change(ctx, path, cell, value):
         calc.getSheets().getByIndex(0).getCellRangeByName(cell).setValue(value)
         calc.store()
     finally:
-        calc.close(True)
+        close(ctx, calc)
 
 
 def _linked_deck(ctx, folder, source):
@@ -122,5 +154,5 @@ def _linked_deck(ctx, folder, source):
         path = folder / "deck.odp"
         doc.storeToURL(url_of(path), (prop("FilterName", "impress8"),))
     finally:
-        doc.close(True)
+        close(ctx, doc)
     return path, chart_id

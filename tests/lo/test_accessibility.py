@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 import uno
-from helpers import dispatch, first_page, new_impress, save_and_reload, uno_command
+from helpers import close, dispatch, first_page, new_impress, save_and_reload, uno_command
 
 from librecharts.core import alttext, csvexport
 from librecharts.lo import store
@@ -46,9 +46,9 @@ def test_a_chart_carries_alternative_text_from_its_data(ctx):
             group, _ = store.find_charts(first_page(reloaded))[0]
             assert "Product A: 2023 = 10" in group.Description
         finally:
-            reloaded.close(True)
+            close(ctx, reloaded)
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_patterns_hatch_the_series_and_undo_as_one_step(ctx):
@@ -71,7 +71,7 @@ def test_patterns_hatch_the_series_and_undo_as_one_step(ctx):
 
         assert set(_fill_styles(group)) == {"SOLID"}
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_the_data_exports_as_csv(ctx):
@@ -92,4 +92,4 @@ def test_the_data_exports_as_csv(ctx):
         assert rows[1] == ["Product A", "10", "12", "15"]
         assert len(doc.getUndoManager().getAllUndoActionTitles()) == depth
     finally:
-        doc.close(True)
+        close(ctx, doc)

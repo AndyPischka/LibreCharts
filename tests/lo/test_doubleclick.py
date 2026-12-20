@@ -15,6 +15,7 @@ import unohelper
 from com.sun.star.awt import XMouseClickHandler
 from helpers import (
     click,
+    close,
     close_datasheets,
     datasheets,
     dispatch,
@@ -92,7 +93,7 @@ def test_double_click_on_a_chart_opens_its_data_sheet(ctx):
         assert commands.selected_chart(doc.getCurrentController()) is not None
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_single_click_does_not_open_the_data_sheet(ctx):
@@ -103,7 +104,7 @@ def test_single_click_does_not_open_the_data_sheet(ctx):
         assert datasheets(ctx) == []
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_double_click_next_to_the_chart_is_left_to_impress(ctx):
@@ -115,7 +116,7 @@ def test_double_click_next_to_the_chart_is_left_to_impress(ctx):
         assert datasheets(ctx) == []
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 class _Sources(unohelper.Base, XMouseClickHandler):
@@ -191,7 +192,7 @@ def test_clicks_reach_small_shapes_also_after_an_info_bar_resized_the_window(ctx
                 assert abs(position.X + 150 - x) < 5
                 assert abs(position.Y + 150 - y) < 5
     finally:
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_double_click_on_an_element_does_not_open_the_data_sheet(ctx):
@@ -223,7 +224,7 @@ def test_double_click_on_an_element_does_not_open_the_data_sheet(ctx):
         _wait_for(lambda: len(datasheets(ctx)) == 1)
     finally:
         close_datasheets(ctx)
-        doc.close(True)
+        close(ctx, doc)
 
 
 def test_edit_label_and_note_are_one_undo_step_each(ctx):
@@ -255,4 +256,4 @@ def test_edit_label_and_note_are_one_undo_step_each(ctx):
         uno_command(ctx, doc, ".uno:Undo")
         assert state() == before
     finally:
-        doc.close(True)
+        close(ctx, doc)
