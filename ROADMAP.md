@@ -98,7 +98,7 @@ order. Each milestone has a draft plan in `docs/plans/` and starts after the pre
 | M32 | Quick wins | Median value lines; linear interpolation of missing values in line charts | done |
 | M34 | Mekko "Other" | Combine small segments into an *Other* series below a threshold | done (ADR 0043) |
 | M33 | Linked text fields | Link an Impress text shape to a spreadsheet cell; update with all links (ADR 0044) | done |
-| M35 | Chart variants | Gauge/break-out/concentric pies, scatter partitions, candlestick | [plan](docs/plans/chart-variants-gauge-scatter-candlestick.md) |
+| M35 | Chart variants | Gauge/break-out/concentric pies, scatter regions, candlestick | done (ADR 0049); region dialog to check by hand |
 
 ### 9.0: usability
 

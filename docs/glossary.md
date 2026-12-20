@@ -5,7 +5,7 @@ Use these terms consistently in code, UI strings and docs.
 | Term | Meaning |
 |---|---|
 | **Chart** | One LibreCharts object on a slide: a group of shapes plus its data. |
-| **Part** | An editable element of a chart that primitives are tagged with: axis break, value line, group bracket, trendline, source line or note (ADR 0048). |
+| **Part** | An editable element of a chart that primitives are tagged with: axis break, value line, group bracket, trendline, source line, note or region (ADR 0048). |
 | **Translation source** | English and German in `core/messages.py`; `locales/en.json` and `de.json` are generated from them for the translation platform. Every other language is a *translation* in `locales/<lang>.json` that falls back to English (ADR 0031). |
 | **Corporate design file** | A colour-scheme file (ADR 0016) with optional check rules: further allowed colours and fonts and the slide margins every shape keeps (ADR 0029). |
 | **Corporate design check** | Comparing every shape of a presentation, and its colour scheme, with a corporate design file; each mismatch is a *deviation*, and *fixing* corrects all of them in one undo step (ADR 0029). |
@@ -46,6 +46,11 @@ Use these terms consistently in code, UI strings and docs.
 | **Interpolation** | Bridging the empty values of a line chart with straight lines between the neighbouring known points (`ChartState.interpolate`, M32); bridged points get no marker and no label, the ends of a series are never extrapolated. |
 | **Area chart** | Stacked areas: every series is one filled area between its cumulative edges. The 100 % variant shows shares of the column sums. Negative values count as empty, empty values as zero (ADR 0015). |
 | **Pie chart / Doughnut** | One pie per category with one segment per series, clockwise from 12 o'clock; shares are labelled inside wide segments and outside narrow ones. A doughnut has a hole that shows the category sum (ADR 0018). |
+| **Gauge** | A pie chart drawn as a half doughnut: the first row is the value, the rest fills the arc. Its middle shows the value (ADR 0049). |
+| **Concentric rings** | A pie chart drawn as one doughnut with a ring per category, the first category inside (ADR 0049). |
+| **Broken out segment** | A pie segment moved outwards; set per series (ADR 0049). |
+| **Candlestick chart** | A column chart whose first four rows are open, high, low and close: a body from open to close and a whisker from low to high (ADR 0049). |
+| **Region** | A light rectangle behind the points of a scatter chart, in data coordinates, with a text; an empty edge reaches to the axis (ADR 0049). |
 | **Scatter chart / Bubble chart** | Points on two numeric axes read from a data sheet with one row per point (label, x, y, size, group). A point with a size is a bubble whose area is proportional to it (ADR 0018). |
 | **Bubble** | The translucent circle of a bubble chart point; its diameter is layout output, unlike the fixed-size marker (ADR 0018). |
 | **Butterfly chart** | Two series as bars mirrored around a central band of category names, on one common scale; further series are ignored (ADR 0018). |

@@ -49,7 +49,7 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `links.py` | Data links: range addresses and names, relative and absolute source URLs, the fetched grid (names as shown, values as numbers), the read-only view, update reports (ADR 0020) |
 | `menu.py` | Contents of the chart's context menu as plain data |
 | `panel.py` | Contents of the two sidebar panels as plain data: collapsible sections of lists, checkboxes, buttons, swatches and annotation entries (ADR 0046) |
-| `gallery.py` | The chart gallery's entries (chart kinds and templates with hint, keywords, preview) and the search in them (ADR 0047) |
+| `gallery.py` | The chart gallery's entries (chart kinds, some variants and templates with hint, keywords, preview) and the search in them (ADR 0047) |
 | `shortcuts.py` | The default keyboard shortcuts, for showing them (ADR 0047) |
 | `swatch.py` | Colour swatches of the sidebar as PNG bytes |
 | `state_io.py` | `ChartState` <-> JSON with schema migrations; malformed input raises `StateError` |
@@ -75,11 +75,13 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `timescale.py` | The Gantt date scale: unit pair from the date range, periods, header labels and date texts per language; working days take the width, non-working days none (M17) |
 | `calendar.py` | Working-day calendars: working days and holidays, counting working days in a range, parsing the dialog's holidays and the `WorkingDays` query (M17) |
 | `scatter.py` | Scatter data sheet rules (one row per point; label, x, y, size, group by column position) -> points and groups (ADR 0018) |
+| `regions.py` | The regions of a scatter chart: commands that add, change and remove them, the grid, names and limits (ADR 0049) |
+| `candlestick.py` | Open, high, low and close rows -> candles, the close values that annotations measure, the format such a chart is drawn with (ADR 0049) |
 | `layout/column.py`, `layout/bar.py` | `ChartData` + size -> primitives for stacked, clustered and 100 % columns / horizontal bars, plus floating (from/to) bars and error-bar whiskers (ADR 0025); labels of segments too small to hold them move out and stack in the total's lane (ADR 0026); columns also draw annotations (arrows with series ends, category gaps, group brackets) and line series on a secondary axis; `column_at`/`bar_at` hit-test, gap-aware |
 | `layout/line.py` | Points at the category centres, one `Polyline` per run of values (one run in total when the chart interpolates missing values, M32), markers, a label at every point (the labels of one category move apart when they overlap, ADR 0026) and the series names right of the last point, error-bar whiskers on request (ADR 0025) |
 | `layout/area.py` | Stacked and 100 % areas: one `Polygon` per series between its cumulative edges, labels inside, series names right of the last category |
-| `layout/pie.py` | Pies and doughnuts: one pie per category, one `Polygon` per segment clockwise from 12 o'clock (in the segment sort order, ADR 0025), shares inside or outside by angle (outside labels move apart per side, ADR 0026), the sum in a doughnut's hole; difference and CAGR arrows between segments; `pie_at` |
-| `layout/scatter.py` | Scatter and bubble charts: forced axes without zero, `Marker`s or `Bubble`s, group legend, value line, difference and CAGR arrows between points; `scatter_at` |
+| `layout/pie.py` | Pies, doughnuts, gauges and concentric rings (ADR 0049): one pie per category, one `Polygon` per segment clockwise from 12 o'clock (in the segment sort order, ADR 0025), shares inside or outside by angle (outside labels move apart per side, ADR 0026), the sum in a doughnut's hole; difference and CAGR arrows between segments; `pie_at` |
+| `layout/scatter.py` | Scatter and bubble charts: forced axes without zero, `Marker`s or `Bubble`s, group legend, value line, difference and CAGR arrows between points, coloured regions behind them; `scatter_at` |
 | `layout/gantt.py` | Label column, two-level date header, a band per row with one or more bars, milestone diamonds and phase brackets, remarks next to the last bar, shading, gridlines and date lines; a working calendar hides non-working days (M17) |
 | `layout/butterfly.py` | Two series as bars mirrored around a band of category names, one common scale, optional axis and gridlines |
 | `waterfall.py` | Waterfall data sheet rules (value row, "Total" marker row; stacked: more value rows) -> steps with running totals and per-row segments |
@@ -155,6 +157,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `audit.py` | Walking a presentation for the audit (ADR 0039) |
 | `simulation.py` | The colour-blindness simulation as a switch: one undo step, and the info bar that ends it (ADR 0040) |
 | `gallerydialog.py` | The chart gallery (modal, built in code): search, list, preview and hint (ADR 0047) |
+| `regiondialog.py` | The region dialog of a scatter chart (modal, built in code); validation in `core/regions.py` |
 | `listdialog.py` | Choose one entry of a list (modal, built in code): icons and chart templates |
 | `axisdialog.py` | The axis break dialog (modal, built in code); asks, then adds or changes the break |
 | `calendardialog.py` | The working-days dialog of a Gantt chart (modal, built in code): weekdays and holidays; validation in `core/calendar.py` (M17) |

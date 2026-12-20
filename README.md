@@ -38,6 +38,8 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
 > from the clipboard, auto-updating links, a **deck audit with jump-to-slide**, deck-specification
 > export, batch format and data operations, a **palette and font dialog**, a **colour-blindness
 > simulation**, alternative text for every element and design checks over master slides.
+> Since 7.0: **gauges, concentric rings and broken out pie segments**, **coloured regions** behind
+> scatter charts and **candlestick charts**.
 > Further work is listed in [ROADMAP.md](ROADMAP.md).
 > LibreCharts is inspired by think-cell and empower charts but is not affiliated with them and
 > does not read or write their files.
@@ -161,7 +163,9 @@ A corporate design file is a colour-scheme file with an optional `check` object:
 ```
 
 Every chart option works as a field: `grouping`, `percent`, `sort`, `doughnut`, `range`, `errors`,
-`horizontal`, `stacked`, `lines`, `secondary`, `colors`, `format`, `calendar`, `interpolate`. A chart
+`horizontal`, `stacked`, `lines`, `secondary`, `colors`, `format`, `calendar`, `interpolate`, `pareto`,
+`gauge`, `concentric`, `exploded`, `candlestick` and `regions`, e.g.
+`"regions": [{"x1": 20, "y2": 30, "color": 2, "text": "Target"}]` (a missing edge is open). A chart
 without a placeholder stops the build before anything is written; a placeholder without a chart
 stays and is reported. Annotations are added through the command
 `org.librecharts:AddAnnotation?kind=value_line&mode=median` (the mode is `average` by default).
@@ -181,6 +185,16 @@ oDispatcher.executeDispatch(ThisComponent.getCurrentController().getFrame(), _
 *Update all links* is the command `org.librecharts:UpdateAllLinks`;
 `org.librecharts:CheckDesign?file=...&fix=true` checks and fixes a deck,
 `org.librecharts:ExportCsv?url=...` writes the selected chart's data.
+
+### Recipes
+
+- **Football field** (valuation ranges): insert a bar chart and switch it to *Floating bars*.
+  Enter one column per valuation method with its lowest value in the first row and its highest in the second,
+  then add a value line at the current price.
+- **Heat map or scenarios behind a scatter chart:** *Regions > Add region...* in the context menu or the
+  sidebar; enter the number of columns and rows for a grid.
+- **Candlestick chart:** insert it from the gallery, or enter open, high, low and close as the first four rows
+  of a column chart and choose the variant.
 
 ## Develop
 

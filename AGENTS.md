@@ -195,8 +195,8 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
 - `appendInfobar` raises "Could not create Infobar" for about a second after a document is opened.
   Use `ui.show_info` for messages (falls back to a box) and `ui.when_ready` for other info bars; a
   test that reads an info bar waits for the view first (`tests/lo/test_messages.py`).
-- A new chart kind needs the messages `gallery_hint_<kind>` and `gallery_keywords_<kind>` and a
-  preview; after changing a layout or a sample run `uv run python scripts/make_previews.py`.
+- A new chart kind or gallery variant (`VARIANT_SAMPLES`) needs the messages `gallery_hint_<kind>`
+  and `gallery_keywords_<kind>` and a preview; after changing a layout or a sample run `uv run python scripts/make_previews.py`.
 - A layout that draws a new editable element tags its primitives (`Part`) and gets a command in
   `core/parts.py`, or a double-click on it opens the data sheet (ADR 0048).
 - `helpers.click` is too rough for a double-click test: what is hit decides what opens. Use

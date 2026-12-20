@@ -42,12 +42,13 @@ expected effort and helps pick the next item.
 | Area and area 100 % | yes | M7 | M | done |
 | Combination column + line, secondary axis | yes | M7 | L | done |
 | Pie and doughnut | yes | M9 | M | done |
-| Gauge, pie-of-pie, concentric doughnuts, break-out slices | yes | — | M | open |
+| Gauge, concentric doughnuts, break-out slices | yes | M35 | M | done |
+| Pie-of-pie | yes | deferred until requested (M34 covers most of the need) | M | open |
 | Scatter and bubble charts | yes | M9 | M | done |
-| Scatter shading / partitions (scenario, heatmap background) | yes | heatmap cells in tables M25 | M | partial |
+| Scatter shading / partitions (scenario, heatmap background) | yes | M35; heatmap cells in tables M25 | M | done |
 | Gantt / project timeline: bars, milestones, phases, calendar scales | yes | M10, extensions M17 | XL | done |
 | Gantt working-day calendars, holidays, CSV / ProjectLibre import | yes | M17 | L | done |
-| Candlestick / football-field charts (line-chart variants) | yes | — | M | open |
+| Candlestick / football-field charts | yes | M35; football field as a recipe in the README | M | done |
 | Dumbbell / slope, bullet, funnel, box plot | yes (newer versions) | M24 | L | done |
 | Sankey, treemap, choropleth maps, small multiples | planned | M31 research plan | XL | open |
 

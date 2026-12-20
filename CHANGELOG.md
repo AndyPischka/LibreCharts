@@ -29,6 +29,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   ends it, also after reopening the presentation, and the sidebar offers all three kinds.
 
 ### Added
+- **Chart variants** (M35, ADR 0049):
+  - Pie charts become **gauges** or **concentric rings**, and single segments can be broken out.
+  - **Coloured regions** behind the points of a scatter chart, one by one or as a grid for heat maps
+    and scenarios; a double-click changes a region.
+  - Column charts whose rows are open, high, low and close become **candlestick charts**.
+  - The gallery offers the gauge, the rings and the candlestick chart directly.
 - **Chart gallery** (M40, ADR 0047): *Insert chart...* shows every chart and your templates in one
   dialog with a preview and a sentence on when to use it, and finds them by name or by other words
   such as "bridge", "project" or "KPI".
@@ -52,6 +58,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   Bridged points get no marker and no label; the ends of a series are never extrapolated.
 
 ### Fixed
+- Scatter charts ignored the logarithmic value axis.
+- A logarithmic axis over a short range, such as 51 to 63, had too few or no numbers.
+- Arrows were picked at the wrong scatter points when the axis limits were set by hand.
+- The names below pie charts were shifted when the legend was on the left.
+- A deck specification exported from a Pareto chart was refused when it was read again.
 - *Undo* in a data sheet that has just opened no longer empties it.
 - The last age group of a new butterfly chart lost its "+" with the first edit of the data.
 - The deck audit reported the source of every linked chart as changed since the last update.
