@@ -108,12 +108,11 @@ def _load(ctx: Any, location: str) -> Any:
     url = links.as_url(location)
     name = core_links.file_name(url)
     args = (
-        ui.prop("Hidden", True),
         ui.prop("MacroExecutionMode", _NEVER_EXECUTE),
         ui.prop("UpdateDocMode", _NO_UPDATE),
     )
     try:
-        document = _desktop(ctx).loadComponentFromURL(url, "_blank", 0, args)
+        document = closing.load(ctx, url, args)
     except Exception as exc:  # not a document, password protected, ...
         raise DeckError("deck_open_failed", name) from exc
     if document is None or not document.supportsService(PRESENTATION):

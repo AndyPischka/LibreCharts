@@ -9,6 +9,7 @@ from typing import Any
 import uno
 
 from librecharts.core import importdata
+from librecharts.lo import closing
 
 
 def read_file(ctx: Any, location: str, sheet: str = "") -> list[list[str]]:
@@ -18,9 +19,8 @@ def read_file(ctx: Any, location: str, sheet: str = "") -> list[list[str]]:
     if suffix in (".csv", ".txt", ".tsv"):
         text = Path(path).read_text(encoding="utf-8-sig", errors="replace")
         return importdata.table(text)
-    desktop = ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", ctx)
     url = location if location.startswith("file:") else Path(path).as_uri()
-    doc = desktop.loadComponentFromURL(url, "_blank", 0, (_hidden(),))
+    doc = closing.load(ctx, url)
     try:
         sheets = doc.getSheets()
         chosen = (
@@ -41,12 +41,6 @@ def read_file(ctx: Any, location: str, sheet: str = "") -> list[list[str]]:
         return rows
     finally:
         doc.close(True)
-
-
-def _hidden() -> Any:
-    value = uno.createUnoStruct("com.sun.star.beans.PropertyValue")
-    value.Name, value.Value = "Hidden", True
-    return value
 
 
 def clipboard_text(ctx: Any) -> str:
