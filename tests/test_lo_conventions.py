@@ -42,3 +42,17 @@ def test_documents_are_closed_through_the_helper() -> None:
         if re.search(r"\.close\(True\)", line)
     ]
     assert offenders == []
+
+
+def test_documents_for_our_code_only_are_loaded_without_a_frame() -> None:
+    # Closing a document with a frame off LibreOffice's main thread crashed it on Windows (ADR
+    # 0051); a hidden document is one nobody sees, so load it with closing.load. Allowed: the data
+    # sheet, which the user edits, and opening a link's source for the user ("_default").
+    offenders = [
+        f"{path.name}:{number}"
+        for path in sorted(LO_CODE.glob("*.py"))
+        if path.name != "datasheet.py"
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if "loadComponentFromURL(" in line and '"_default"' not in line
+    ]
+    assert offenders == []
