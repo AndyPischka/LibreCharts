@@ -96,7 +96,7 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
 - A Python UNO object only shows interface methods to other UNO clients (Basic, a bridge), never its
   plain methods; a service with a single `XJob.execute` could not even be called through the bridge.
   New macro API therefore goes into a dispatch command (`org.librecharts:BuildDeck?...`, ADR 0028).
-- A deck build (`lo/deck.py`) runs on a hidden template and adds no undo actions
+- A deck build (`lo/deck.py`) runs on a template without a frame and adds no undo actions
   (`chart.insert_at(..., undo_action=False)`): nobody undoes a build, and the explicit undo actions
   of `lo/undo.py` would hold proxies of a document that is closed right after saving.
 - On documents, `addEventListener` is ambiguous in PyUNO and picks the wrong interface. Use
@@ -110,6 +110,10 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
   (`pyunoGCThread`), and the releases of a bridge are not in order with its calls. `undo.add_action`
   keeps undo actions until their document is gone; never register one any other way. Code that runs
   in another process (`lo/worker.py`, `lo/deck.py`) closes with `closing.close(ctx, doc)`.
+- Load a document that only our code works on with `closing.load(ctx, url, args)`, never a hidden
+  `loadComponentFromURL`: closing a frame off the main thread (a command dispatched over a bridge, the
+  command line) crashed LibreOffice on Windows (ADR 0051; enforced by `tests/test_lo_conventions.py`).
+  Such a document has no controller.
 - Impress never calls `disposing` of selection listeners and key handlers. Do not rely on it.
 - In `tests/lo`, close documents with `helpers.close(ctx, doc)`, never `doc.close(True)`: releases of
   proxies are not in order with our calls, and a close from the test runs beside the main thread

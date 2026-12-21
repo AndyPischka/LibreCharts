@@ -141,12 +141,12 @@ so every released schema version must stay readable (`state_io.py`).
 | `datasheet.py` | Calc window as a transient view: write stored cells (Gantt date columns in a date format), sync every committed edit back; a protected read-only view for linked charts; sets off the headings and shows the guide, whole rows and columns only (ADR 0045) |
 | `placement.py` | Finds the empty content placeholders of the current slide and replaces one by a new chart, in one undo step (ADR 0045) |
 | `settings.py` | Reads and writes the user's settings (`extension/Config.xcs`): default scheme, opening the data after inserting, closed guides, closed sidebar sections |
-| `links.py` | Data links: find, open (hidden, read-only, no macros) and read the sources of linked charts, each once per update; the info bar when sources changed (ADR 0020) |
+| `links.py` | Data links: find, open (without a frame, read-only, no macros) and read the sources of linked charts, each once per update; the info bar when sources changed (ADR 0020) |
 | `textlinks.py` | Linked text: finds linked shapes on slides and in groups, claims copies, writes text with the old look, one undo step per change (ADR 0044) |
 | `richtext.py` | A shape's text with its direct formatting as plain values, for undo (ADR 0044) |
 | `deck.py` | A deck from a template: find the placeholder shapes, insert the charts of a specification at their boxes (without undo actions), save as `.odp` or `.pptx` (ADR 0028) |
 | `worker.py` | The command line's UNO side: connect to a headless LibreOffice on a pipe, build, update or check, save, shut down (ADRs 0028, 0029) |
-| `closing.py` | Closes a document from another process (command line, tests) once LibreOffice has handled the releases sent before (ADR 0050) |
+| `closing.py` | Loads a document that only our code works on without a frame (ADR 0051); closes a document from another process (command line, tests) once LibreOffice has handled the releases sent before (ADR 0050) |
 | `linkdialog.py` | The link dialog (modal, built in code) for charts and texts: file, sheet, range or name; reads the range before it links |
 | `commands.py` | Menu commands (selection handling, messages, same scale, copy format, scheme files, data links, Gantt import, `BuildDeck`, `CheckDesign`, `ExportCsv`); called by `extension/entry.py` |
 | `resize.py` | One watcher per presentation: after a resize, re-lays charts out in place, including their scale group (ADRs 0007, 0017); looks for moved labels where one can have moved (ADR 0023) |
