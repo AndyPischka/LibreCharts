@@ -26,7 +26,7 @@ from librecharts.core.messages import text
 from librecharts.core.model import ChartState, Link
 from librecharts.core.state_io import StateError
 from librecharts.core.textlinks import TextLink
-from librecharts.lo import store, textlinks, ui
+from librecharts.lo import closing, store, textlinks, ui
 from librecharts.lo.textlinks import TextTarget
 
 _NEVER_EXECUTE = 0  # com.sun.star.document.MacroExecMode.NEVER_EXECUTE
@@ -237,7 +237,10 @@ def open_document(ctx: Any, url: str) -> Any:
 
 @contextlib.contextmanager
 def opened(ctx: Any, url: str) -> Iterator[Any]:
-    """The source at ``url``: the open document, or a hidden read-only copy closed afterwards."""
+    """The source at ``url``: the open document, or a read-only copy closed afterwards.
+
+    The copy has no frame (``closing.load``): this may run off LibreOffice's main thread.
+    """
     source = open_document(ctx, url)
     if source is not None:
         yield source
@@ -252,7 +255,6 @@ def opened(ctx: Any, url: str) -> Iterator[Any]:
 
 def _load(ctx: Any, url: str) -> Any:
     args = [
-        ui.prop("Hidden", True),
         ui.prop("ReadOnly", True),
         ui.prop("MacroExecutionMode", _NEVER_EXECUTE),
         ui.prop("UpdateDocMode", _NO_UPDATE),
@@ -263,7 +265,7 @@ def _load(ctx: Any, url: str) -> Any:
             ui.prop("FilterOptions", links.csv_options(_first_line(url))),
         ]
     try:
-        source = _desktop(ctx).loadComponentFromURL(url, "_blank", 0, tuple(args))
+        source = closing.load(ctx, url, tuple(args))
     except Exception as exc:  # e.g. password protected, or not a document at all
         raise LinkError("link_open_failed") from exc
     if source is None:

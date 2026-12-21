@@ -114,15 +114,14 @@ def _replace(doc: Any, placeholder: Placeholder, state: Any) -> None:
 
 
 def _load(ctx: Any, url: str) -> Any:
-    """The template at ``url``, hidden and without running its macros."""
+    """The template at ``url``, without a frame (``closing.load``) and without its macros."""
     name = core_links.file_name(url)
     args = (
-        ui.prop("Hidden", True),
         ui.prop("MacroExecutionMode", _NEVER_EXECUTE),
         ui.prop("UpdateDocMode", _NO_UPDATE),
     )
     try:
-        document = _desktop(ctx).loadComponentFromURL(url, "_blank", 0, args)
+        document = closing.load(ctx, url, args)
     except Exception as exc:  # not a document, password protected, ...
         raise DeckError("deck_open_failed", name) from exc
     if document is None or not document.supportsService(_PRESENTATION):
@@ -145,7 +144,3 @@ def _save(document: Any, url: str) -> None:
         document.storeToURL(url, args)
     except Exception as exc:  # e.g. the folder does not exist or is not writable
         raise DeckError("deck_save_failed", name) from exc
-
-
-def _desktop(ctx: Any) -> Any:
-    return ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", ctx)
