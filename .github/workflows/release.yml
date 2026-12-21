@@ -8,8 +8,8 @@ permissions:
   contents: read
 
 jobs:
-  # Unit tests and packaging only. The UNO integration tests are flaky on headless Linux (see
-  # CONTRIBUTING.md); run `uv run poe test-lo` locally before tagging.
+  # Unit tests and packaging only; run `uv run poe test-lo` locally before tagging (see
+  # CONTRIBUTING.md).
   ci:
     uses: ./.github/workflows/ci.yml
     with:
