@@ -1,13 +1,17 @@
-LibreCharts 7.0 - the message on the slide, and the workflow around it.
+LibreCharts 9.0
 
-New in 7.0: hide, rewrite or reset single labels; focus a chart on chosen series or categories;
-add a source line and free callouts; set a per-chart font size and legend position. Manual value
-axes, axis titles, a logarithmic axis and trendlines with forecasts, R2 and equations. Dumbbell,
-bullet, Pareto, funnel and box plot charts, styled tables with Harvey balls, check marks,
-sparklines and a heatmap, and 2x2 matrices. Distribute and align commands, process, chevron and
-pyramid graphics, an icon set and chart templates. Import CSV, ODS and XLSX data, build a chart
-from clipboard cells, keep data links up to date, audit a deck with jump-to-slide and export its
-specification. A palette and font dialog, colour-blindness simulation, alternative text for every
-shape and design checks over master slides and layouts.
+Charts and data (8.0)
+- Gauges, concentric rings, broken out pie segments
+- Candlestick charts and coloured regions in scatter charts
+- Median lines and interpolated line charts
+- Small Mekko segments combined into "Other"
+- Text boxes linked to a spreadsheet cell
 
-Charts saved by 7.0 cannot be read by 6.0 or older; 7.0 opens every older presentation unchanged.
+Usability (9.0)
+- Chart gallery with search and previews
+- Keyboard shortcuts
+- Grouped menu, new sidebar, messages in an info bar
+- Double-click edits the element you click
+- New charts fill the empty placeholder; the data sheet explains itself
+
+Also fixes several crashes when presentations are closed.

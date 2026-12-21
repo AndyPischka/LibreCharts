@@ -1,16 +1,17 @@
-LibreCharts 7.0 - die Botschaft auf der Folie und der Workflow drumherum.
+LibreCharts 9.0
 
-Neu in 7.0: einzelne Beschriftungen ausblenden, umschreiben oder zurücksetzen; ein Diagramm auf
-ausgewählte Datenreihen oder Kategorien fokussieren; eine Quellenzeile und freie Hinweise
-hinzufügen; Schriftgröße und Legendenposition pro Diagramm setzen. Manuelle Werteachsen,
-Achsentitel, eine logarithmische Achse und Trendlinien mit Prognose, R2 und Gleichung.
-Hantel-, Bullet-, Pareto-, Trichter- und Boxplot-Diagramme, gestaltete Tabellen mit Harvey Balls,
-Häkchen, Sparklines und Heatmap sowie 2x2-Matrizen. Befehle zum Verteilen und Ausrichten,
-Prozess-, Pfeilband- und Pyramiden-Grafiken, ein Symbolsatz und Diagrammvorlagen. CSV-, ODS- und
-XLSX-Daten importieren, ein Diagramm aus Zwischenablage-Zellen bauen, Datenverknüpfungen aktuell
-halten, eine Präsentation mit Sprung zur Folie prüfen und ihre Spezifikation exportieren. Ein
-Paletten- und Schriftdialog, Farbsehschwäche-Simulation, Alternativtext für jede Form und
-Designprüfungen über Masterfolien und Layouts.
+Diagramme und Daten (8.0)
+- Tachos, konzentrische Ringe, herausgezogene Kreissegmente
+- Kerzendiagramme und farbige Bereiche in Punktdiagrammen
+- Medianlinien und interpolierte Liniendiagramme
+- Kleine Mekko-Segmente zu "Sonstige" zusammengefasst
+- Textfelder, die mit einer Tabellenzelle verknüpft sind
 
-Mit 7.0 gespeicherte Diagramme kann 6.0 oder älter nicht lesen; 7.0 öffnet jede ältere
-Präsentation unverändert.
+Bedienung (9.0)
+- Diagrammgalerie mit Suche und Vorschau
+- Tastenkürzel
+- Gegliedertes Menü, neue Seitenleiste, Meldungen in einer Infoleiste
+- Doppelklick bearbeitet das angeklickte Element
+- Neue Diagramme füllen den leeren Platzhalter; das Datenblatt erklärt sich selbst
+
+Behebt außerdem mehrere Abstürze beim Schließen von Präsentationen.

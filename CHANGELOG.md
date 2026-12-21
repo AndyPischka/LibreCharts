@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+## [9.0.0] - 2026-12-21
+
+LibreCharts 9.0 combines the 8.0 charts that close gaps to think-cell with the 9.0 usability work:
+chart variants, linked text, a chart gallery, keyboard shortcuts, a new sidebar and menu, and
+double-click editing of single chart elements.
+
 ### Changed
 - **Double-click edits what you click** (M39, ADR 0048): a total, a label outside its shape, a value
   line, group bracket, trendline, axis, axis break, source line or note opens its own dialog. Bars,
