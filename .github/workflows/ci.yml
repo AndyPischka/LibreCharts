@@ -7,7 +7,7 @@ on:
   workflow_call:
     inputs:
       integration:
-        description: "Run the UNO integration tests (flaky on headless Linux)"
+        description: "Run the UNO integration tests"
         type: boolean
         default: true
 
@@ -27,7 +27,8 @@ jobs:
 
   # The UNO integration tests against the oldest supported LibreOffice (see README: 25.8).
   integration:
-    if: ${{ inputs.integration != false }}
+    # Pushes and pull requests have no inputs: null equals false here, so compare as text.
+    if: ${{ format('{0}', inputs.integration) != 'false' }}
     runs-on: ubuntu-latest
     env:
       LO_VERSION: "25.8.7"
