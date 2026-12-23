@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-23
+- Amended: 2026-12-23 (label spike and annotation decisions during implementation)
 - Builds on: [0003](0003-calc-datasheet.md), [0007](0007-relayout-on-resize.md), [0048](0048-double-click-elements.md)
 
 ## Context
@@ -31,16 +32,24 @@ fills polygons opaquely and the default scheme uses 10 pt.
   layer); beyond that a clear message, like the other layouts.
 - **Minimum ribbon thickness 0.3 mm, accepted:** very unequal values are then not proportional.
   The data sheet, the CSV export and the alternative text keep the true values.
-- **Labels:** beside the nodes of the first and last layer in reserved side bands; above the nodes
-  of the middle layers with a width limit that shortens or wraps long names.
+- **Labels:** beside the nodes of the first and last layer in side bands that grow with the
+  longest name (a chart too narrow for its names is refused); above the nodes of the middle
+  layers, plain on the ribbons. The label spike decided the details: the bands are sized by the
+  calibrated text metrics of `core/hit.py`, background boxes cut into the ribbons, and rotated
+  labels wrap character-wise in the narrow bars. Middle-layer names are not wrapped in version 1.
+- **Annotations:** difference arrows compare the node totals (the larger of flowing in and out)
+  and run as brackets in lanes below the plot, anchored at the node bottoms — lanes above would
+  cross the middle-layer labels. Picking hits the node bars only; the level style and CAGR arrows
+  are not offered (a Sankey matrix has no stacked series), and a stored level arrow still draws
+  as a bracket.
 - **Colour:** a ribbon takes the colour of its source node in version 1; revisitable.
 - **Static layout only in version 1**; interactive node dragging stays out (open question of the
   research plan).
 - **`Polygon` is extended** before any Sankey code: a transparency (percent, like
   `BUBBLE_TRANSPARENCY` in `lo/render.py`; ribbons at about 45 %) so crossing ribbons stay
   visible, and a `part` field that `tagged()` accepts, so ribbons take part in hit-testing
-  (ADR 0048). What a double-click on a ribbon opens is fixed in the milestone plan (proposal: the
-  data sheet — a ribbon is data).
+  (ADR 0048). A double-click opens the data sheet for every element in version 1, a ribbon
+  included (milestone plan, 2026-12-23): no new part kind.
 
 ## Alternatives considered
 
@@ -59,9 +68,10 @@ fills polygons opaquely and the default scheme uses 10 pt.
 ## Consequences
 
 - `core/primitives.py` and `lo/render.py` change first; then the gate is repeated through the real
-  renderer with 10 pt text, skip-layer links and drawing time included (finding, condition 1).
-- Middle-layer labels need the width limit; the spike's background boxes cut into ribbons
-  (condition 2).
+  renderer with 10 pt text, skip-layer links and drawing time included (finding, condition 1) —
+  done on `spike/sankey`: the gate is met at 10 pt.
+- The label spike resolved the label conditions: calibrated metrics size the side bands, and
+  middle-layer labels sit plain above their nodes (no boxes, no rotation).
 - A new chart kind means model, state with a schema version, layout module, data sheet, gallery
   and menu messages, a parts command, a deck-specification field and tests including `tests/lo`:
   a full milestone plan before implementation, as with every milestone.

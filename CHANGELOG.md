@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+### Added
+- **Sankey charts** (M31, ADR 0052): a new chart kind draws flows as translucent ribbons between
+  layered nodes. The data sheet is a square matrix — rows are sources, columns are targets, the
+  headers name the nodes, a cell is the flow. **Difference arrows** compare the node totals.
+  Insert it from the chart gallery or the *LibreCharts* menu; a deck specification takes it as
+  `"kind": "sankey"` with the matrix as `data`.
+
 ## [9.0.0] - 2026-12-21
 
 LibreCharts 9.0 combines the 8.0 charts that close gaps to think-cell with the 9.0 usability work:

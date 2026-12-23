@@ -12,8 +12,9 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
 - **Chart types:** stacked, clustered and 100 % **column and bar charts**, **line, stacked and
   100 % area charts**, **pie, doughnut, scatter, bubble and butterfly charts**, **waterfall**,
   **Marimekko** and **Gantt charts** – since 9.0 also **gauges, concentric rings, broken-out pie
-  segments, candlestick charts** and **coloured regions** behind scatter charts. Column charts can
-  draw single series as **lines on a secondary axis**.
+  segments, candlestick charts** and **coloured regions** behind scatter charts. **Sankey charts**
+  draw flows as translucent ribbons between layered nodes, from a square matrix data sheet.
+  Column charts can draw single series as **lines on a secondary axis**.
 - **Editing:** data is edited in a Calc window (formulas included), charts resize freely,
   everything is undoable, and decks save as ODP or PPTX. Value labels and totals can be **moved by
   hand** and stay where you put them.
@@ -187,6 +188,8 @@ Every chart option works as a field: `grouping`, `percent`, `sort`, `doughnut`, 
 without a placeholder stops the build before anything is written; a placeholder without a chart
 stays and is reported. Annotations are added through the command
 `org.librecharts:AddAnnotation?kind=value_line&mode=median` (the mode is `average` by default).
+A **Sankey chart** (`"kind": "sankey"`) takes a square matrix as `data`: the first row and the
+first column name the nodes, and a cell is the flow from its row node to its column node.
 
 From a Python script inside LibreOffice, `librecharts.api` offers `build_deck(...)`,
 `update_links(ctx, doc)`, `insert_chart(ctx, doc, slide, spec_json)` and
