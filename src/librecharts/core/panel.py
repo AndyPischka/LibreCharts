@@ -397,6 +397,7 @@ def _insert(locale: str, context: Context, section: _Section) -> Section:
         ),
         _button("menu_insert_template", "InsertTemplate", "", locale),
         _button("menu_insert_from_clipboard", "InsertFromClipboard", "", locale),
+        _button("menu_open_sample", "OpenSample", "", locale),
     )
 
 

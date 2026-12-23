@@ -145,6 +145,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `chart.py` | Insert (with the UI locale for number formats), `redraw`, `add_annotation`, `apply_changes`, `set_scheme`, `fit_to_size`: chart operations on a presentation |
 | `datasheet.py` | Calc window as a transient view: write stored cells (Gantt date columns in a date format), sync every committed edit back; a protected read-only view for linked charts; sets off the headings and shows the guide, whole rows and columns only (ADR 0045) |
 | `sheetwindow.py` | Moves the presentation window up and the data sheet below it, and back before either closes, so LibreOffice does not remember the strips |
+| `sample.py` | The sample presentation for new users: charts with the gallery's sample data and an agenda (ADR 0055) |
 | `placement.py` | Finds the empty content placeholders of the current slide and replaces one by a new chart, in one undo step (ADR 0045) |
 | `settings.py` | Reads and writes the user's settings (`extension/Config.xcs`): default scheme, opening the data after inserting, closed guides, closed sidebar sections |
 | `links.py` | Data links: find, open (without a frame, read-only, no macros) and read the sources of linked charts, each once per update; the info bar when sources changed (ADR 0020) |

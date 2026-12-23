@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import datetime
+import traceback
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
@@ -83,6 +84,7 @@ from librecharts.lo import (
     regiondialog,
     resize,
     samescale,
+    sample,
     scheme,
     settings,
     simulation,
@@ -119,6 +121,21 @@ def insert_chart(ctx: Any, frame: Any, kind: str) -> None:
     variant = kind in VARIANT_SAMPLES
     _last_inserted = (gallery.variant_command if variant else gallery.command_of)(kind)
     _open_new_data(ctx, frame, group)
+
+
+def open_sample(ctx: Any, frame: Any) -> None:
+    """Open the sample presentation in a new window."""
+    locale = ui.ui_locale(ctx)
+
+    def build() -> bool:
+        try:
+            sample.open_sample(ctx, locale)
+        except Exception:
+            traceback.print_exc()
+        return True  # once: not to be tried again
+
+    # later, on the main thread: a macro may run this command from a thread of its own
+    ui.when_ready(ctx, "org.librecharts.sample", build)
 
 
 def insert_from_gallery(ctx: Any, frame: Any, query: str) -> None:

@@ -241,6 +241,8 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.export_deck_spec(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("ImportData"):
                 commands.import_data(self.ctx, self.frame, _query(url))
+            elif url.Path == "OpenSample":
+                commands.open_sample(self.ctx, self.frame)
             elif url.Path.startswith("InsertFromClipboard"):
                 commands.insert_from_clipboard(self.ctx, self.frame)
             elif url.Path.startswith("SaveTemplate"):

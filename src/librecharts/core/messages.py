@@ -86,6 +86,38 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Arrow from here",
         "de": "Pfeil ab hier",
     },
+    "menu_open_sample": {
+        "en": "Open sample presentation",
+        "de": "Beispielpräsentation öffnen",
+    },
+    "sample_title": {
+        "en": "LibreCharts at a glance",
+        "de": "LibreCharts im Überblick",
+    },
+    "sample_subtitle": {
+        "en": "Double-click a bar to change its numbers",
+        "de": "Doppelklick auf einen Balken ändert seine Zahlen",
+    },
+    "sample_column_title": {
+        "en": "Revenue by product",
+        "de": "Umsatz je Produkt",
+    },
+    "sample_waterfall_title": {
+        "en": "From start to end",
+        "de": "Vom Start zum Ergebnis",
+    },
+    "sample_gantt_title": {
+        "en": "Project plan",
+        "de": "Projektplan",
+    },
+    "sample_chapter_numbers": {
+        "en": "Numbers",
+        "de": "Zahlen",
+    },
+    "sample_chapter_plan": {
+        "en": "Plan",
+        "de": "Planung",
+    },
     "menu_add_cagr": {
         "en": "Add CAGR arrow",
         "de": "CAGR-Pfeil hinzufügen",
@@ -3371,6 +3403,7 @@ MESSAGES: dict[str, dict[str, str]] = {
 # The message of every add-on menu and toolbar entry (extension/Addons.xcu), by its command.
 # The build writes their translations into the package (scripts/build_oxt.py, ADR 0031).
 ADDON_KEYS: dict[str, str] = {
+    "OpenSample": "menu_open_sample",
     "EditData": "menu_edit_data",
     "LinkData": "menu_link_data",
     "LinkText": "menu_link_text",
