@@ -60,6 +60,8 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF", "PT", "TID", "S"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
+# M31 research spikes are prototypes on a branch, not extension code (docs/plans/).
+"spikes/**" = ["S101", "S603"]
 # Only the UNO adapter layers may touch the LibreOffice API (see ARCHITECTURE.md).
 "src/librecharts/lo/**" = ["TID251"]
 "extension/**" = ["TID251"]
