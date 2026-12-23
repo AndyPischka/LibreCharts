@@ -1,6 +1,9 @@
 # pyright: reportMissingImports=false, reportMissingModuleSource=false
 """The agenda in a real LibreOffice: main slide, dividers, update and undo (ADR 0022)."""
 
+import tempfile
+from pathlib import Path
+
 import uno
 from helpers import close, dispatch, new_impress, save_and_reload, uno_command
 
@@ -351,6 +354,63 @@ def test_a_chapter_started_between_two_others_is_new(ctx):
         close(ctx, doc)
 
 
+def _links(shape):
+    """(number, target) of every link in a list."""
+    found = []
+    paragraphs = shape.getText().createEnumeration()
+    while paragraphs.hasMoreElements():
+        portions = paragraphs.nextElement().createEnumeration()
+        while portions.hasMoreElements():
+            portion = portions.nextElement()
+            if portion.TextPortionType == "TextField":
+                found.append((portion.TextField.Representation, portion.TextField.URL))
+    return found
+
+
+def _target(doc, number):
+    return "#" + doc.getDrawPages().getByIndex(number - 1).Name
+
+
+def test_page_numbers_are_links_to_the_dividers_and_follow_on_save(ctx):
+    doc = _with_two_chapters(ctx)
+    try:
+        assert _links(_list(doc)) == [("3", _target(doc, 3)), ("6", _target(doc, 6))]
+        dispatch(ctx, doc, UPDATE)  # writing again must not eat into the titles
+        dispatch(ctx, doc, UPDATE)
+        first, second, third = _titles(doc)
+        assert _list(doc).String == f"1\t{first}\t3\n2\t{second}\t6\n3\t{third}"
+        divider = next(s for s in _page_shapes(doc.getDrawPages().getByIndex(2)) if s.Name)
+        assert [number for number, _ in _links(divider)] == ["3", "6"]
+
+        doc.getDrawPages().insertNewByIndex(0)  # the dividers move one slide down
+        _list(doc).String = _list(doc).String + "\nTyped, not updated"
+        depth = _undo_depth(doc)
+        again = save_and_reload(ctx, doc, "odp")
+        try:
+            for saved in (doc, again):
+                lines = [line for line, _, _ in _paragraphs(_list(saved))]
+                assert lines == [
+                    f"1\t{first}\t4",
+                    f"2\t{second}\t7",
+                    f"3\t{third}",
+                    "Typed, not updated",
+                ]
+                assert _links(_list(saved)) == [("4", _target(saved, 4)), ("7", _target(saved, 7))]
+            assert _undo_depth(doc) == depth
+        finally:
+            close(ctx, again)
+
+        path = Path(tempfile.mkdtemp(prefix="librecharts_")) / "saved.odp"
+        url = uno.systemPathToFileUrl(str(path))
+        doc.storeAsURL(url, ())  # "Save as", then "Save" with the dividers one slide down
+        doc.getDrawPages().insertNewByIndex(0)
+        doc.store()
+        assert [number for number, _ in _links(_list(doc))] == ["5", "8"]
+        assert not doc.isModified()  # the refresh is part of what was saved
+    finally:
+        close(ctx, doc)
+
+
 def test_commands_that_cannot_run_change_nothing(ctx):
     doc = _deck(ctx, 3)
     try:
@@ -382,6 +442,7 @@ def test_the_agenda_survives_odp_and_pptx(ctx):
             try:
                 assert _outline(again) == before, (fmt, _outline(again), before)
                 assert agenda.stored(again), fmt
+                assert [number for number, _ in _links(_list(again))] == ["3", "6"], fmt
                 titles = _titles(again)
                 _list(again).String = "\n".join(("Renamed", *titles[1:]))
 

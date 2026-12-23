@@ -4,20 +4,26 @@
 ``core/agenda.py`` decides what a command changes; this module finds the agenda slides, inserts
 and removes slides and writes the lists. The main list is the template for the look: a command
 rewrites only its numbers where it can, and the dividers take its font and colour. LibreOffice
-shrinks a list that would not fit. LibreOffice records neither slides inserted through the
-API nor, with recording locked, removed ones. So every command is one explicit undo action that
-re-applies the agenda as it was before or after the command (``_State``). It matches slides by
-their role, never by page objects, which do not come back once a slide is removed.
+shrinks a list that would not fit. The page numbers are links to the dividers; they are brought
+up to date when the presentation is saved (``watch``).
+
+LibreOffice records neither slides inserted through the API nor, with recording locked, removed
+ones. So every command is one explicit undo action that re-applies the agenda as it was before or
+after the command (``_State``). It matches slides by their role, never by page objects, which do
+not come back once a slide is removed.
 """
 
 from __future__ import annotations
 
+import traceback
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
 import uno
+import unohelper
 from com.sun.star.awt import Point, Size
+from com.sun.star.document import XDocumentEventListener
 from com.sun.star.style import TabStop
 
 from librecharts.core import agenda as core
@@ -41,6 +47,7 @@ NORMAL = 100.0  # com.sun.star.awt.FontWeight.NORMAL
 _TOP = uno.Enum("com.sun.star.drawing.TextVerticalAdjust", "TOP")
 _LEFT = uno.Enum("com.sun.star.style.TabAlign", "LEFT")
 _RIGHT = uno.Enum("com.sun.star.style.TabAlign", "RIGHT")
+_SAVING = ("OnSave", "OnSaveAs", "OnCopyTo")  # sent before the document is written
 _AUTOFIT = uno.Enum("com.sun.star.drawing.TextFitToSizeType", "AUTOFIT")  # shrink on overflow
 _SOLID = uno.Enum("com.sun.star.drawing.FillStyle", "SOLID")
 # What the user may have set on a paragraph of the main list and a rewrite keeps.
@@ -97,6 +104,65 @@ def role_of_page(page: Any) -> str | None:
     return None
 
 
+# Watched presentations by RuntimeUID.
+_watchers: dict[str, _Watcher] = {}
+
+
+def watch(doc: Any) -> None:
+    """Bring the page numbers of ``doc``'s agenda up to date whenever it is saved (idempotent)."""
+    key = str(doc.RuntimeUID)
+    if key not in _watchers:
+        _watchers[key] = _Watcher(key)
+        doc.addDocumentEventListener(_watchers[key])
+
+
+class _Watcher(unohelper.Base, XDocumentEventListener):
+    def __init__(self, key: str) -> None:
+        self.key = key
+
+    def documentEventOccured(self, event: Any) -> None:  # the API's spelling
+        try:
+            if event.EventName in _SAVING:
+                refresh(event.Source)
+            elif event.EventName == "OnUnload":
+                _watchers.pop(self.key, None)
+        except Exception:
+            # Never let an exception escape into LibreOffice's notification loop.
+            traceback.print_exc()
+
+    def disposing(self, event: Any) -> None:
+        _watchers.pop(self.key, None)
+
+
+def refresh(doc: Any) -> None:
+    """Write the dividers' current slide numbers and links into the lists, and nothing else: what
+    was typed since the last update waits for the next one. No undo step."""
+    agenda = _read(doc)
+    found = _find(doc)
+    if agenda is None or MAIN not in found:
+        return
+    pages = core.page_numbers(_slides(found))
+    with undo.recording_locked(doc):
+        for _, _, shape in found.values():
+            _renumber(doc, shape, agenda, pages)
+
+
+def _renumber(doc: Any, shape: Any, agenda: Agenda, pages: dict[str, int]) -> None:
+    body = shape.getText()
+    paragraphs = _paragraphs(shape)
+    lines = [str(paragraph.getString()) for paragraph in paragraphs]
+    for index, page in core.chapter_pages(agenda, lines, pages).items():
+        paragraph = paragraphs[index]
+        if core.page_behind(lines[index]) == page and _linked(doc, paragraph, page):
+            continue
+        _unlink(body, paragraph)
+        _, _, behind = _parts(str(paragraph.getString()))
+        cursor = body.createTextCursorByRange(paragraph.getEnd())
+        cursor.goLeft(len(behind), True)
+        cursor.setString("" if page is None else f"\t{page}")
+        _link_line(doc, body, paragraph)
+
+
 def stored(doc: Any) -> bool:
     """Whether the presentation has an agenda; reads the property only (for the sidebar)."""
     return store.read_property(doc, store.AGENDA_PROPERTY) is not None
@@ -104,6 +170,7 @@ def stored(doc: Any) -> bool:
 
 def insert(doc: Any, controller: Any, locale: str) -> None:
     """Insert the main agenda slide after the current slide and show it; one undo step."""
+    watch(doc)
     found = _find(doc)
     if MAIN in found:
         raise Refused("agenda_exists")
@@ -221,6 +288,7 @@ def _edited(
 
 
 def _run(doc: Any, title: str, before: _State, after: _State, locale: str) -> None:
+    watch(doc)
     _apply(doc, after, locale)
     undo.add_action(
         doc,
@@ -313,9 +381,10 @@ def _draw(doc: Any, state: _State, new_roles: set[str]) -> None:
     pages = core.page_numbers(_slides(found))
     if state.main_text is None:
         written = core.lines(state.agenda, colours, pages=pages)
-        _write_main(main_list, [line.text for line in written], [line.level for line in written])
+        texts = [line.text for line in written]
+        _write_main(doc, main_list, texts, [line.level for line in written])
     else:
-        _write_main(main_list, state.main_text, state.main_levels)
+        _write_main(doc, main_list, state.main_text, state.main_levels)
     font = _font(main_list)
     background = _background(main_page, colours.background)
     color = style.text_color(background) if font.color == AUTOMATIC else font.color
@@ -333,17 +402,19 @@ def _draw(doc: Any, state: _State, new_roles: set[str]) -> None:
             divider_title.String = title.String
         shape.Position = main_list.Position
         shape.Size = main_list.Size
-        _write_divider(shape, core.lines(state.agenda, colours, chapter_id, pages), font)
+        _write_divider(doc, shape, core.lines(state.agenda, colours, chapter_id, pages), font)
 
 
-def _write_main(shape: Any, lines: Sequence[str], levels: Sequence[int]) -> None:
+def _write_main(doc: Any, shape: Any, lines: Sequence[str], levels: Sequence[int]) -> None:
     """Write ``lines`` into the main list without losing what the user formatted.
 
     Where the titles stay the same paragraphs only what stands around them changes. Otherwise the
     list is written anew and every title keeps the look of its old paragraph.
     """
-    paragraphs = _paragraphs(shape)
     body = shape.getText()
+    for paragraph in _paragraphs(shape):
+        _unlink(body, paragraph)  # a link counts as one character, its number does not
+    paragraphs = _paragraphs(shape)
     old = [_parts(str(paragraph.getString())) for paragraph in paragraphs]
     new = [_parts(line) for line in lines]
     if [parts[1] for parts in old] == [parts[1] for parts in new]:
@@ -367,6 +438,7 @@ def _write_main(shape: Any, lines: Sequence[str], levels: Sequence[int]) -> None
             for name, value in looks.get(title, plain).items():
                 cursor.setPropertyValue(name, value)
     _lay_out(shape, levels)
+    _link(doc, shape)
 
 
 def _parts(line: str) -> tuple[str, str, str]:
@@ -381,7 +453,7 @@ def _parts(line: str) -> tuple[str, str, str]:
     return line[:start], title, line[start + len(title) :]
 
 
-def _write_divider(shape: Any, lines: tuple[Line, ...], font: _Font) -> None:
+def _write_divider(doc: Any, shape: Any, lines: tuple[Line, ...], font: _Font) -> None:
     shape.String = "\n".join(line.text for line in lines)
     body = shape.getText()
     for paragraph, line in zip(_paragraphs(shape), lines, strict=False):
@@ -394,6 +466,64 @@ def _write_divider(shape: Any, lines: tuple[Line, ...], font: _Font) -> None:
         characters.CharWeight = BOLD if line.bold else NORMAL
         paragraph.ParaBottomMargin = font.spacing
     _lay_out(shape, [line.level for line in lines])
+    _link(doc, shape)
+
+
+def _link(doc: Any, shape: Any) -> None:
+    """Make the page number behind every line a link to that divider."""
+    body = shape.getText()
+    for paragraph in _paragraphs(shape):
+        _link_line(doc, body, paragraph)
+
+
+def _link_line(doc: Any, body: Any, paragraph: Any) -> None:
+    number = core.page_behind(str(paragraph.getString()))
+    page = _divider(doc, number)
+    if page is None:
+        return
+    digits = str(number)
+    cursor = body.createTextCursorByRange(paragraph.getEnd())
+    cursor.goLeft(len(digits), True)
+    field = doc.createInstance("com.sun.star.text.TextField.URL")
+    field.Representation = digits
+    field.URL = f"#{page.Name}"
+    body.insertTextContent(cursor, field, True)
+
+
+def _divider(doc: Any, number: int | None) -> Any:
+    """The divider on slide ``number`` (from 1), or ``None``."""
+    pages = doc.getDrawPages()
+    if number is None or not 0 < number <= pages.getCount():
+        return None
+    page = pages.getByIndex(number - 1)
+    return None if role_of_page(page) in (None, MAIN) else page
+
+
+def _links(paragraph: Any) -> list[Any]:
+    """The page-number links of ``paragraph``: ours are numbers that point into the document."""
+    found: list[Any] = []
+    portions = paragraph.createEnumeration()
+    while portions.hasMoreElements():
+        portion = portions.nextElement()
+        if portion.TextPortionType == "TextField":
+            field = portion.TextField
+            url = str(getattr(field, "URL", ""))
+            if url.startswith("#") and str(field.Representation).isdigit():
+                found.append(field)
+    return found
+
+
+def _linked(doc: Any, paragraph: Any, number: int | None) -> bool:
+    """Whether ``paragraph`` has the link it should have for slide ``number``."""
+    page = _divider(doc, number)
+    wanted = [] if page is None else [f"#{page.Name}"]
+    return [str(field.URL) for field in _links(paragraph)] == wanted
+
+
+def _unlink(body: Any, paragraph: Any) -> None:
+    """Remove the page-number links of ``paragraph``, their numbers included."""
+    for field in _links(paragraph):
+        body.removeTextContent(field)
 
 
 def _lay_out(shape: Any, levels: Sequence[int]) -> None:

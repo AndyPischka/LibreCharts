@@ -348,3 +348,21 @@ def test_levels_survive_saving_and_old_agendas_have_one() -> None:
     assert agenda.from_json(old).chapters[0].level == 1
     with pytest.raises(AgendaError, match="level"):
         agenda.from_json('{"v":2,"chapters":[{"id":"a00000000000","title":"I","level":3}]}')
+
+
+def test_the_page_number_behind_a_title_is_read_back() -> None:
+    assert agenda.page_behind("1\tIntro\t12") == 12
+    assert agenda.page_behind("1\tPlan 2027") is None
+
+
+def test_only_lines_that_still_name_their_chapter_are_renumbered() -> None:
+    lines = [
+        "1\ta\t3",
+        "1.1\tb",
+        "1.2\trenamed by hand\t9",
+        "2\td\t4",
+        "typed since",
+        "",
+    ]
+    pages = {"a".ljust(12, "0"): 5, "d".ljust(12, "0"): 8}
+    assert agenda.chapter_pages(TWO_LEVELS, lines, pages) == {0: 5, 1: None, 3: 8}

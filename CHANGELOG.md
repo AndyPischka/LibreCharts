@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ### Added
 - **Subchapters** in the agenda: a line that starts with a tab, or is numbered `1.1`, is one. A
   divider lists the subchapters of its own chapter only, and each may have a divider of its own.
+- The **page numbers** of the agenda are links to the dividers, and saving the presentation brings
+  them up to date after slides were moved, added or deleted.
 - **Legend section in the sidebar** (ADR 0053), for every chart kind whose colours mean something,
   waterfall, dumbbell, bullet, Pareto, Gantt, matrix, butterfly and Sankey included: show or hide
   it, put it on one of four sides or in a corner of the plot, align it, pick squares, circles or

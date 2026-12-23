@@ -14,7 +14,8 @@ cannot move slides through the API, so:
 - there are two levels: a line that starts with a tab or is numbered ``N.M`` is a subchapter of
   the chapter above it. A divider lists the subchapters of its own chapter only;
 - behind each title the lists show the slide number of its chapter's divider, written by every
-  command (``1<tab>Title<tab>5``).
+  command and when the presentation is saved (``1<tab>Title<tab>5``); the number is a link to
+  that slide.
 
 Pure Python, no UNO: ``lo/agenda.py`` finds the agenda slides, asks this module what to change
 and carries it out.
@@ -47,7 +48,7 @@ _DIVIDER = re.compile(re.escape(MAIN_NAME) + r":(?P<id>[0-9a-f]{12})")
 # or "1)". "2.5 million" stays a title.
 _NUMBER = re.compile(r"(?P<sub>\d+\.\d+)(?:[.)]?\t|[.)]\s)\s*|\d+[.)]?\t\s*|\d+[.)]\s+")
 # The page number LibreCharts writes behind a title ("<tab>5").
-_PAGE = re.compile(r"\t\s*\d+$")
+_PAGE = re.compile(r"\t\s*(?P<number>\d+)$")
 
 
 class AgendaError(ValueError):
@@ -158,6 +159,31 @@ def levelled(entries: Iterable[Entry]) -> tuple[Entry, ...]:
 def parse_titles(text: str) -> tuple[str, ...]:
     """The titles of :func:`parse_entries`."""
     return tuple(found.title for found in parse_entries(text))
+
+
+def page_behind(line: str) -> int | None:
+    """The page number LibreCharts wrote behind the title of ``line``, if there is one."""
+    found = _PAGE.search(line.rstrip())
+    return None if found is None else int(found["number"])
+
+
+def chapter_pages(
+    agenda: Agenda, lines: Sequence[str], pages: Mapping[str, int]
+) -> dict[int, int | None]:
+    """The page every line of an agenda list should show, by line index: that of its chapter's
+    divider, ``None`` without one. A line belongs to the chapter with its number and title; a line
+    that was typed or changed since the last update belongs to none and is left out."""
+    known = {
+        (number, chapter.title): chapter.id
+        for number, chapter in zip(numbers(agenda), agenda.chapters, strict=True)
+    }
+    found: dict[int, int | None] = {}
+    for index, line in enumerate(lines):
+        number = line.partition("\t")[0].strip().rstrip(".)")
+        entry_ = entry(line)
+        if entry_ is not None and (chapter_id := known.get((number, entry_.title))) is not None:
+            found[index] = pages.get(chapter_id)
+    return found
 
 
 def numbers(agenda: Agenda) -> tuple[str, ...]:

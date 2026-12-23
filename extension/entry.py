@@ -18,6 +18,7 @@ from com.sun.star.task import XJob
 from com.sun.star.ui import XUIElementFactory
 
 from librecharts.lo import (
+    agenda,
     commands,
     contextmenu,
     doubleclick,
@@ -314,6 +315,8 @@ class DocumentJob(unohelper.Base, XJob, XServiceInfo):
                 doubleclick.attach(self.ctx, frame)
                 contextmenu.attach(self.ctx, frame)
                 links.offer_update(self.ctx, model)
+                if agenda.stored(model):
+                    agenda.watch(model)
                 simulation.remind(self.ctx, model)
                 if links.has_auto(model):
                     from librecharts import api
