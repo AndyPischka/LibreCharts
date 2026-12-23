@@ -456,6 +456,22 @@ def sample_matrix_state() -> ChartState:
     )
 
 
+def sample_sankey_state() -> ChartState:
+    """A small acyclic flow: Coal -> Electricity -> Industry/Households -> Losses (ADR 0052)."""
+    return state_from_table(
+        "sankey",
+        "stacked",
+        [
+            ["Source \\ Target", "Coal", "Electricity", "Industry", "Households", "Losses"],
+            ["Coal", None, 30, None, None, None],
+            ["Electricity", None, None, 20, 10, None],
+            ["Industry", None, None, None, None, 20],
+            ["Households", None, None, None, None, 10],
+            ["Losses", None, None, None, None, None],
+        ],
+    )
+
+
 def sample_gauge_state() -> ChartState:
     """One value and the rest up to the full arc, as a gauge (M35)."""
     table = [["", "Target reached"], ["Reached", 72], ["Open", 28]]
@@ -507,6 +523,7 @@ SAMPLES: dict[ChartKind, Callable[[], ChartState]] = {
     "boxplot": sample_boxplot_state,
     "table": sample_table_state,
     "matrix": sample_matrix_state,
+    "sankey": sample_sankey_state,
 }
 
 

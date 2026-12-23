@@ -23,6 +23,7 @@ from librecharts.core.layout.matrix import layout_matrix
 from librecharts.core.layout.mekko import layout_mekko
 from librecharts.core.layout.pareto import layout_pareto
 from librecharts.core.layout.pie import layout_pie
+from librecharts.core.layout.sankey import layout_sankey
 from librecharts.core.layout.scatter import layout_scatter
 from librecharts.core.layout.table import layout_table
 from librecharts.core.layout.waterfall import layout_waterfall
@@ -30,6 +31,7 @@ from librecharts.core.matrix import parse as parse_matrix
 from librecharts.core.mekko import display as display_mekko
 from librecharts.core.model import Annotation, ChartState, Grouping
 from librecharts.core.primitives import Line, Part, Polyline, Primitive, Rect, Text, tagged
+from librecharts.core.sankey import parse as parse_sankey
 from librecharts.core.scatter import parse_scatter
 from librecharts.core.table import parse as parse_table
 from librecharts.core.waterfall import parse_waterfall
@@ -122,6 +124,8 @@ def _layout(
         return layout_table(parse_table(state), width, height, state.format)
     if state.kind == "matrix":
         return layout_matrix(parse_matrix(state), width, height, state.format)
+    if state.kind == "sankey":
+        return layout_sankey(parse_sankey(state), width, height, state.format)
     if state.kind == "bullet":
         return layout_bullet(parse_bullet(state), width, height, state.format)
     if state.kind == "boxplot":

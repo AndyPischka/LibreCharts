@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal, get_args
 
-SCHEMA_VERSION = 26
+SCHEMA_VERSION = 27
 MAX_REGIONS = 100  # of one scatter chart
 
 ChartKind = Literal[
@@ -27,6 +27,7 @@ ChartKind = Literal[
     "boxplot",
     "table",
     "matrix",
+    "sankey",
 ]
 Grouping = Literal["stacked", "clustered"]
 SortOrder = Literal["none", "descending", "ascending"]

@@ -98,6 +98,8 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.insert_chart(self.ctx, self.frame, "table")
             elif url.Path == "InsertMatrixChart":
                 commands.insert_chart(self.ctx, self.frame, "matrix")
+            elif url.Path == "InsertSankeyChart":
+                commands.insert_chart(self.ctx, self.frame, "sankey")
             elif url.Path.startswith("ImportGanttCsv"):
                 commands.import_gantt_csv(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("ImportGanttProject"):

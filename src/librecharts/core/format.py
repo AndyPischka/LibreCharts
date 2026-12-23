@@ -101,11 +101,11 @@ def supports(state: ChartState, option: str) -> bool:
     if option == "axis":  # a scatter chart always has its axes, a Gantt chart its date scale
         if state.candlestick:  # its values have no labels: the axis always stays
             return False
-        return state.kind not in ("pie", "scatter", "gantt", "table", "matrix") and (
+        return state.kind not in ("pie", "scatter", "gantt", "table", "matrix", "sankey") and (
             state.kind != "mekko" or not state.percent
         )
     if option == "gridlines":
-        return state.kind not in ("pie", "table", "matrix") and (
+        return state.kind not in ("pie", "table", "matrix", "sankey") and (
             state.kind != "mekko" or not state.percent
         )
     if option == "series_names":
@@ -128,7 +128,7 @@ def supports(state: ChartState, option: str) -> bool:
         "axis_title",
         "category_axis_title",
     ):
-        return state.kind not in ("pie", "gantt", "table", "matrix")
+        return state.kind not in ("pie", "gantt", "table", "matrix", "sankey")
     return False
 
 

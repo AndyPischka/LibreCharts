@@ -245,6 +245,11 @@ def _v25_to_v26(raw: _Raw) -> _Raw:
     return {**raw, "candlestick": False}
 
 
+def _v26_to_v27(raw: _Raw) -> _Raw:
+    """Version 27 added Sankey charts; existing charts need no new field."""
+    return raw
+
+
 # Maps a schema version to the function that upgrades its raw JSON object to the next version.
 _MIGRATIONS: dict[int, Callable[[_Raw], _Raw]] = {
     1: _v1_to_v2,
@@ -272,6 +277,7 @@ _MIGRATIONS: dict[int, Callable[[_Raw], _Raw]] = {
     23: _v23_to_v24,
     24: _v24_to_v25,
     25: _v25_to_v26,
+    26: _v26_to_v27,
 }
 
 

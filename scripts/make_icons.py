@@ -173,6 +173,11 @@ ICONS: dict[str, Callable[[], list[Shape]]] = {
         rect(0.2, 0.5, 0.32, 0.32),
         rect(0.56, 0.5, 0.32, 0.32, LIGHT),
     ],
+    "insert_sankey": lambda: [
+        rect(0.08, 0.18, 0.1, 0.64),
+        rect(0.82, 0.3, 0.1, 0.4, LIGHT),
+        poly([(0.18, 0.24), (0.82, 0.36), (0.82, 0.56), (0.18, 0.44)], LIGHT),
+    ],
     "insert_process": lambda: [
         rect(0.04, 0.34, 0.24, 0.32),
         rect(0.38, 0.34, 0.24, 0.32, LIGHT),

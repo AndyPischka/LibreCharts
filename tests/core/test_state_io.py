@@ -571,6 +571,14 @@ def test_version_22_states_get_no_other_threshold() -> None:
     assert restored.other_threshold is None
 
 
+def test_version_26_states_need_no_new_field() -> None:
+    """Version 27 added Sankey charts; existing charts migrate unchanged."""
+    raw = valid_raw()
+    raw["v"] = 26
+    restored = from_json(json.dumps(raw))
+    assert restored.version == SCHEMA_VERSION
+
+
 def test_a_current_state_without_the_other_threshold_is_rejected() -> None:
     raw = valid_raw()
     del raw["other_threshold"]

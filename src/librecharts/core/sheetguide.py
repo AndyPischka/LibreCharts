@@ -15,6 +15,7 @@ _NAMES = 4000  # a column of names, in 1/100 mm; Calc's default is 2258
 _WIDTHS: dict[ChartKind, tuple[int, ...]] = {
     "gantt": (5000, 2500, 2500, 4000),
     "table": (_NAMES, 3500, 3500, 5000),
+    "sankey": (_NAMES, 2500),  # node names, then the flow columns
 }
 
 

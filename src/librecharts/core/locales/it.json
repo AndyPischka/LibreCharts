@@ -723,5 +723,22 @@
   "gallery_hint_concentric": "Confronta le quote di due-quattro anni o gruppi, un anello ciascuno.",
   "gallery_keywords_concentric": "ciambella, donut, anello, quota",
   "gallery_hint_candlestick": "Mostra i prezzi di apertura, massimo, minimo e chiusura per giorno o settimana.",
-  "gallery_keywords_candlestick": "borsa, azione, quotazione, OHLC, finanza"
+  "gallery_keywords_candlestick": "borsa, azione, quotazione, OHLC, finanza",
+  "sankey_shape": "The Sankey data sheet needs a square matrix: one header row and column per node.",
+  "sankey_too_many": "A Sankey chart takes at most 50 nodes and 200 flows.",
+  "sankey_headers": "Sankey headers must be non-empty and unique. {detail}",
+  "sankey_header_mismatch": "Sankey rows and columns must name the same nodes in the same order. {detail}",
+  "sankey_not_a_number": "A Sankey flow cell must be a number or empty. {detail}",
+  "sankey_negative": "A Sankey flow must not be negative. {detail}",
+  "sankey_self_link": "A Sankey node cannot flow to itself. {detail}",
+  "sankey_isolated": "The Sankey node {detail} has no flow.",
+  "sankey_cycle": "Sankey flows must not form a cycle: {detail}",
+  "sankey_empty": "A Sankey chart needs at least one flow.",
+  "sankey_too_small": "The chart area is too small for this Sankey diagram.",
+  "kind_sankey": "Sankey diagram",
+  "insert_sankey": "Sankey diagram",
+  "gallery_hint_sankey": "Shows flows between nodes as ribbons, wide by value.",
+  "gallery_keywords_sankey": "flow, energy, budget, transfer, sankey",
+  "addon_insert_sankey": "Insert Sankey diagram",
+  "guide_sankey": "A square matrix: row headers are the sources, column headers the targets, a cell the flow from its row node to its column node. Empty cells carry no flow."
 }

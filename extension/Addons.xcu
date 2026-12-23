@@ -264,11 +264,24 @@
                 </prop>
               </node>
               <node oor:name="m03_18" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Insert Sankey diagram</value>
+                  <value xml:lang="de">Sankey-Diagramm einfügen</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:InsertSankeyChart</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m03_19" oor:op="replace">
                 <prop oor:name="URL" oor:type="xs:string">
                   <value>private:separator</value>
                 </prop>
               </node>
-              <node oor:name="m03_19" oor:op="replace">
+              <node oor:name="m03_20" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Insert from template</value>
@@ -281,7 +294,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m03_20" oor:op="replace">
+              <node oor:name="m03_21" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Chart from clipboard</value>

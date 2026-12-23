@@ -1145,6 +1145,16 @@ MESSAGES: dict[str, dict[str, str]] = {
             "Spalte E eine Phase. Weitere Datumspaare ab Spalte F ergeben weitere Balken."
         ),
     },
+    "guide_sankey": {
+        "en": (
+            "A square matrix: row headers are the sources, column headers the targets, a cell "
+            "the flow from its row node to its column node. Empty cells carry no flow."
+        ),
+        "de": (
+            "Eine quadratische Matrix: Zeilenköpfe sind die Quellen, Spaltenköpfe die Ziele, "
+            "eine Zelle der Fluss vom Zeilen- zum Spaltenknoten. Leere Zellen bedeuten kein Fluss."
+        ),
+    },
     "guide_bullet": {
         "en": (
             "One row per measure: name, actual, target, maximum. A fifth column can hold a "
@@ -2440,6 +2450,70 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "The box plot data sheet has no rows.",
         "de": "Das Boxplot-Datenblatt hat keine Zeilen.",
     },
+    "sankey_shape": {
+        "en": "The Sankey data sheet needs a square matrix: one header row and column per node.",
+        "de": "Sankey braucht eine quadratische Matrix mit Kopfzeile und -spalte je Knoten.",
+    },
+    "sankey_too_many": {
+        "en": "A Sankey chart takes at most 50 nodes and 200 flows.",
+        "de": "Ein Sankey-Diagramm nimmt höchstens 50 Knoten und 200 Flüsse.",
+    },
+    "sankey_headers": {
+        "en": "Sankey headers must be non-empty and unique. {detail}",
+        "de": "Sankey-Überschriften müssen ausgefüllt und eindeutig sein. {detail}",
+    },
+    "sankey_header_mismatch": {
+        "en": "Sankey rows and columns must name the same nodes in the same order. {detail}",
+        "de": "Zeilen und Spalten müssen dieselben Knoten gleich sortiert nennen. {detail}",
+    },
+    "sankey_not_a_number": {
+        "en": "A Sankey flow cell must be a number or empty. {detail}",
+        "de": "Eine Sankey-Flusszelle muss eine Zahl oder leer sein. {detail}",
+    },
+    "sankey_negative": {
+        "en": "A Sankey flow must not be negative. {detail}",
+        "de": "Ein Sankey-Fluss darf nicht negativ sein. {detail}",
+    },
+    "sankey_self_link": {
+        "en": "A Sankey node cannot flow to itself. {detail}",
+        "de": "Ein Sankey-Knoten kann nicht zu sich selbst fließen. {detail}",
+    },
+    "sankey_isolated": {
+        "en": "The Sankey node {detail} has no flow.",
+        "de": "Der Sankey-Knoten {detail} hat keinen Fluss.",
+    },
+    "sankey_cycle": {
+        "en": "Sankey flows must not form a cycle: {detail}",
+        "de": "Sankey-Flüsse dürfen keinen Zyklus bilden: {detail}",
+    },
+    "sankey_empty": {
+        "en": "A Sankey chart needs at least one flow.",
+        "de": "Ein Sankey-Diagramm braucht mindestens einen Fluss.",
+    },
+    "sankey_too_small": {
+        "en": "The chart area is too small for this Sankey diagram.",
+        "de": "Der Diagrammbereich ist zu klein für dieses Sankey-Diagramm.",
+    },
+    "kind_sankey": {
+        "en": "Sankey diagram",
+        "de": "Sankey-Diagramm",
+    },
+    "insert_sankey": {
+        "en": "Sankey diagram",
+        "de": "Sankey-Diagramm",
+    },
+    "gallery_hint_sankey": {
+        "en": "Shows flows between nodes as ribbons, wide by value.",
+        "de": "Zeigt Flüsse zwischen Knoten als Bänder, breit nach Wert.",
+    },
+    "gallery_keywords_sankey": {
+        "en": "flow, energy, budget, transfer, sankey",
+        "de": "Fluss, Energie, Budget, Transfer, Sankey",
+    },
+    "addon_insert_sankey": {
+        "en": "Insert Sankey diagram",
+        "de": "Sankey-Diagramm einfügen",
+    },
     "trend_linear": {
         "en": "linear",
         "de": "linear",
@@ -3135,6 +3209,7 @@ ADDON_KEYS: dict[str, str] = {
     "InsertBoxplotChart": "addon_insert_boxplot",
     "InsertTableChart": "addon_insert_table",
     "InsertMatrixChart": "addon_insert_matrix",
+    "InsertSankeyChart": "addon_insert_sankey",
     "InsertIcon": "addon_insert_icon",
     "Theme": "addon_theme",
     "WorkingDays": "addon_working_days",
