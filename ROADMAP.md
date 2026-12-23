@@ -112,6 +112,11 @@ M36 to M40 are done (ADRs 0042, 0046, 0045, 0048, 0047).
 | M39 | Double-click on chart elements | A double-click edits the label, value line, axis or note under the mouse | done (ADR 0048); checks by hand open |
 | M40 | Shortcuts and chart gallery | Default shortcuts; one searchable dialog for charts and templates | done (ADR 0047); checks by hand open |
 
+### 10.0
+
+Sankey charts (M31, ADR 0052), legends (ADR 0053), secondary axis options, the reworked agenda
+(ADR 0054) and everyday comfort around the data sheet and clicks (ADR 0055).
+
 ### Research
 
 The full think-cell feature list with per-feature status and complexity estimates lives in

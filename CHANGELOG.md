@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+## [10.0.0] - 2026-12-23
+
+LibreCharts 10.0 adds Sankey charts, a legend section and secondary axis options, a much more
+capable agenda, and makes everyday work easier: the data sheet stays clear of the chart, arrows
+start where you right-click, and a sample presentation shows newcomers around.
+
 ### Added
 - **Open sample presentation** (menu and sidebar) makes a new deck with a column, a waterfall and
   a Gantt chart and an agenda, to try LibreCharts on.

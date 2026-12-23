@@ -1,17 +1,18 @@
-LibreCharts 9.0
+LibreCharts 10.0
 
-Diagramme und Daten (8.0)
-- Tachos, konzentrische Ringe, herausgezogene Kreissegmente
-- Kerzendiagramme und farbige Bereiche in Punktdiagrammen
-- Medianlinien und interpolierte Liniendiagramme
-- Kleine Mekko-Segmente zu "Sonstige" zusammengefasst
-- Textfelder, die mit einer Tabellenzelle verknüpft sind
+Diagramme
+- Sankey-Diagramme
+- Legendenbereich für jedes Diagramm, dessen Farben etwas bedeuten
+- Sekundärachse: Grenzen, Titel und eigenes Zahlenformat
 
-Bedienung (9.0)
-- Diagrammgalerie mit Suche und Vorschau
-- Tastenkürzel
-- Gegliedertes Menü, neue Seitenleiste, Meldungen in einer Infoleiste
-- Doppelklick bearbeitet das angeklickte Element
-- Neue Diagramme füllen den leeren Platzhalter; das Datenblatt erklärt sich selbst
+Agenda
+- Unterkapitel, verlinkte Seitenzahlen und ein Bearbeiten-Dialog
+- Trennfolie vor beliebiger Folie, Sprung zum Kapitel aus der Seitenleiste
 
-Behebt außerdem mehrere Abstürze beim Schließen von Präsentationen.
+Bedienung
+- Das Datenblatt öffnet unter der Präsentation
+- Doppelklick markiert die passende Zelle
+- Pfeil ab der rechtsgeklickten Säule
+- Beispielpräsentation, kürzere Werkzeugleiste und Menü
+
+Behebt außerdem Pfeilbeschriftungen, Trendlinien auf der Sekundärachse und Achsentitel.

@@ -42,11 +42,14 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
 - **UI:** English, German, French, Spanish and Italian, with a searchable **chart gallery**,
   **keyboard shortcuts**, a **sidebar** and **double-click editing** of single chart elements.
 
-**Status: 9.0 released; milestones M1 to M40 done (M31 research open); macOS CI pending.**
+**Status: 10.0 released; milestones M1 to M40 done (M31 research open); macOS CI pending.**
 Further work is listed in [ROADMAP.md](ROADMAP.md).
 
 ### Version highlights
 
+- **10.0** adds **Sankey charts**, a **legend** section, **secondary axis** options, **agenda**
+  subchapters, linked page numbers and an editing dialog, a data sheet that opens below the
+  presentation, **arrows from the right-clicked column** and a **sample presentation**.
 - **9.0** adds **chart variants** (gauges, concentric rings, broken-out pie segments, coloured
   regions behind scatter charts, candlestick charts), **linked text** fields, Mekko **Other**
   segments, **median** value lines, **interpolation** of missing values, the **chart gallery**,

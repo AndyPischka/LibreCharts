@@ -1,17 +1,18 @@
-LibreCharts 9.0
+LibreCharts 10.0
 
-Charts and data (8.0)
-- Gauges, concentric rings, broken out pie segments
-- Candlestick charts and coloured regions in scatter charts
-- Median lines and interpolated line charts
-- Small Mekko segments combined into "Other"
-- Text boxes linked to a spreadsheet cell
+Charts
+- Sankey charts
+- A legend section for every chart whose colours mean something
+- Secondary axis: limits, title and its own number format
 
-Usability (9.0)
-- Chart gallery with search and previews
-- Keyboard shortcuts
-- Grouped menu, new sidebar, messages in an info bar
-- Double-click edits the element you click
-- New charts fill the empty placeholder; the data sheet explains itself
+Agenda
+- Subchapters, linked page numbers and an editing dialog
+- Divider before any slide, jump to a chapter from the sidebar
 
-Also fixes several crashes when presentations are closed.
+Usability
+- The data sheet opens below the presentation
+- A double-click selects the matching cell
+- Arrow from the right-clicked column
+- Sample presentation, shorter toolbar and menu
+
+Also fixes arrow labels, trendlines on the secondary axis and axis titles.
