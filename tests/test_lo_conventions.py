@@ -44,6 +44,19 @@ def test_documents_are_closed_through_the_helper() -> None:
     assert offenders == []
 
 
+def test_the_close_command_goes_through_the_helper() -> None:
+    # .uno:CloseDoc dispatched over the bridge closes the frame off the main thread and takes
+    # LibreOffice down (ADR 0051); use helpers.close_from_menu(ctx, doc).
+    offenders = [
+        f"{path.name}:{number}"
+        for path in sorted(LO_TESTS.glob("*.py"))
+        if path.name != "helpers.py"
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if ".uno:CloseDoc" in line
+    ]
+    assert offenders == []
+
+
 def test_documents_for_our_code_only_are_loaded_without_a_frame() -> None:
     # Closing a document with a frame off LibreOffice's main thread crashed it on Windows (ADR
     # 0051); a hidden document is one nobody sees, so load it with closing.load. Allowed: the data

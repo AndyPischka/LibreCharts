@@ -154,6 +154,16 @@ def uno_command(ctx, doc, command, args=()):
     helper.executeDispatch(doc.getCurrentController().getFrame(), command, "", 0, args)
 
 
+def close_from_menu(ctx, doc):
+    """Close ``doc`` with ``.uno:CloseDoc``, as the user does from the menu.
+
+    The command runs on the main thread: dispatched from the test's bridge thread it closes the
+    frame beside the main thread, which takes LibreOffice down (ADR 0051).
+    """
+    assert closing.settle(ctx), "LibreOffice did not handle our releases in time"
+    on_main_thread(ctx, lambda: uno_command(ctx, doc, ".uno:CloseDoc"))
+
+
 class Skip(Exception):
     """Raised by a test that cannot run in this environment; the runner reports it as SKIP."""
 

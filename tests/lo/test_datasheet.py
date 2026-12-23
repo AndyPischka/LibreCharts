@@ -6,12 +6,12 @@ import time
 from helpers import (
     close,
     close_datasheets,
+    close_from_menu,
     datasheets,
     dispatch,
     first_page,
     new_impress,
     skip_on_headless_linux,
-    uno_command,
 )
 
 from librecharts.core.sheetguide import guide
@@ -252,7 +252,7 @@ def test_a_new_chart_opens_its_data_with_a_hint_until_that_is_closed(ctx):
         controller.removeInfobar(GUIDE_BAR)  # what its close button does
         _cell(calc, "B2").setValue(11)
         _wait_for(lambda: settings.read(settings.HIDDEN_GUIDES, (), ctx) == ("column",))
-        uno_command(ctx, calc, ".uno:CloseDoc")
+        close_from_menu(ctx, calc)
         _wait_for(lambda: datasheets(ctx) == [])
 
         dispatch(ctx, doc, "org.librecharts:InsertPieChart")  # closed without an edit after it
@@ -261,7 +261,7 @@ def test_a_new_chart_opens_its_data_with_a_hint_until_that_is_closed(ctx):
         pie = calc.getCurrentController()
         _wait_for(lambda: pie.hasInfobar(GUIDE_BAR), 10)
         pie.removeInfobar(GUIDE_BAR)
-        uno_command(ctx, calc, ".uno:CloseDoc")
+        close_from_menu(ctx, calc)
         _wait_for(lambda: datasheets(ctx) == [])
         assert settings.read(settings.HIDDEN_GUIDES, (), ctx) == ("column", "pie")
     finally:

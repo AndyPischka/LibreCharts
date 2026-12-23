@@ -117,7 +117,8 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
 - Impress never calls `disposing` of selection listeners and key handlers. Do not rely on it.
 - In `tests/lo`, close documents with `helpers.close(ctx, doc)`, never `doc.close(True)`: releases of
   proxies are not in order with our calls, and a close from the test runs beside the main thread
-  (ADR 0050; enforced by `tests/test_lo_conventions.py`).
+  (ADR 0050; enforced by `tests/test_lo_conventions.py`). To close like the user does, use
+  `helpers.close_from_menu`: `.uno:CloseDoc` over the bridge crashes LibreOffice (ADR 0051).
 - Text written over a shape's text loses its character formatting, is not recorded for undo, and is
   discarded while the user edits that text. Use `textlinks.apply` / `set_text`.
 - Delete a placeholder with `.uno:Delete` (select it first, after `ui.end_text_editing`), never with
