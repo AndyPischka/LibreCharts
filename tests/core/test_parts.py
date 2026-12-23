@@ -16,6 +16,7 @@ from librecharts.core.primitives import (
     Line,
     Marker,
     Part,
+    Polygon,
     Polyline,
     Primitive,
     Rect,
@@ -32,7 +33,8 @@ def _layout(state: ChartState) -> tuple[Primitive, ...]:
 
 
 def _parts(primitives: tuple[Primitive, ...]) -> set[Part]:
-    return {p.part for p in primitives if isinstance(p, (Rect, Line, Text, Polyline)) and p.part}
+    tagged = (Rect, Line, Text, Polyline, Polygon)
+    return {p.part for p in primitives if isinstance(p, tagged) and p.part}
 
 
 def _commands(state: ChartState) -> set[str]:
@@ -174,6 +176,21 @@ def test_commands_of_the_parts() -> None:
     for kind, command in expected.items():
         line = Line(0, 0, 1, 0, "annotation", part=Part(kind, 3))  # pyright: ignore[reportArgumentType]
         assert parts.command_for(state, line) == command
+
+
+def test_a_tagged_polygon_is_hit_and_opens_its_part_command() -> None:
+    """ADR 0052: ribbons are polygons with a part; a click on one must reach its command."""
+    state = SAMPLES["column"]()
+    ribbon = Polygon(
+        ((0, 0), (1000, 0), (1000, 500), (0, 500)), 0, transparency=45, part=Part("note", 3)
+    )
+    primitives: tuple[Primitive, ...] = (ribbon,)
+
+    found = hit.at(primitives, 500, 250, 0, FONT)
+
+    assert found == 0
+    assert parts.command_for(state, primitives[found]) == "EditNote?index=3"
+    assert parts.command_for(state, replace(ribbon, part=None)) == "EditData"
 
 
 def test_a_column_is_found_beside_its_value() -> None:

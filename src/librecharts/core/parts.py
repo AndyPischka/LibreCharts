@@ -12,7 +12,7 @@ from urllib.parse import urlencode
 from librecharts.core import format as formats
 from librecharts.core import labels
 from librecharts.core.model import ChartState
-from librecharts.core.primitives import Line, Polyline, Primitive, Rect, Text
+from librecharts.core.primitives import Line, Polygon, Polyline, Primitive, Rect, Text
 
 EDIT_DATA = "EditData"
 _INDEXED = {
@@ -27,7 +27,7 @@ _INDEXED = {
 def command_for(state: ChartState, primitive: Primitive | None) -> str:
     """The ``org.librecharts:`` command (without the scheme) for a double-click on ``primitive``
     of the chart ``state``; ``None`` is a click on nothing."""
-    part = primitive.part if isinstance(primitive, (Rect, Line, Text, Polyline)) else None
+    part = primitive.part if isinstance(primitive, (Rect, Line, Text, Polyline, Polygon)) else None
     if part is not None:
         if part.kind == "axis_break":
             return "EditAxisBreak"
