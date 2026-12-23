@@ -11,6 +11,7 @@ from librecharts.core.datasheet import (
     sample_gantt_state,
     sample_mekko_state,
     sample_pie_state,
+    sample_sankey_state,
     sample_scatter_state,
     sample_state,
     sample_waterfall_state,
@@ -62,6 +63,21 @@ def test_a_waterfall_lists_its_steps_with_signs_and_totals() -> None:
     assert "+" in text
     assert "-" in text
     assert " = " in text
+
+
+def test_a_sankey_chart_lists_its_flows_from_source_to_target() -> None:
+    text = alttext.description(sample_sankey_state())
+    assert text.startswith("Sankey diagram with 5 nodes and 5 flows. ")
+    assert "Coal → Electricity = 30" in text
+    assert "Households → Losses = 10" in text
+
+
+def test_a_sankey_chart_with_a_malformed_matrix_says_it_has_no_data() -> None:
+    state = sample_sankey_state()
+    cells = [list(row) for row in state.cells]
+    cells[1][1] = "5"  # B2, the diagonal: a self link
+    broken = replace(state, cells=tuple(tuple(row) for row in cells))
+    assert alttext.description(broken) == "Sankey diagram without data."
 
 
 def test_a_scatter_chart_lists_its_points() -> None:

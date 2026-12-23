@@ -14,6 +14,8 @@ from librecharts.core.layout.scatter import scatter_axes
 from librecharts.core.mekko import display as display_mekko
 from librecharts.core.messages import text
 from librecharts.core.model import ChartState, Format
+from librecharts.core.sankey import SankeyError
+from librecharts.core.sankey import parse as parse_sankey
 from librecharts.core.scatter import parse_scatter
 from librecharts.core.timescale import format_date
 from librecharts.core.waterfall import parse_waterfall
@@ -62,6 +64,8 @@ def description(state: ChartState) -> str:
     elif state.kind == "mekko":
         # what you see: the displayed series, with small ones combined into *Other* (M34)
         lines = _series(display_mekko(state)[0].data, state, kind)
+    elif state.kind == "sankey":
+        lines = _sankey(state, kind)
     else:
         lines = _series(parse(state), state, kind)
     if lines is None:
@@ -104,6 +108,34 @@ def _series(data: ChartData, state: ChartState, kind: str) -> list[str] | None:
             for category, value in zip(data.categories, series.values, strict=True)
         )
         lines.append(f"{series.name}: {values}.")
+    return lines
+
+
+def _sankey(state: ChartState, kind: str) -> list[str] | None:
+    """The flows of a Sankey chart, one part per flow from its source to its target (ADR 0052).
+
+    A malformed matrix has no drawable flows; the description then says there is no data, like
+    every other kind whose data cannot be read.
+    """
+    try:
+        data = parse_sankey(state)
+    except SankeyError:
+        return None
+    fmt = state.format
+    lines = [
+        text(
+            "alt_sankey",
+            fmt.language,
+            kind=kind,
+            nodes=str(len(data.nodes)),
+            flows=str(len(data.flows)),
+        )
+    ]
+    parts = [
+        f"{data.nodes[flow.source]} → {data.nodes[flow.target]} = {format_value(flow.value, fmt)}"
+        for flow in data.flows
+    ]
+    lines.append(", ".join(parts) + ".")
     return lines
 
 

@@ -118,15 +118,40 @@ def test_closing_the_presentation_closes_its_datasheet(ctx):
     _wait_for(lambda: datasheets(ctx) == [])
 
 
-KINDS = [
-    *("Column", "Bar", "Line", "Area", "Waterfall", "Mekko", "Pie", "Scatter"),
-    *("Butterfly", "Gantt", "Dumbbell", "Bullet", "Funnel", "Boxplot", "Table", "Matrix"),
-]
+KINDS = {
+    **dict.fromkeys(
+        (
+            "Column",
+            "Bar",
+            "Line",
+            "Area",
+            "Waterfall",
+            "Mekko",
+            "Pie",
+            "Scatter",
+            "Butterfly",
+            "Gantt",
+            "Dumbbell",
+            "Bullet",
+            "Funnel",
+            "Boxplot",
+            "Table",
+            "Matrix",
+        ),
+        "B2",
+    ),
+    "Sankey": "C2",  # B2 is the diagonal of the matrix: a self link, which is refused
+}
+
+
+def _grid(name):
+    """The zero-based (row, column) of a cell name like ``C2``."""
+    return int(name[1:]) - 1, ord(name[0]) - ord("A")
 
 
 def test_every_kind_reads_back_what_its_data_sheet_shows(ctx):
     """The guidance must not change the data: a formatted cell range would count as used."""
-    for kind in KINDS:
+    for kind, name in KINDS.items():
         doc = new_impress(ctx)
         try:
             dispatch(ctx, doc, f"org.librecharts:Insert{kind}Chart")
@@ -135,12 +160,19 @@ def test_every_kind_reads_back_what_its_data_sheet_shows(ctx):
             (calc,) = datasheets(ctx)
             _, chart_id = store.find_charts(first_page(doc))[0]
             before = _state(doc, chart_id)
-            cell = _cell(calc, "B2")
+            cell = _cell(calc, name)
             original = cell.getFormula()
+            row, column = _grid(name)
             cell.setFormula("123")
-            _wait_for(lambda d=doc, c=chart_id: _state(d, c).cells[1][1] == "123")
+            _wait_for(
+                lambda d=doc, c=chart_id, r=row, col=column: _state(d, c).cells[r][col] == "123"
+            )
             cell.setFormula(original)
-            _wait_for(lambda d=doc, c=chart_id, o=original: _state(d, c).cells[1][1] == o)
+            _wait_for(
+                lambda d=doc, c=chart_id, r=row, col=column, o=original: (
+                    _state(d, c).cells[r][col] == o
+                )
+            )
             after = _state(doc, chart_id)
             assert after.cells == before.cells, (kind, after.cells, before.cells)
             # A year as a name is text in the sample and a number once it is read back.

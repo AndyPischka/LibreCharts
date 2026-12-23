@@ -48,6 +48,7 @@
   "alt_range": "{start} bis {end}",
   "alt_region": "Bereich \"{name}\": x von {x1} bis {x2}, y von {y1} bis {y2}.",
   "alt_rows": "{kind} mit {count} Zeilen.",
+  "alt_sankey": "{kind} mit {nodes} Knoten und {flows} Flüssen.",
   "alt_shape": "Form: {kind}",
   "alt_size": "Größe {size}",
   "alt_source": "Quelle: {source}.",

@@ -2318,6 +2318,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "{kind} with {count} rows.",
         "de": "{kind} mit {count} Zeilen.",
     },
+    "alt_sankey": {
+        "en": "{kind} with {nodes} nodes and {flows} flows.",
+        "de": "{kind} mit {nodes} Knoten und {flows} Flüssen.",
+    },
     "alt_size": {
         "en": "size {size}",
         "de": "Größe {size}",

@@ -740,5 +740,6 @@
   "gallery_hint_sankey": "Shows flows between nodes as ribbons, wide by value.",
   "gallery_keywords_sankey": "flow, energy, budget, transfer, sankey",
   "addon_insert_sankey": "Insert Sankey diagram",
-  "guide_sankey": "A square matrix: row headers are the sources, column headers the targets, a cell the flow from its row node to its column node. Empty cells carry no flow."
+  "guide_sankey": "A square matrix: row headers are the sources, column headers the targets, a cell the flow from its row node to its column node. Empty cells carry no flow.",
+  "alt_sankey": "{kind} with {nodes} nodes and {flows} flows."
 }

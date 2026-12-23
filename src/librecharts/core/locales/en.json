@@ -48,6 +48,7 @@
   "alt_range": "{start} to {end}",
   "alt_region": "Region \"{name}\": x from {x1} to {x2}, y from {y1} to {y2}.",
   "alt_rows": "{kind} with {count} rows.",
+  "alt_sankey": "{kind} with {nodes} nodes and {flows} flows.",
   "alt_shape": "Shape: {kind}",
   "alt_size": "size {size}",
   "alt_source": "Source: {source}.",

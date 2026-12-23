@@ -11,16 +11,19 @@ from __future__ import annotations
 
 import secrets
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from typing import Any
+
+import uno
 
 from librecharts.core import alttext, samescale
 from librecharts.core.layout.chart import layout_chart
 from librecharts.core.model import ChartState
 from librecharts.core.primitives import Primitive
+from librecharts.core.sankey import SankeyError
 from librecharts.core.state_io import StateError
-from librecharts.lo import render, scheme, store, undo
+from librecharts.lo import render, scheme, store, ui, undo
 
 
 class SameScaleError(ValueError):
@@ -116,12 +119,29 @@ def _store_and_draw(doc: Any, updates: dict[str, ChartState]) -> None:
                     chart.height,
                     length,
                 )
+            except SankeyError as error:
+                # The raw edit stays stored for correction; say why the chart did not change
+                # (ADR 0052). Other layout errors (a chart too small) stay silent.
+                _show_sankey_error(doc, error)
+                continue
             except ValueError:
                 continue
             render.rerender(doc, chart.group, primitives, scheme.look(doc, chart.state))
             render.describe(
                 chart.group, alttext.title(chart.state), alttext.description(chart.state)
             )
+
+
+def _show_sankey_error(doc: Any, error: SankeyError) -> None:
+    """Show a Sankey validation error in an info bar of the chart's document.
+
+    Where the document has no controller (a hidden document a script works on) there is no window
+    to show the bar on, and the message is dropped; the raw edit stays stored either way.
+    """
+    with suppress(Exception):
+        ctx = uno.getComponentContext()
+        frame = doc.getCurrentController().getFrame()
+        ui.show_info(ctx, frame, error.message(ui.ui_locale(ctx)))
 
 
 def group_length_per_unit(doc: Any, chart_id: str, state: ChartState) -> float | None:

@@ -5,6 +5,7 @@ from librecharts.core.datasheet import (
     sample_area_state,
     sample_line_state,
     sample_mekko_state,
+    sample_sankey_state,
     sample_state,
     sample_waterfall_state,
     state_from_table,
@@ -27,6 +28,12 @@ def test_percent_charts_have_no_comparable_scale() -> None:
     assert samescale.orientation(replace(sample_state(), percent=True)) is None
     assert samescale.orientation(replace(sample_area_state(), percent=True)) is None
     assert not samescale.joinable(sample_mekko_state())
+
+
+def test_a_sankey_chart_has_no_comparable_scale() -> None:
+    # Agreed for version 1: same-scale groups exclude Sankey (milestone plan, ADR 0052).
+    assert not samescale.joinable(sample_sankey_state())
+    assert not samescale.can_join([sample_sankey_state(), sample_state()])
 
 
 def test_charts_of_one_orientation_can_join() -> None:

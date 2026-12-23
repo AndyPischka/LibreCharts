@@ -202,3 +202,14 @@ def test_the_measured_view_is_one_series_of_node_totals() -> None:
         ("Coal", "Electricity", "Industry", "Households", "Losses"),
         (Series("Total", (30.0, 30.0, 20.0, 10.0, 30.0)),),
     )
+
+
+def test_the_deck_specification_round_trips_the_matrix() -> None:
+    from librecharts.core import deck, deck_export
+
+    state = _state(VALID)
+    entry = deck_export.state_to_entry("flows", state)
+    spec = deck.chart_spec(entry)
+    assert spec.state.kind == "sankey"
+    assert spec.state.cells == state.cells
+    assert parse(spec.state) == parse(state)
