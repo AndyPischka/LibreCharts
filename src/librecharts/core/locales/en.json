@@ -33,6 +33,7 @@
   "agenda_new_chapter": "New chapter",
   "agenda_on_agenda_slide": "A chapter starts on a content slide. Select the first slide of the chapter.",
   "agenda_placeholder": "Chapter {number}",
+  "agenda_slide_kept": "Divider slides of deleted chapters that hold your own content stay as normal slides: {count}.",
   "agenda_title": "Agenda",
   "alt_axis": "Axis title: {title}.",
   "alt_check_cross": "Check mark: no",

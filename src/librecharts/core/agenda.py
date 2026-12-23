@@ -20,11 +20,12 @@ and carries it out.
 
 from __future__ import annotations
 
+import difflib
 import json
 import re
 import uuid
 from bisect import bisect_left
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import cast
 
@@ -36,6 +37,7 @@ AGENDA_VERSION = 1
 PLACEHOLDERS = 3  # chapters of a new agenda
 MUTED_SHARE = 0.5  # how far the other chapters on a divider fade towards the background
 MIN_CONTRAST = 3.0  # WCAG contrast ratio for large text; a weaker palette colour is no accent
+RENAMED = 0.6  # similarity of two titles that makes one a rename of the other, wherever it is
 
 _ID = re.compile(r"[0-9a-f]{12}")
 _DIVIDER = re.compile(re.escape(MAIN_NAME) + r":(?P<id>[0-9a-f]{12})")
@@ -126,23 +128,56 @@ def parse_titles(text: str) -> tuple[str, ...]:
 def reconcile(agenda: Agenda, titles: Sequence[str], make_id: Callable[[], str] = new_id) -> Agenda:
     """The chapters after the main slide's list was edited to ``titles``.
 
-    A title that is still there keeps its chapter, also if it moved. The other titles take over
-    the remaining chapters in order (renamed ones), further titles become new chapters, and
+    A title that is still there keeps its chapter, also if it moved. A new title is a renamed
+    chapter only if it stands between the same kept chapters as that one, or reads much like it;
+    where several could be it, the most similar one wins. Other titles are new chapters, and
     chapters left over were deleted.
     """
-    unused = list(agenda.chapters)
-    kept: list[Chapter | None] = []
-    for title in titles:
-        chapter = next((c for c in unused if c.title == title), None)
-        if chapter is not None:
-            unused.remove(chapter)
-        kept.append(chapter)
-    chapters: list[Chapter] = []
-    for title, chapter in zip(titles, kept, strict=True):
-        if chapter is None:
-            chapter = Chapter(unused.pop(0).id if unused else make_id(), title)
-        chapters.append(chapter)
-    return Agenda(tuple(chapters))
+    matched = _match(agenda.chapters, titles)
+    return Agenda(
+        tuple(
+            Chapter(agenda.chapters[matched[j]].id if j in matched else make_id(), title)
+            for j, title in enumerate(titles)
+        )
+    )
+
+
+def _match(chapters: Sequence[Chapter], titles: Sequence[str]) -> dict[int, int]:
+    """The index in ``chapters`` of every title (by its index) that keeps a chapter."""
+    matched: dict[int, int] = {}
+    free = list(range(len(chapters)))
+    for j, title in enumerate(titles):
+        found = next((i for i in free if chapters[i].title == title), None)
+        if found is not None:
+            matched[j] = found
+            free.remove(found)
+    kept = set(matched.values())
+    new_anchors = [chapters[matched[j]].id if j in matched else None for j in range(len(titles))]
+    old_anchors = [c.id if i in kept else None for i, c in enumerate(chapters)]
+    candidates: list[tuple[bool, float, int, int, int]] = []
+    for j, title in enumerate(titles):
+        if j in matched:
+            continue
+        for i in free:
+            elsewhere = _gap(new_anchors, j) != _gap(old_anchors, i)
+            likeness = difflib.SequenceMatcher(
+                None, chapters[i].title.casefold(), title.casefold()
+            ).ratio()
+            if not elsewhere or likeness >= RENAMED:
+                candidates.append((elsewhere, -likeness, abs(i - j), j, i))
+    taken: set[int] = set()
+    for _, _, _, j, i in sorted(candidates):
+        if j not in matched and i not in taken:
+            matched[j] = i
+            taken.add(i)
+    return matched
+
+
+def _gap(anchors: Sequence[str | None], index: int) -> tuple[str | None, str | None]:
+    """The kept chapters before and after ``index``."""
+    before = next((a for a in reversed(anchors[:index]) if a is not None), None)
+    after = next((a for a in anchors[index + 1 :] if a is not None), None)
+    return before, after
 
 
 def insert_agenda(
@@ -166,16 +201,19 @@ def update(
     titles: Sequence[str],
     slides: Sequence[Slide],
     make_id: Callable[[], str] = new_id,
+    keep: Collection[str] = (),
 ) -> Outcome:
     """The command "Update agenda": the chapters of ``titles``; the dividers of deleted chapters go.
 
-    Dividers of chapters the stored agenda does not know (e.g. it was lost) stay as they are.
+    A deleted divider in ``keep`` (the user put something on it) stays as a normal slide: it is no
+    agenda slide any more, and no slide moves up for it. Dividers of chapters the stored agenda
+    does not know (e.g. it was lost) stay as they are.
     """
     if not titles:
         raise AgendaError("an agenda needs at least one chapter")
     updated = reconcile(agenda, titles, make_id)
     deleted = set(agenda.ids()) - set(updated.ids())
-    return Outcome(updated, _without(slides, deleted))
+    return Outcome(updated, _without(slides, deleted, keep))
 
 
 def start_chapter(
@@ -185,6 +223,7 @@ def start_chapter(
     index: int,
     title: str,
     make_id: Callable[[], str] = new_id,
+    keep: Collection[str] = (),
 ) -> tuple[Outcome, str]:
     """The command "Start chapter here" on the slide at page ``index``, which is no agenda slide:
     the update, then a divider before that slide. Returns the outcome and the divider's chapter.
@@ -192,9 +231,10 @@ def start_chapter(
     The divider starts the chapter after the one of the previous divider (the first, if there is
     none). If that chapter has a divider already, a new chapter ``title`` is inserted there.
     """
-    updated = update(agenda, titles, slides, make_id)
+    updated = update(agenda, titles, slides, make_id, keep)
     roles = {slide.role for slide in updated.slides}
-    at = index - sum(1 for s in slides if s.role not in roles and s.index < index)
+    removed = (s for s in slides if s.role not in roles and s.role not in keep)
+    at = index - sum(1 for s in removed if s.index < index)
     if at < 1:
         raise AgendaError("a chapter cannot start on the first slide")
     ids = updated.agenda.ids()
@@ -275,9 +315,10 @@ def _with(slides: Sequence[Slide], new: Slide) -> tuple[Slide, ...]:
     return tuple(sorted((*moved, new), key=lambda s: s.index))
 
 
-def _without(slides: Sequence[Slide], roles: set[str]) -> tuple[Slide, ...]:
-    """``slides`` after removing the slides of ``roles``: the slides after them move up."""
-    removed = sorted(s.index for s in slides if s.role in roles)
+def _without(slides: Sequence[Slide], roles: set[str], keep: Collection[str]) -> tuple[Slide, ...]:
+    """The agenda slides without those of ``roles``; the slides after a removed one move up,
+    which the ones in ``keep`` are not."""
+    removed = sorted(s.index for s in slides if s.role in roles and s.role not in keep)
     return tuple(
         Slide(s.index - bisect_left(removed, s.index), s.role)
         for s in sorted(slides, key=lambda s: s.index)

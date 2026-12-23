@@ -22,6 +22,7 @@
   "agenda_new_chapter": "Nouveau chapitre",
   "agenda_on_agenda_slide": "Un chapitre commence sur une diapositive de contenu. Sélectionnez la première diapositive du chapitre.",
   "agenda_placeholder": "Chapitre {number}",
+  "agenda_slide_kept": "Les diapositives intercalaires de chapitres supprimés qui contiennent vos propres éléments restent des diapositives normales : {count}.",
   "agenda_title": "Agenda",
   "alt_empty": "aucune valeur",
   "alt_milestone": "jalon le {date}",

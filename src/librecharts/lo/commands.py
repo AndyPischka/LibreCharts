@@ -333,14 +333,18 @@ def update_agenda(ctx: Any, frame: Any) -> None:
     _agenda(ctx, frame, lambda doc, _controller, locale: lo_agenda.update(doc, locale))
 
 
-def _agenda(ctx: Any, frame: Any, command: Callable[[Any, Any, str], None]) -> None:
-    """Run an agenda command on the presentation of ``frame``; tell the user if it cannot run."""
+def _agenda(ctx: Any, frame: Any, command: Callable[[Any, Any, str], int | None]) -> None:
+    """Run an agenda command on the presentation of ``frame``; tell the user if it cannot run, or
+    how many dividers stayed as normal slides."""
     controller = frame.getController()
     locale = ui.ui_locale(ctx)
     try:
-        command(controller.getModel(), controller, locale)
+        kept = command(controller.getModel(), controller, locale)
     except lo_agenda.Refused as refused:
         ui.show_info(ctx, frame, text(refused.key, locale))
+        return
+    if kept:
+        ui.show_info(ctx, frame, text("agenda_slide_kept", locale, count=str(kept)))
 
 
 def edit_data(ctx: Any, frame: Any) -> None:

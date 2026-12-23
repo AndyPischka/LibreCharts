@@ -1,6 +1,7 @@
 # pyright: reportMissingImports=false, reportMissingModuleSource=false
 """The agenda in a real LibreOffice: main slide, dividers, update and undo (ADR 0022)."""
 
+import uno
 from helpers import close, dispatch, new_impress, save_and_reload, uno_command
 
 from librecharts.core import agenda as core
@@ -53,6 +54,19 @@ def _outline(doc):
                 entry = shape.String
         outline.append(entry)
     return outline
+
+
+def _page_shapes(page):
+    return [page.getByIndex(i) for i in range(page.getCount())]
+
+
+def _shapes(doc):
+    pages = doc.getDrawPages()
+    return [s for i in range(pages.getCount()) for s in _page_shapes(pages.getByIndex(i))]
+
+
+def _first_paragraph(shape):
+    return shape.getText().createEnumeration().nextElement()
 
 
 def _list(doc, role=core.MAIN):
@@ -213,6 +227,61 @@ def test_update_follows_the_edited_main_list_in_one_undo_step(ctx):
         assert "Slide 4" in _outline(doc)
         assert _outline(doc)[5] == "Slide 4"
         assert _titles(doc) == ("Intro", third)
+    finally:
+        close(ctx, doc)
+
+
+def test_update_keeps_the_formatting_of_the_main_list_and_the_dividers_take_it(ctx):
+    doc = _with_two_chapters(ctx)
+    try:
+        shape = _list(doc)
+        cursor = shape.getText().createTextCursorByRange(_first_paragraph(shape))
+        cursor.CharColor = 0x0000AA
+        cursor.CharPosture = uno.Enum("com.sun.star.awt.FontSlant", "ITALIC")
+        cursor.ParaBottomMargin = 800
+        titles = _titles(doc)
+
+        dispatch(ctx, doc, UPDATE)
+
+        paragraph = _first_paragraph(_list(doc))
+        portion = paragraph.createEnumeration().nextElement()
+        assert (portion.CharColor, portion.CharPosture.value) == (0x0000AA, "ITALIC")
+        assert paragraph.ParaBottomMargin == 800
+        assert _titles(doc) == titles
+        assert _list(doc).TextFitToSize.value == "AUTOFIT"
+        divider = next(s for s in _shapes(doc) if core.role(s.Name) not in (None, core.MAIN))
+        muted = style.mix(0x0000AA, style.WHITE, core.MUTED_SHARE)
+        assert muted in [color for _, _, color in _paragraphs(divider)]
+        assert _first_paragraph(divider).ParaBottomMargin == 800
+    finally:
+        close(ctx, doc)
+
+
+def test_a_divider_with_own_content_stays_when_its_chapter_goes(ctx):
+    doc = _with_two_chapters(ctx)
+    try:
+        divider = doc.getDrawPages().getByIndex(5)  # the second chapter's divider
+        box = doc.createInstance("com.sun.star.drawing.TextShape")
+        divider.add(box)
+        box.String = "Own note"
+        first, _, third = _titles(doc)
+        _list(doc).String = f"{first}\n{third}"
+
+        dispatch(ctx, doc, UPDATE)
+
+        pages = doc.getDrawPages()
+        assert pages.getCount() == 8  # nothing removed
+        assert [s.String for s in _page_shapes(pages.getByIndex(5))].count("Own note") == 1
+        assert not any(core.role(s.Name) for s in _page_shapes(pages.getByIndex(5)))
+
+        uno_command(ctx, doc, ".uno:Undo")
+        assert doc.getDrawPages().getCount() == 8
+        restored = _page_shapes(doc.getDrawPages().getByIndex(5))
+        assert any(core.role(s.Name) for s in restored)
+        assert "Own note" in [s.String for s in restored]
+
+        uno_command(ctx, doc, ".uno:Redo")
+        assert not any(core.role(s.Name) for s in _page_shapes(doc.getDrawPages().getByIndex(5)))
     finally:
         close(ctx, doc)
 

@@ -1417,6 +1417,16 @@ MESSAGES: dict[str, dict[str, str]] = {
             "Ein Kapitel beginnt auf einer Inhaltsfolie. Bitte die erste Folie des Kapitels wählen."
         ),
     },
+    "agenda_slide_kept": {
+        "en": (
+            "Divider slides of deleted chapters that hold your own content stay as normal "
+            "slides: {count}."
+        ),
+        "de": (
+            "Trennfolien gelöschter Kapitel mit eigenem Inhalt bleiben als normale Folien "
+            "erhalten: {count}."
+        ),
+    },
     "agenda_first_slide": {
         "en": "A chapter cannot start on the first slide.",
         "de": "Ein Kapitel kann nicht auf der ersten Folie beginnen.",

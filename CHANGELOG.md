@@ -32,6 +32,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   broke into short pieces.
 - The KPI names of a bullet chart show again with the value axis off (the default), and long names
   no longer wrap into the narrow axis band.
+- *Update agenda* no longer gives a divider to the wrong chapter after deleting one and adding
+  another, or inserting one above a renamed one.
+- Deleting a chapter keeps a divider on which you put something (shapes or speaker notes) as a
+  normal slide.
+- The formatting you give the agenda list stays, and the dividers take its font and colour. A new
+  agenda uses the text font and colour of the slide master, and long lists shrink to fit.
 
 ## [9.0.0] - 2026-12-21
 

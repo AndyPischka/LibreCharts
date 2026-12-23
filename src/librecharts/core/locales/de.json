@@ -33,6 +33,7 @@
   "agenda_new_chapter": "Neues Kapitel",
   "agenda_on_agenda_slide": "Ein Kapitel beginnt auf einer Inhaltsfolie. Bitte die erste Folie des Kapitels wählen.",
   "agenda_placeholder": "Kapitel {number}",
+  "agenda_slide_kept": "Trennfolien gelöschter Kapitel mit eigenem Inhalt bleiben als normale Folien erhalten: {count}.",
   "agenda_title": "Agenda",
   "alt_axis": "Achsentitel: {title}.",
   "alt_check_cross": "Kreuz: nein",

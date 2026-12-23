@@ -235,3 +235,39 @@ def test_json_round_trip() -> None:
 def test_malformed_agendas_are_rejected(text: str, message: str) -> None:
     with pytest.raises(AgendaError, match=message):
         agenda.from_json(text)
+
+
+@pytest.mark.parametrize(
+    ("titles", "expected"),
+    [
+        # one chapter deleted, another appended: the new one takes over no divider
+        (["Intro", "Plan", "Outlook"], (A, C, "x")),
+        # inserted above a renamed one: the rename is the title that reads like it
+        (["Preface", "Introduction", "Market", "Plan"], ("x", A, B, C)),
+        # renamed in place, however different
+        (["Intro", "Competition", "Plan"], (A, B, C)),
+        # moved and renamed: recognised by its likeness
+        (["Markets", "Intro", "Plan"], (B, A, C)),
+        # one deleted next to a renamed one: the likeness decides which was renamed
+        (["Intro", "Plans"], (A, C)),
+    ],
+)
+def test_a_rename_is_told_from_a_delete_and_an_insert(
+    titles: list[str], expected: tuple[str, ...]
+) -> None:
+    result = agenda.reconcile(ABC, titles, ids("x"))
+    assert result.ids() == tuple(i if len(i) == 12 else i.ljust(12, "0") for i in expected)
+
+
+def test_a_kept_divider_leaves_the_agenda_without_moving_slides() -> None:
+    slides = (Slide(1, MAIN), Slide(2, A), Slide(4, B), Slide(6, C))
+    outcome = agenda.update(ABC, ["Intro", "Plan"], slides, keep={B})
+    assert outcome.slides == (Slide(1, MAIN), Slide(2, A), Slide(6, C))
+
+
+def test_a_chapter_starts_at_the_right_place_after_a_kept_divider() -> None:
+    slides = (Slide(1, MAIN), Slide(2, A), Slide(4, B))
+    outcome, chapter = agenda.start_chapter(
+        ABC, ["Intro", "Plan"], slides, 6, "New", ids("x"), keep={B}
+    )
+    assert Slide(6, chapter) in outcome.slides
