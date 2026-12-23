@@ -203,7 +203,8 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
             element_selected=bool(lo_elements.selected_elements(controller)),
             shapes_selected=len(arrange.selected_shapes(controller)),
             has_agenda=agenda.stored(doc),
-            chapters=agenda.chapters(doc),
+            # reads every slide: only for the panel that shows them
+            chapters=agenda.chapters(doc) if self.part == PRESENTATION else (),
             templates=tuple(t.name for t, _path in templates.list_templates(self.ctx)),
             simulation=scheme.simulation(doc),
             text_selected=len(texts) == 1,
