@@ -23,8 +23,11 @@ from librecharts.core.datasheet import (
     sample_pie_state,
     sample_sankey_state,
     sample_scatter_state,
+    sample_state,
 )
-from librecharts.core.model import Annotation
+from librecharts.core.layout.chart import layout_chart
+from librecharts.core.model import Annotation, Format
+from librecharts.core.primitives import Text
 
 YEARS = ChartData(
     ("2020", "2021", "2025"),
@@ -335,3 +338,13 @@ def test_a_sankey_chart_measures_its_node_totals() -> None:
     assert label(Annotation("difference", 0, 2, label="absolute"), view) == "-10"
     assert not drawable(Annotation("cagr", 0, 1), view, "sankey")
     assert not drawable(Annotation("difference", 0, 99), view, "sankey")
+
+
+def test_arrow_labels_use_the_decimal_separator_of_the_chart() -> None:
+    state = replace(
+        sample_state(),
+        format=Format(separator=","),
+        annotations=(Annotation("cagr", 0, 2),),
+    )
+    texts = [p.text for p in layout_chart(state, 20000, 12000) if isinstance(p, Text)]
+    assert "CAGR +13,4%" in texts

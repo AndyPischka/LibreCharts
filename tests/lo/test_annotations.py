@@ -11,6 +11,7 @@ from helpers import (
     dispatch,
     first_page,
     new_impress,
+    point_decimals,
     save_and_reload,
     set_chart_state,
     uno_command,
@@ -42,7 +43,7 @@ def _annotations(doc, chart_id):
 
 def _labels(group):
     # PPTX import turns text boxes into custom shapes, so do not filter by shape type.
-    return [group.getByIndex(i).String for i in range(group.getCount())]
+    return [point_decimals(group.getByIndex(i).String) for i in range(group.getCount())]
 
 
 def _arrowheads(group):

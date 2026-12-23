@@ -11,6 +11,7 @@ from helpers import (
     dispatch,
     first_page,
     new_impress,
+    point_decimals,
     save_and_reload,
     uno_command,
     without_format,
@@ -41,7 +42,7 @@ def _texts(group):
         child = group.getByIndex(i)
         if child.ShapeType == "com.sun.star.drawing.TextShape":
             texts.append(child.String)
-    return texts
+    return [point_decimals(label) for label in texts]
 
 
 def _bar_widths(group):
@@ -196,7 +197,9 @@ def test_a_mekko_arrow_survives_odp_and_pptx(ctx):
                 annotations = _state(reloaded, chart_id).annotations
                 assert [a.kind for a in annotations] == ["difference"], fmt
                 # PPTX import turns text boxes into custom shapes: do not filter by shape type.
-                labels = [group.getByIndex(i).String for i in range(group.getCount())]
+                labels = [
+                    point_decimals(group.getByIndex(i).String) for i in range(group.getCount())
+                ]
                 assert "-55.6%" in labels, fmt
             finally:
                 close(ctx, reloaded)

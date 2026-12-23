@@ -51,6 +51,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - A scatter chart's group legend can be hidden like any other (existing charts keep it).
 
 ### Fixed
+- **Arrow labels** use the chart's decimal separator: a German chart reads `+13,4%`, not `+13.4%`.
 - A trendline of a series on the secondary axis follows that axis; it was drawn on the left scale.
 - Value-axis titles (and the y title of a matrix) read bottom to top. They were never turned and
   broke into short pieces.

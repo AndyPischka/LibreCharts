@@ -238,7 +238,7 @@ def layout_line(
                 _anchor(data, centre, y, fold, arrow.start, arrow.series),
                 _anchor(data, centre, y, fold, arrow.end, arrow.series),
                 line_y,
-                notes.label(arrow, data),
+                notes.label(arrow, data, separator=fmt.separator),
             )
         )
     for lane, arrow in enumerate(plot.levels):
@@ -248,7 +248,7 @@ def layout_line(
                 _level(data, centre, y, fold, arrow.start, arrow.series),
                 _level(data, centre, y, fold, arrow.end, arrow.series),
                 arrow_x,
-                notes.label(arrow, data),
+                notes.label(arrow, data, separator=fmt.separator),
             )
         )
     for lane, annotation in enumerate(plot.value_lines):

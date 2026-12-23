@@ -265,7 +265,7 @@ def layout_mekko(
                 anchor(arrow.start, arrow.series),
                 anchor(arrow.end, end_series(arrow)),
                 line_y,
-                notes.label(arrow, arrow_data),
+                notes.label(arrow, arrow_data, separator=fmt.separator),
             )
         )
     for lane, arrow in enumerate(level_arrows):
@@ -275,7 +275,7 @@ def layout_mekko(
                 level_point(arrow.start, arrow.series),
                 level_point(arrow.end, end_series(arrow)),
                 arrow_x,
-                notes.label(arrow, arrow_data),
+                notes.label(arrow, arrow_data, separator=fmt.separator),
             )
         )
     if labels:

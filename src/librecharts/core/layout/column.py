@@ -391,7 +391,9 @@ def layout_column(
                 anchor(arrow.start, arrow.series),
                 anchor(arrow.end, end_series(arrow)),
                 line_y,
-                notes.label(arrow, measured_by(arrow.series, arrow.series_end)),
+                notes.label(
+                    arrow, measured_by(arrow.series, arrow.series_end), separator=fmt.separator
+                ),
             )
         )
     for lane, arrow in enumerate(geo.levels):
@@ -407,7 +409,9 @@ def layout_column(
                 level(arrow.start, arrow.series),
                 level(arrow.end, end_series(arrow)),
                 arrow_x,
-                notes.label(arrow, measured_by(arrow.series, arrow.series_end)),
+                notes.label(
+                    arrow, measured_by(arrow.series, arrow.series_end), separator=fmt.separator
+                ),
             )
         )
     for lane, group in enumerate(geo.groups):

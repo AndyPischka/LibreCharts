@@ -15,6 +15,7 @@ from helpers import (
     dispatch,
     first_page,
     new_impress,
+    point_decimals,
     set_chart_state,
     skip_on_headless_linux,
     without_format,
@@ -35,10 +36,14 @@ def _chart(ctx, hidden=True):
     return doc, group, chart_id
 
 
+def _strings(group):
+    return [point_decimals(group.getByIndex(i).String) for i in range(group.getCount())]
+
+
 def _child_with_text(group, label):
     for i in range(group.getCount()):
         child = group.getByIndex(i)
-        if child.String == label:
+        if point_decimals(child.String) == label:
             return child
     raise AssertionError(f"no child labelled {label!r}")
 
@@ -77,7 +82,7 @@ def test_picking_two_columns_adds_a_difference_arrow(ctx):
         _wait_for(lambda: _annotations(doc, chart_id) == (Annotation("difference", 0, 2),))
         _wait_for(lambda: _chart_selected(doc))  # group left, chart selected again
         assert len(doc.getUndoManager().getAllUndoActionTitles()) == depth + 1
-        assert "+28.6%" in [group.getByIndex(i).String for i in range(group.getCount())]
+        assert "+28.6%" in _strings(group)
     finally:
         close(ctx, doc)
 
@@ -137,7 +142,7 @@ def test_picking_two_bars_of_one_category_adds_a_between_series_arrow(ctx):
                 == (Annotation("difference", 0, 0, series=0, series_end=1),)
             )
         )
-        assert "+100%" in [group.getByIndex(i).String for i in range(group.getCount())]  # 10 -> 20
+        assert "+100%" in _strings(group)  # 10 -> 20
     finally:
         close(ctx, doc)
 
@@ -171,7 +176,7 @@ def test_picking_two_segments_adds_a_difference_arrow_to_a_mekko_chart(ctx):
             lambda: _annotations(doc, chart_id) == (Annotation("difference", 0, 2, series=0),)
         )
         _wait_for(lambda: _chart_selected(doc))
-        assert "-55.6%" in [group.getByIndex(i).String for i in range(group.getCount())]
+        assert "-55.6%" in _strings(group)
     finally:
         close(ctx, doc)
 
@@ -214,7 +219,7 @@ def test_picking_two_segments_adds_a_difference_arrow_to_a_pie_chart(ctx):
             )
         )
         _wait_for(lambda: _chart_selected(doc))
-        assert "-5%" in [group.getByIndex(i).String for i in range(group.getCount())]
+        assert "-5%" in _strings(group)
     finally:
         close(ctx, doc)
 
@@ -273,7 +278,7 @@ def test_picking_two_bars_adds_a_difference_arrow_to_a_bar_chart(ctx):
         controller.select(_child_with_text(group, "2025"))
         _wait_for(lambda: _annotations(doc, chart_id) == (Annotation("difference", 0, 2),))
         _wait_for(lambda: _chart_selected(doc))
-        assert "+28.6%" in [group.getByIndex(i).String for i in range(group.getCount())]
+        assert "+28.6%" in _strings(group)
     finally:
         close(ctx, doc)
 
@@ -291,6 +296,6 @@ def test_picking_two_columns_adds_a_difference_arrow_to_a_waterfall_chart(ctx):
         controller.select(_child_with_text(group, "End"))
         _wait_for(lambda: _annotations(doc, chart_id) == (Annotation("difference", 0, 5),))
         _wait_for(lambda: _chart_selected(doc))
-        assert "+10%" in [group.getByIndex(i).String for i in range(group.getCount())]
+        assert "+10%" in _strings(group)
     finally:
         close(ctx, doc)

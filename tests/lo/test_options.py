@@ -10,6 +10,7 @@ from helpers import (
     dispatch,
     first_page,
     new_impress,
+    point_decimals,
     save_and_reload,
     uno_command,
     without_format,
@@ -31,6 +32,10 @@ def _wait_for(condition, timeout_s=5.0):
     while not condition():
         assert time.monotonic() < deadline, "condition not met in time"
         time.sleep(0.05)
+
+
+def _arrows(group):
+    return [point_decimals(label) for label in _texts(group)]
 
 
 def _texts(group):
@@ -116,10 +121,10 @@ def test_an_arrow_stays_on_its_category_after_sorting(ctx):
         dispatch(ctx, doc, INSERT)
         dispatch(ctx, doc, "org.librecharts:AddAnnotation?kind=difference&start=0&end=2")
         group, chart_id = store.find_charts(first_page(doc))[0]
-        assert "+28.6%" in _texts(group)
+        assert "+28.6%" in _arrows(group)
         dispatch(ctx, doc, SORT_DESCENDING)
         assert _state(doc, chart_id).sort == "descending"
-        assert "+28.6%" in _texts(group), _texts(group)
+        assert "+28.6%" in _arrows(group), _texts(group)
         # The stored annotation keeps the data sheet indices.
         assert [(a.start, a.end) for a in _state(doc, chart_id).annotations] == [(0, 2)]
     finally:

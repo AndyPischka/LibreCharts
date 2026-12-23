@@ -234,12 +234,22 @@ def layout_waterfall(
     for lane, arrow in enumerate(brackets):
         line_y = lanes - lane * LANE_HEIGHT - LANE_LINE_GAP
         out.extend(
-            bracket(anchor(arrow.start), anchor(arrow.end), line_y, notes.label(arrow, measured))
+            bracket(
+                anchor(arrow.start),
+                anchor(arrow.end),
+                line_y,
+                notes.label(arrow, measured, separator=fmt.separator),
+            )
         )
     for lane, arrow in enumerate(level_arrows):
         arrow_x = plot_left + plot_width + lane * LEVEL_LANE_WIDTH + LEVEL_ARROW_INSET
         out.extend(
-            level_arrow(level(arrow.start), level(arrow.end), arrow_x, notes.label(arrow, measured))
+            level_arrow(
+                level(arrow.start),
+                level(arrow.end),
+                arrow_x,
+                notes.label(arrow, measured, separator=fmt.separator),
+            )
         )
     for lane, annotation in enumerate(lines):
         start = len(out)
@@ -605,7 +615,7 @@ def _layout_horizontal(
                 anchor(arrow.start),
                 anchor(arrow.end),
                 lane_start + lane * BRACKET_LANE_WIDTH + BRACKET_INSET,
-                notes.label(arrow, measured),
+                notes.label(arrow, measured, separator=fmt.separator),
             )
         )
     lane_top = plot_bottom + axis_band
@@ -615,7 +625,7 @@ def _layout_horizontal(
                 level(arrow.start),
                 level(arrow.end),
                 lane_top + lane * LEVEL_LANE_HEIGHT + H_LEVEL_ARROW_INSET,
-                notes.label(arrow, measured),
+                notes.label(arrow, measured, separator=fmt.separator),
             )
         )
     for lane, annotation in enumerate(lines):

@@ -210,7 +210,12 @@ def layout_scatter(
                 anchor(arrow.start),
                 anchor(arrow.end),
                 line_y,
-                notes.label(arrow, measured, tuple(point.x for point in data.points)),
+                notes.label(
+                    arrow,
+                    measured,
+                    tuple(point.x for point in data.points),
+                    separator=fmt.separator,
+                ),
             )
         )
     for lane, arrow in enumerate(level_arrows):
@@ -226,7 +231,12 @@ def layout_scatter(
                 anchor(arrow.start),
                 anchor(arrow.end),
                 arrow_x,
-                notes.label(arrow, measured, tuple(point.x for point in data.points)),
+                notes.label(
+                    arrow,
+                    measured,
+                    tuple(point.x for point in data.points),
+                    separator=fmt.separator,
+                ),
             )
         )
     for item in trends:

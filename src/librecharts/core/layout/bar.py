@@ -263,7 +263,7 @@ def layout_bar(
                 anchor(arrow.start, arrow.series),
                 anchor(arrow.end, end_series(arrow)),
                 lane_start + lane * BRACKET_LANE_WIDTH + BRACKET_INSET,
-                notes.label(arrow, data),
+                notes.label(arrow, data, separator=fmt.separator),
             )
         )
     for lane, group in enumerate(groups):
@@ -281,7 +281,7 @@ def layout_bar(
                 level(arrow.start, arrow.series),
                 level(arrow.end, end_series(arrow)),
                 lane_top + lane * LEVEL_LANE_HEIGHT + LEVEL_ARROW_INSET,
-                notes.label(arrow, data),
+                notes.label(arrow, data, separator=fmt.separator),
             )
         )
     for lane, annotation in enumerate(lines):

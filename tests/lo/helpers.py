@@ -2,6 +2,7 @@
 """Shared helpers for UNO integration tests (run under LibreOffice's Python)."""
 
 import json
+import re
 import sys
 import tempfile
 import threading
@@ -162,6 +163,11 @@ def close_from_menu(ctx, doc):
     """
     assert closing.settle(ctx), "LibreOffice did not handle our releases in time"
     on_main_thread(ctx, lambda: uno_command(ctx, doc, ".uno:CloseDoc"))
+
+
+def point_decimals(text):
+    """``text`` with decimal points: arrow labels follow the language of the profile."""
+    return re.sub(r"(?<=\d),(?=\d)", ".", text)
 
 
 class Skip(Exception):

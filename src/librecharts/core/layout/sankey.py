@@ -538,7 +538,7 @@ def layout_sankey(
                 (start.x + NODE_WIDTH / 2, start.y + start.height + LABEL_GAP),
                 (end.x + NODE_WIDTH / 2, end.y + end.height + LABEL_GAP),
                 line_y,
-                notes.label(arrow, view),
+                notes.label(arrow, view, separator=fmt.separator),
             )
         )
     return tuple(primitives)

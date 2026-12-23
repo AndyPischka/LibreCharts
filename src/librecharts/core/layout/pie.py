@@ -325,7 +325,7 @@ def layout_pie(
                 anchor(arrow.start, arrow.series),
                 anchor(arrow.end, end_series(arrow)),
                 line_y,
-                notes.label(arrow, arrow_data),
+                notes.label(arrow, arrow_data, separator=fmt.separator),
             )
         )
     right = plot.left + plot.width
@@ -335,7 +335,7 @@ def layout_pie(
                 anchor(arrow.start, arrow.series),
                 anchor(arrow.end, end_series(arrow)),
                 right + lane * LEVEL_LANE_WIDTH + LEVEL_ARROW_INSET,
-                notes.label(arrow, arrow_data),
+                notes.label(arrow, arrow_data, separator=fmt.separator),
             )
         )
     if fmt.series_names == "labels":

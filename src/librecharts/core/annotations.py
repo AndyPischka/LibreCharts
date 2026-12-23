@@ -1,8 +1,8 @@
 """Values and labels of annotations (difference and CAGR arrows, axis breaks, value lines,
 category gaps, group brackets).
 
-Which annotation kinds a chart kind supports, and the text an arrow shows. Labels are
-locale-neutral like the value labels ("+25%", "-2.5"); an en dash marks a value that cannot be
+Which annotation kinds a chart kind supports, and the text an arrow shows ("+25%", "-2.5"), with
+the decimal separator of the chart like its value labels; an en dash marks a value that cannot be
 computed.
 """
 
@@ -154,13 +154,25 @@ def measured_value(data: ChartData, category: int, series: int | None) -> float 
     return sum(values) if values else None
 
 
-def label(annotation: Annotation, data: ChartData, x: tuple[float, ...] | None = None) -> str:
+def label(
+    annotation: Annotation,
+    data: ChartData,
+    x: tuple[float, ...] | None = None,
+    *,
+    separator: str = ".",
+) -> str:
     """The text shown on an arrow. A CAGR always runs from the earlier to the later category.
 
     ``x``: the x values of a scatter chart's points; a CAGR there counts their distance, not the
     category names. Each end of the arrow measures its own series (``series``/``series_end``), so
-    a between-series arrow compares two series of one category.
+    a between-series arrow compares two series of one category. ``separator`` is the chart's
+    decimal separator.
     """
+    found = _label(annotation, data, x)
+    return found.replace(".", separator)
+
+
+def _label(annotation: Annotation, data: ChartData, x: tuple[float, ...] | None) -> str:
     start_series, end_series = annotation.series, annotation.series_end
     if end_series is None:
         end_series = start_series  # ``None``: the end measures the start's series (or the total)

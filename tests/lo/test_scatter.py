@@ -9,6 +9,7 @@ from helpers import (
     dispatch,
     first_page,
     new_impress,
+    point_decimals,
     save_and_reload,
     set_chart_state,
     without_format,
@@ -43,7 +44,7 @@ def _texts(group):
         child = group.getByIndex(i)
         if child.String:
             texts.append(child.String)
-    return texts
+    return [point_decimals(label) for label in texts]
 
 
 def _wait_for(condition, seconds=10.0):
