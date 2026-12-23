@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Added
+- The sidebar **follows the slide you are on**: it marks the chapter of the current slide with ▸
+  in the list of chapters.
 - **Arrow from here**: right-click a column, bar, point or segment and pick difference, level
   difference or CAGR; then only the end is left to click.
 - A new data sheet opens **below the presentation**, which makes room for it, so the chart stays in

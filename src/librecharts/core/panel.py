@@ -55,6 +55,7 @@ DEFAULT_COLLAPSED = ("data", "axes", "labels")
 
 _CHAPTER_WIDTH = 28  # characters of a chapter title the sidebar shows; longer ones are cut
 _CHAPTER_ROWS = 8  # chapters the sidebar's list shows before it scrolls
+_HERE = "▸"  # marks the chapter of the current slide
 _FONT_SIZES = (None, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0, 24.0)
 _LEGEND = get_args(LegendPosition)
 _ALIGNS = get_args(LegendAlign)
@@ -264,6 +265,7 @@ class Context:
     has_agenda: bool = False
     chapters: tuple[tuple[str, str, str, int | None], ...] = ()
     chapter: str = ""
+    slide: int = 0  # the number of the current slide, counted from 1; 0 if unknown
     templates: tuple[str, ...] = ()
     simulation: colorblind.Kind | None = None
     text_selected: bool = False
@@ -886,12 +888,17 @@ def _agenda(locale: str, context: Context) -> tuple[Control, ...]:
     commands = Flow("agenda", _agenda_buttons(locale, context.has_agenda))
     if not context.chapters:
         return (commands,)
+    # the chapter the current slide belongs to: the one whose divider came last before it
+    reached = [(s, i) for i, _, _, s in context.chapters if s is not None and s <= context.slide]
+    here = max(reached)[1] if reached else None
     options: list[Option] = []
     for chapter_id, number, title, slide in context.chapters:
         if len(title) > _CHAPTER_WIDTH:
             title = title[: _CHAPTER_WIDTH - 1].rstrip() + "…"
         key = "agenda_chapter_open" if slide is None else "agenda_chapter_line"
         label = text(key, locale, number=number, title=title, slide=str(slide))
+        if chapter_id == here:
+            label = f"{_HERE} {label}"
         options.append(Option(label, f"{LOCAL}chapter={chapter_id}"))
     ids = [chapter_id for chapter_id, *_ in context.chapters]
     if context.chapter in ids:
@@ -923,9 +930,7 @@ def _agenda_buttons(locale: str, has_agenda: bool) -> tuple[Button, ...]:
         # always enabled: after its main slide was deleted, an agenda is inserted again
         _button("menu_insert_agenda", "InsertAgenda", "", locale),
         _button("menu_edit_agenda", "EditAgenda", "", locale),
-        # The panel learns of a slide change only from a selection or modify event; switching
-        # slides fires neither, so the current slide here is stale. Enabled with an agenda;
-        # the command refuses with a message on an agenda slide.
+        # enabled with an agenda; the command refuses with a message on an agenda slide
         _button("menu_start_chapter", "StartChapter", "", locale, has_agenda),
         _button("menu_update_agenda", "UpdateAgenda", "", locale, has_agenda),
     )

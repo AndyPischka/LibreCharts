@@ -202,10 +202,21 @@ def test_a_redraw_refreshes_the_panel_once_not_per_shape(ctx):
         close(ctx, doc)
 
 
+def _marked(listed):
+    """The positions of the list's entries marked as the chapter of the current slide."""
+    return [i for i, item in enumerate(listed.StringItemList) if item.startswith("\u25b8")]
+
+
+def _wait_for(condition, timeout_s=5.0):
+    deadline = time.monotonic() + timeout_s
+    while not condition():
+        assert time.monotonic() < deadline, "condition not met in time"
+        time.sleep(0.05)
+
+
 def test_start_chapter_is_pressable_without_updating_the_agenda_first(ctx):
-    # Switching slides fires neither a selection nor a modify event, so the panel cannot know the
-    # current slide: after inserting an agenda, *Start chapter here* stayed grey on a content
-    # slide until *Update agenda* changed the document and refreshed the panel.
+    # After inserting an agenda, *Start chapter here* stayed grey on a content slide until
+    # *Update agenda* changed the document and refreshed the panel.
     doc = new_impress(ctx)
     try:
         say = lambda key: text(key, ui.ui_locale(ctx))  # noqa: E731 - the profile's language varies
@@ -223,10 +234,18 @@ def test_start_chapter_is_pressable_without_updating_the_agenda_first(ctx):
         assert labels[say("agenda_go_to")] is False
         assert labels[say("agenda_start_selected")] is True
 
-        # like a user switching to a content slide, which the panel does not hear
-        doc.getCurrentController().setCurrentPage(doc.getDrawPages().getByIndex(0))
-        labels = dict(_controls(element))
-        assert labels[say("menu_start_chapter")] is True
+        # switching slides marks the chapter the slide belongs to
+        pages, controller = doc.getDrawPages(), doc.getCurrentController()
+        controller.setCurrentPage(pages.getByIndex(pages.getCount() - 1))
+        pages.insertNewByIndex(pages.getCount() - 1)
+        controller.setCurrentPage(pages.getByIndex(pages.getCount() - 1))
+        dispatch(ctx, doc, "org.librecharts:StartChapter")  # a divider before the last slide
+        divider = controller.getCurrentPage().Number
+        _wait_for(lambda: _marked(listed) == [0])
+        controller.setCurrentPage(pages.getByIndex(0))  # the slide before every divider
+        _wait_for(lambda: _marked(listed) == [])
+        controller.setCurrentPage(pages.getByIndex(divider - 1))
+        _wait_for(lambda: _marked(listed) == [0])
     finally:
         close(ctx, doc)
 

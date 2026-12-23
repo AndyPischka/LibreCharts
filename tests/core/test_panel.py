@@ -438,3 +438,28 @@ def test_a_mekko_panel_offers_percent_units_and_combining() -> None:
     ]
     assert PROTOCOL + "CombineOther" in every_command(panel)
     assert PROTOCOL + "CombineOther" not in every_command(content(sample_state(), True, "en"))
+
+
+def test_the_chapter_of_the_current_slide_is_marked() -> None:
+    chapters = (
+        ("a" * 12, "1", "Markt", 3),
+        ("b" * 12, "2", "Strategie", 7),
+        ("c" * 12, "3", "Umsetzung", None),
+    )
+
+    def marked(slide: int) -> list[bool]:
+        context = Context(has_agenda=True, chapters=chapters, slide=slide)
+        listed = content(None, False, "de-DE", context).presentation
+        found = next(
+            control
+            for section in listed
+            for control in section.controls
+            if isinstance(control, Choice) and control.key == "agenda_chapter"
+        )
+        assert isinstance(found, Choice)
+        return [option.title.startswith("▸") for option in found.options]
+
+    assert marked(1) == [False, False, False]  # before the first divider
+    assert marked(3) == [True, False, False]
+    assert marked(6) == [True, False, False]
+    assert marked(9) == [False, True, False]

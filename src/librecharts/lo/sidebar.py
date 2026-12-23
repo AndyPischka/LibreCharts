@@ -30,6 +30,7 @@ from com.sun.star.awt import (
     XItemListener,
     XWindowListener,
 )
+from com.sun.star.beans import XPropertyChangeListener
 from com.sun.star.ui import LayoutSize, XSidebarPanel, XToolPanel, XUIElement
 from com.sun.star.util import XModifyListener
 from com.sun.star.view import XSelectionChangeListener
@@ -142,6 +143,11 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
         selection = _Changed(self)
         controller.addSelectionChangeListener(selection)
         self.disposers.append(lambda: controller.removeSelectionChangeListener(selection))
+        if self.part == PRESENTATION:  # it marks the chapter of the current slide
+            controller.addPropertyChangeListener("CurrentPage", selection)
+            self.disposers.append(
+                lambda: controller.removePropertyChangeListener("CurrentPage", selection)
+            )
         document = controller.getModel()
         document.addModifyListener(selection)
         self.disposers.append(lambda: document.removeModifyListener(selection))
@@ -209,6 +215,7 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
             # reads every slide: only for the panel that shows them
             chapters=agenda.chapters(doc) if self.part == PRESENTATION else (),
             chapter=self.chapter,
+            slide=_slide_number(controller) if self.part == PRESENTATION else 0,
             templates=tuple(t.name for t, _path in templates.list_templates(self.ctx)),
             simulation=scheme.simulation(doc),
             text_selected=len(texts) == 1,
@@ -770,7 +777,21 @@ class _Focus(unohelper.Base, XFocusListener):
         pass
 
 
-class _Changed(unohelper.Base, XSelectionChangeListener, XModifyListener, XCallback):
+def _slide_number(controller: Any) -> int:
+    """The number of the slide the view shows, counted from 1; 0 in a view without one."""
+    try:
+        return int(controller.getCurrentPage().Number)
+    except Exception:  # e.g. the master view or the outline
+        return 0
+
+
+class _Changed(
+    unohelper.Base,
+    XSelectionChangeListener,
+    XModifyListener,
+    XPropertyChangeListener,
+    XCallback,
+):
     """Selection or document changed: show what the panel should show now.
 
     Events are coalesced into one asynchronous refresh on the main thread. Redrawing a chart sets
@@ -800,6 +821,9 @@ class _Changed(unohelper.Base, XSelectionChangeListener, XModifyListener, XCallb
         self._schedule()
 
     def modified(self, event: Any) -> None:
+        self._schedule()
+
+    def propertyChange(self, event: Any) -> None:  # the view shows another slide
         self._schedule()
 
     def _schedule(self) -> None:
