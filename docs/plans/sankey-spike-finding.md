@@ -1,8 +1,8 @@
 # Finding: Sankey spike (M31, topic 1)
 
 - Status: spike reviewed and corrected on branch `spike/sankey`; recommendation: **go** (with conditions).
-  Gate **partly met**: layout and resize are shown, legibility with the real renderer is not
-- ADR: [0052](../adr/0052-sankey-chart.md) (proposed)
+  Gate **met for layout, resize and 10 pt legibility through the real renderer**; label quality open
+- ADR: [0052](../adr/0052-sankey-chart.md) (accepted)
 - Prototype: `spikes/sankey/` (layout, SVG renderer for the visual check, pytest module); not extension code
 - Plan: [research-flow-hierarchy-motion.md](research-flow-hierarchy-motion.md), topic 1
 
@@ -62,17 +62,21 @@ Open: the colour concept (the prototype colours by source node) and annotations.
 
 ## Performance (measured on the dev machine, Windows)
 
-| Case | Layout time |
+| Case | Time |
 |---|---|
 | Gate example, 24 × 12 cm and 16 × 9 cm | 1.5 ms |
 | Gate example with two links that skip layers | 2-4 ms |
 | 50 nodes / 120 links, five layers | 10 ms |
 | 50 nodes / 200 links (maximum), five layers | 15 ms |
 | 50 layers / 193 links, many skipping (artificial extreme, 60 cm high) | 340 ms |
+| Gate example through `lo/render.py`, full draw of 40 primitives | 539 ms |
+| Gate example with skip links through `lo/render.py`, 42 primitives | 203 ms |
 
-This is the **layout only**. Drawing was not measured: the maximum is 330 shapes, against 40 in the
-gate example. The earlier numbers for 50 nodes are withdrawn: the graph of the performance test did
-not fit into the chart, which went unnoticed.
+This is the **layout only** for the first rows; the last two are full draws of new shapes through
+the real renderer (the first includes warm-up). Redraws update existing shapes in place and write
+only what changed, so a resize costs less. Drawing was otherwise not measured: the maximum is 330
+shapes, against 40 in the gate example. The earlier numbers for 50 nodes are withdrawn: the graph
+of the performance test did not fit into the chart, which went unnoticed.
 
 ## Resize and undo behaviour
 
@@ -83,12 +87,15 @@ state like the other kinds, one undo step per data edit.
 
 ## Labels
 
-Values use `format_value` like the other charts. Two problems remain:
+Values use `format_value` like the other charts. Three problems remain:
 
-- The background box of a middle-layer label cuts visibly into ribbons that pass it.
-- Widths are **estimated** (character count · constant). A long name in a middle layer can cover
-  neighbouring nodes and labels (seen with 28 characters at 16 × 9 cm) or overflow the chart edge.
-  Limit the width and shorten or wrap the name.
+- The background box of a middle-layer label cuts visibly into ribbons that pass it (seen in the
+  renderer gate PNGs).
+- Widths are **estimated** (character count · constant). At the real 10 pt the boxes are too
+  narrow and names wrap onto two lines ("Coal 40" becomes two lines) — the SVG check could not
+  show this. A long name in a middle layer can also cover neighbouring nodes and labels (seen
+  with 28 characters at 16 × 9 cm) or overflow the chart edge. Measure the text or limit the
+  width and shorten or wrap the name deliberately.
 
 ## Gate
 
@@ -96,15 +103,17 @@ Values use `format_value` like the other charts. Two problems remain:
 |---|---|
 | 10 nodes / 15 links laid out at slide size | met, also with two extra links that skip layers |
 | Resizes without reordering | met, nodes and ribbons |
-| Labels legible | **open**: judged on an SVG with translucent ribbons and text of about 6.8 pt; the default scheme uses 10 pt and the renderer draws opaque polygons |
+| Labels legible | **met at 10 pt through `lo/render.py`**: all labels readable, ribbons translucent, crossings visible; names wrap onto two lines and middle-layer boxes cut into ribbons (see Labels) |
 
 ## Recommendation: go, with conditions
 
-Nothing found speaks against a Sankey made of native shapes. Before the ADR is accepted:
+Nothing found speaks against a Sankey made of native shapes. Before the milestone plan is accepted:
 
-1. Give `Polygon` a transparency and repeat the gate through `lo/render.py`: 10 pt text, links that
-   skip layers, drawing time included.
-2. Solve the middle-layer labels (width limit, boxes cutting ribbons).
+1. **Done** (branch `feat/polygon-transparency`, gate module `tests/lo/test_sankey_gate.py`):
+   `Polygon` has a transparency and a part field, and the gate was repeated through `lo/render.py`
+   at 10 pt with skip links; drawing times above.
+2. Solve the labels: measured widths or a deliberate width limit so names do not wrap
+   accidentally, and no background boxes cutting into ribbons.
 
 For the ADR and the milestone plan:
 
