@@ -1,0 +1,71 @@
+# 0052. A Sankey chart draws flows as ribbons between layered nodes
+
+- Status: accepted
+- Date: 2026-12-23
+- Builds on: [0003](0003-calc-datasheet.md), [0007](0007-relayout-on-resize.md), [0048](0048-double-click-elements.md)
+
+## Context
+
+Flow diagrams (Sankey) are the first topic of the M31 research plan. A spike on branch
+`spike/sankey`, independently reviewed, showed that the layout works with the existing primitives;
+the finding ([../plans/sankey-spike-finding.md](../plans/sankey-spike-finding.md)) recommends go with
+conditions. Its gate is only partly met: layout and resize are shown, legibility with the real
+renderer is not — the spike's SVG drew translucent ribbons and small text, while `lo/render.py`
+fills polygons opaquely and the default scheme uses 10 pt.
+
+## Decision
+
+- **A new chart kind `sankey`**, not an option of an existing kind: flows need their own data
+  shape and layout. Accepted for implementation, subject to the consequences below.
+- **Data sheet: a square matrix.** Rows are sources, columns are targets, the headers name the
+  nodes, a cell is the flow (ADR 0003). Validation is strict: duplicate or empty headers, rows
+  without a matching column and diagonal cells are refused with a clear message.
+- **Refused data:** cycles (the message names the nodes of one cycle), self links, negative and
+  non-finite values. Version 1 refuses cycles rather than drawing them backwards.
+- **Layout as spiked:** longest-path layers; a link that skips layers runs through invisible lane
+  nodes, never behind visible ones; value-weighted barycentre ordering that keeps the ordering
+  with the fewest crossings; one global scale found by bisection; ribbons stacked by the rank of
+  the nodes they run to, so a resize keeps their order (ADR 0007). Deterministic, but the row
+  order of the data influences the node order — accepted and documented.
+- **Limits:** 50 nodes, 200 links, a minimum plot width and height (at 12 cm at most 19 nodes per
+  layer); beyond that a clear message, like the other layouts.
+- **Minimum ribbon thickness 0.3 mm, accepted:** very unequal values are then not proportional.
+  The data sheet, the CSV export and the alternative text keep the true values.
+- **Labels:** beside the nodes of the first and last layer in reserved side bands; above the nodes
+  of the middle layers with a width limit that shortens or wraps long names.
+- **Colour:** a ribbon takes the colour of its source node in version 1; revisitable.
+- **Static layout only in version 1**; interactive node dragging stays out (open question of the
+  research plan).
+- **`Polygon` is extended** before any Sankey code: a transparency (percent, like
+  `BUBBLE_TRANSPARENCY` in `lo/render.py`; ribbons at about 45 %) so crossing ribbons stay
+  visible, and a `part` field that `tagged()` accepts, so ribbons take part in hit-testing
+  (ADR 0048). What a double-click on a ribbon opens is fixed in the milestone plan (proposal: the
+  data sheet — a ribbon is data).
+
+## Alternatives considered
+
+- **An option of an existing chart kind** (like the variants of ADR 0049): no existing kind is
+  close, and the matrix data sheet would not fit their category/series grid.
+- **Reversing the links of a cycle** (the first spike): misstates the direction and the node
+  totals.
+- **Drawing skip-layer ribbons behind the nodes:** hidden flows; lanes keep them visible.
+- **Stacking ribbons by pixel position:** their order would change with the size; rank stacking
+  keeps it.
+- **Measured text widths now:** needs the renderer in the loop; version 1 limits and shortens
+  instead.
+- **A flow element outside the chart model:** would lose state, links, deck specifications and
+  annotations.
+
+## Consequences
+
+- `core/primitives.py` and `lo/render.py` change first; then the gate is repeated through the real
+  renderer with 10 pt text, skip-layer links and drawing time included (finding, condition 1).
+- Middle-layer labels need the width limit; the spike's background boxes cut into ribbons
+  (condition 2).
+- A new chart kind means model, state with a schema version, layout module, data sheet, gallery
+  and menu messages, a parts command, a deck-specification field and tests including `tests/lo`:
+  a full milestone plan before implementation, as with every milestone.
+- The ordering is a heuristic (33 crossings where 16 were possible in small random graphs);
+  swapping neighbours after the sweeps is a cheap later improvement.
+- To check by hand once implemented: legibility at 10 pt, very unequal values, 19 nodes per layer
+  at 12 cm, the cycle message, a resize with skip-layer links.

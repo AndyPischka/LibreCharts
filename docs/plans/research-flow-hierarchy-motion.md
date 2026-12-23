@@ -33,6 +33,7 @@ and diagnostics follow. The section order below is the reading order, not the wo
 
 **Finding:** [sankey-spike-finding.md](sankey-spike-finding.md) — spike on branch `spike/sankey`,
 reviewed; gate partly met (legibility with the real renderer is open), go recommended with conditions.
+ADR [0052](../adr/0052-sankey-chart.md) proposed.
 
 **Question:** can a useful flow diagram be laid out and edited with the existing primitive set?
 
