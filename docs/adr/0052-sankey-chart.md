@@ -8,7 +8,7 @@
 
 Flow diagrams (Sankey) are the first topic of the M31 research plan. A spike on branch
 `spike/sankey`, independently reviewed, showed that the layout works with the existing primitives;
-the finding ([../plans/sankey-spike-finding.md](../plans/sankey-spike-finding.md)) recommends go with
+the finding on branch `spike/sankey` (`docs/plans/sankey-spike-finding.md`) recommends go with
 conditions. Its gate is only partly met: layout and resize are shown, legibility with the real
 renderer is not — the spike's SVG drew translucent ribbons and small text, while `lo/render.py`
 fills polygons opaquely and the default scheme uses 10 pt.
