@@ -68,6 +68,11 @@ def _drawn(doc, group):
     return samescale.drawn(doc, group, chart_id, state), left, top
 
 
+def _selected_cell(calc):
+    address = calc.getCurrentSelection().getCellAddress()
+    return address.Column, address.Row
+
+
 def _settle():
     time.sleep(0.8)  # give a (wrongly) scheduled data sheet time to appear
 
@@ -89,6 +94,9 @@ def test_double_click_on_a_chart_opens_its_data_sheet(ctx):
         x, y = left + bar.x + bar.width * 0.1, top + bar.y + bar.height / 2  # beside its value
         _click_exactly(ctx, doc, window, x, y, clicks=2)
         _wait_for(lambda: len(datasheets(ctx)) == 1)  # opened asynchronously
+        assert bar.category is not None
+        cell = (bar.category + 1, bar.series + 1)  # the number behind the bar is selected
+        _wait_for(lambda: _selected_cell(datasheets(ctx)[0]) == cell)
         # the event was swallowed: Impress did not enter the group, the chart is still selected
         assert commands.selected_chart(doc.getCurrentController()) is not None
     finally:

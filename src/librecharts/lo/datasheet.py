@@ -77,6 +77,15 @@ def open_datasheet(
     return calc
 
 
+def select_cell(calc: Any, column: int, row: int) -> None:
+    """Put the cursor of the data sheet on the cell at ``column``, ``row`` (0-based)."""
+    try:
+        sheet = calc.Sheets.getByIndex(0)
+        calc.getCurrentController().select(sheet.getCellByPosition(column, row))
+    except Exception:  # the sheet is open either way
+        traceback.print_exc()
+
+
 def refresh(doc: Any, chart_id: str) -> None:
     """Show the chart's stored state in its open data sheet, if it has one: after a link brought
     new data, or after the chart was linked or unlinked."""

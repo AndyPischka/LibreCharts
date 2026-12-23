@@ -103,7 +103,7 @@ from librecharts.lo import (
 from librecharts.lo import (
     templates as lo_templates,
 )
-from librecharts.lo.datasheet import OrphanedChartError, open_datasheet
+from librecharts.lo.datasheet import OrphanedChartError, open_datasheet, select_cell
 
 # The format copied by "Copy chart format", shared by the menu and the sidebar in this process.
 _format_slot: ChartState | None = None
@@ -386,7 +386,7 @@ def _agenda(ctx: Any, frame: Any, command: Callable[[Any, Any, str], int | None]
         ui.show_info(ctx, frame, text("agenda_slide_kept", locale, count=str(kept)))
 
 
-def edit_data(ctx: Any, frame: Any) -> None:
+def edit_data(ctx: Any, frame: Any, cell: tuple[int, int] | None = None) -> None:
     controller = frame.getController()
     locale = ui.ui_locale(ctx)
     group = selected_chart(controller)
@@ -396,17 +396,19 @@ def edit_data(ctx: Any, frame: Any) -> None:
     if store.claim(controller.getModel(), group) is None:
         ui.show_info(ctx, frame, text("orphaned_chart", locale))
         return
-    _open_data(ctx, frame, group)
+    _open_data(ctx, frame, group, cell)
 
 
-def _open_data(ctx: Any, frame: Any, group: Any) -> None:
+def _open_data(ctx: Any, frame: Any, group: Any, cell: tuple[int, int] | None = None) -> None:
     locale = ui.ui_locale(ctx)
     desktop = ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", ctx)
     # The data sheet follows the presentation's visibility: a document opened hidden (macros,
     # tests) must not pop up a Calc window.
     load_args = () if ui.is_visible(frame) else (ui.prop("Hidden", True),)
     try:
-        open_datasheet(desktop, frame.getController().getModel(), group, locale, load_args)
+        calc = open_datasheet(desktop, frame.getController().getModel(), group, locale, load_args)
+        if cell is not None:
+            select_cell(calc, *cell)
     except OrphanedChartError:
         ui.show_info(ctx, frame, text("orphaned_chart", locale))
     except StateError as exc:

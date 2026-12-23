@@ -97,6 +97,7 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `focus.py` | Focus mode: mutes primitives outside the selected series or categories (ADR 0032) |
 | `hit.py` | Which primitive is at a chart point, texts before lines before areas; the scale of a view (ADR 0048) |
 | `parts.py` | The command a double-click on a primitive runs, from its `Part` tag, label key or role (ADR 0048) |
+| `datacell.py` | Which data sheet cell belongs to what was double-clicked, selected when the sheet opens |
 | `notes.py` | Chart source line and free callouts (ADR 0032) |
 | `trend.py` | Least-squares linear and exponential fits, R² and forecast labels (ADR 0033) |
 | `table.py`, `matrix.py` | Typed table cells and 2x2 matrix points (ADR 0035) |

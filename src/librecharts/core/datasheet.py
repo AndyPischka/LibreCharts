@@ -76,7 +76,7 @@ def ranged(state: ChartState) -> tuple[ChartData, tuple[tuple[float | None, ...]
     pair whose both rows are empty is dropped; a dangling unpaired last row stays stored and
     unused, like any dangling index after a data edit. An empty from cell means the baseline.
     """
-    paired = _paired_rows(state)
+    paired = paired_rows(state)
     if paired is None:
         return ChartData((), ()), ()
     categories, pairs = paired
@@ -99,7 +99,7 @@ def errored(state: ChartState) -> tuple[ChartData, tuple[tuple[float | None, ...
     point; a pair whose both rows are empty is dropped, and a dangling unpaired last row stays
     stored and unused.
     """
-    paired = _paired_rows(state)
+    paired = paired_rows(state)
     if paired is None:
         return ChartData((), ()), ()
     categories, pairs = paired
@@ -114,7 +114,7 @@ def errored(state: ChartState) -> tuple[ChartData, tuple[tuple[float | None, ...
     return ChartData(categories, series), errs
 
 
-def _paired_rows(
+def paired_rows(
     state: ChartState,
 ) -> tuple[tuple[str, ...], tuple[tuple[str, int, int], ...]] | None:
     """The categories and the paired series rows of a data sheet whose rows come two by two.

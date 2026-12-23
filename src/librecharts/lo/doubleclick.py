@@ -20,7 +20,7 @@ import uno
 import unohelper
 from com.sun.star.awt import XCallback, XMouseClickHandler
 
-from librecharts.core import hit, parts
+from librecharts.core import datacell, hit, parts, picking
 from librecharts.lo import commands, labelpick, labels, pick, render, samescale, scheme, store, ui
 
 _LEFT = 1  # com.sun.star.awt.MouseButton.LEFT
@@ -90,9 +90,9 @@ class _Handler(unohelper.Base, XMouseClickHandler, XCallback):
         if self._disposed:  # disposed while the callback was pending
             return
         try:
-            command = _command(self.frame.getController(), self._place)
+            command, cell = _command(self.frame.getController(), self._place)
             if command == parts.EDIT_DATA:
-                commands.edit_data(self.ctx, self.frame)
+                commands.edit_data(self.ctx, self.frame, cell)
             else:
                 ui.uno_command(self.ctx, self.frame, _PROTOCOL + command)
         except Exception:
@@ -123,23 +123,30 @@ def _place_of(event: Any, controller: Any) -> _Place | None:
         return None
 
 
-def _command(controller: Any, place: _Place | None) -> str:
-    """The command for a double-click at ``place`` on the selected chart."""
+def _command(controller: Any, place: _Place | None) -> tuple[str, datacell.SheetCell | None]:
+    """The command for a double-click at ``place`` on the selected chart, and the cell of the data
+    sheet to select if it opens that."""
     try:
         group = commands.selected_chart(controller)
         if place is None or group is None or group.RotateAngle:
-            return parts.EDIT_DATA
+            return parts.EDIT_DATA, None
         doc = controller.getModel()
         chart_id = store.resolve(doc, group)
         state = store.read_state(doc, chart_id) if chart_id else None
         if chart_id is None or state is None:
-            return parts.EDIT_DATA  # it explains what is wrong with the chart
+            return parts.EDIT_DATA, None  # it explains what is wrong with the chart
         x, y, pixel = place
         left, top, _, _ = render.layout_box(group)
         primitives = samescale.drawn(doc, group, chart_id, state)
         font_size = scheme.look(doc, state).font_size
         index = hit.at(primitives, x - left, y - top, _TOLERANCE * pixel, font_size)
-        return parts.command_for(state, None if index is None else primitives[index])
+        primitive = None if index is None else primitives[index]
+        command = parts.command_for(state, primitive)
+        if command != parts.EDIT_DATA:
+            return command, None
+        width, height = render.layout_box(group)[2:]
+        target = picking.target_at(state, width, height, x - left, y - top)
+        return command, datacell.cell_of(state, primitive, target)
     except Exception:  # e.g. an unreadable state or a chart too small to lay out
         traceback.print_exc()
-        return parts.EDIT_DATA
+        return parts.EDIT_DATA, None

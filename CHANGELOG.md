@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Added
+- A **double-click on a bar** (segment, point, value) opens the data sheet with the matching cell
+  selected.
 - **Subchapters** in the agenda: a line that starts with a tab, or is numbered `1.1`, is one. A
   divider lists the subchapters of its own chapter only, and each may have a divider of its own.
 - The **page numbers** of the agenda are links to the dividers, and saving the presentation brings
