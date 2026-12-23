@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import pytest
 
-from librecharts.core.datasheet import ChartData, Series, parse, sample_pie_state
+from librecharts.core.datasheet import ChartData, Series, parse, sample_pie_state, state_from_table
 from librecharts.core.layout.chart import layout_chart
 from librecharts.core.layout.common import LABEL_HEIGHT
 from librecharts.core.layout.pie import (
@@ -187,8 +187,8 @@ def test_series_names_as_labels_make_a_legend_column_right_of_the_pies() -> None
 
 
 def test_a_legend_goes_above_the_pies() -> None:
-    chart = data(("A", (1.0,)), ("B", (2.0,)), categories=("X",))
-    primitives = layout_pie(chart, False, 10000, 6000, Format(series_names="legend"))
+    state = state_from_table("pie", "stacked", [["", "X"], ["A", 1], ["B", 2]])
+    primitives = layout_chart(replace(state, format=Format(series_names="legend")), 10000, 6000)
     assert [p.text for p in primitives if isinstance(p, Text) and p.role == "series"] == ["A", "B"]
     top = min(y for p in primitives if isinstance(p, Polygon) for _, y in p.points)
     assert top > 800

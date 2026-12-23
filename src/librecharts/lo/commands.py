@@ -865,6 +865,22 @@ def set_source(ctx: Any, frame: Any, query: str) -> None:
         chart.redraw(frame.getController().getModel(), group, changed)
 
 
+def legend_title(ctx: Any, frame: Any, query: str) -> None:
+    """Set or clear the title of the chart's legend; one undo step."""
+    found = _annotatable_chart(ctx, frame, None)
+    if found is None:
+        return
+    _, state = found
+    if not query:
+        value = textdialog.ask_text(
+            ctx, frame, "legend_title_title", "legend_title_label", state.format.legend_title
+        )
+        if value is None:
+            return
+        query = urlencode({"legend_title": value})
+    change_format(ctx, frame, query)
+
+
 def add_note(ctx: Any, frame: Any, query: str) -> None:
     """Add a free callout at a fraction of the chart box (M22); one undo step."""
     found = _annotatable_chart(ctx, frame, None)

@@ -164,6 +164,8 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.set_label(self.ctx, self.frame, _query(url), "ResetLabel")
             elif url.Path.startswith("EditLabel"):
                 commands.edit_label(self.ctx, self.frame, _query(url))
+            elif url.Path.startswith("LegendTitle"):
+                commands.legend_title(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("SetSource"):
                 commands.set_source(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("AddNote"):

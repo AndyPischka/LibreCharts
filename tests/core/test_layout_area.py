@@ -1,6 +1,8 @@
+from dataclasses import replace
+
 import pytest
 
-from librecharts.core.datasheet import ChartData, Series, parse, sample_area_state
+from librecharts.core.datasheet import ChartData, Series, parse, sample_area_state, state_from_table
 from librecharts.core.layout.area import (
     CATEGORY_BAND,
     LABEL_HEIGHT,
@@ -10,6 +12,7 @@ from librecharts.core.layout.area import (
     TOP_BAND,
     layout_area,
 )
+from librecharts.core.layout.chart import layout_chart
 from librecharts.core.model import Annotation, Format, LabelKey
 from librecharts.core.primitives import Line, Polygon, Primitive, Text
 
@@ -103,8 +106,8 @@ def test_flat_areas_hide_their_inside_label() -> None:
 
 
 def test_a_legend_sits_above_the_plot() -> None:
-    chart = data(("A", (10.0,)), ("B", (20.0,)), categories=("X",))
-    primitives = layout_area(chart, "stacked", 2000, 10000, fmt=Format(series_names="legend"))
+    state = state_from_table("area", "stacked", [["", "X"], ["A", 10], ["B", 20]])
+    primitives = layout_chart(replace(state, format=Format(series_names="legend")), 6000, 10000)
     assert [p.text for p in primitives if isinstance(p, Text) and p.role == "series"] == ["A", "B"]
     assert min(y for p in primitives if isinstance(p, Polygon) for _, y in p.points) >= 800 + 800
 

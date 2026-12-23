@@ -21,8 +21,6 @@ from librecharts.core.layout.common import (
     axis_title,
     category_title,
     format_value,
-    legend,
-    legend_insets,
     spread,
     vertical_axis,
     vertical_grid,
@@ -75,15 +73,14 @@ def layout_area(
     """
     fmt = fmt or Format()
     value_lines = [] if percent else notes.value_lines(annotations, data, "area")
-    inset_left, lanes_top, inset_right, inset_bottom = legend_insets(fmt)
-    top_band = lanes_top + TOP_BAND
+    top_band = TOP_BAND
     title_band = AXIS_TITLE_BAND if fmt.axis_title else 0.0
     category_band = AXIS_TITLE_BAND if fmt.category_axis_title else 0.0
-    plot_left = inset_left + title_band + (AXIS_BAND if fmt.axis else 0.0)
+    plot_left = title_band + (AXIS_BAND if fmt.axis else 0.0)
     right_lanes = len(value_lines)
     series_band = SERIES_BAND if fmt.series_names == "labels" else 0.0
-    plot_width = width - plot_left - inset_right - right_lanes * LEVEL_LANE_WIDTH - series_band
-    plot_height = height - top_band - inset_bottom - CATEGORY_BAND - category_band
+    plot_width = width - plot_left - right_lanes * LEVEL_LANE_WIDTH - series_band
+    plot_height = height - top_band - CATEGORY_BAND - category_band
     if plot_width <= 0 or plot_height <= 0:
         raise ValueError("chart area too small")
     if not data.categories or not data.series:
@@ -100,8 +97,6 @@ def layout_area(
 
     slot = plot_width / len(data.categories)
     out: list[Primitive] = []
-    if fmt.series_names == "legend":
-        out.extend(legend([s.name for s in data.series], width, fmt.legend, height))
     out.append(Line(plot_left, y(0), plot_left + plot_width, y(0), "baseline"))
     if fmt.axis:
         if fmt.gridlines:
@@ -219,12 +214,11 @@ def natural_length_per_unit(
         return None
     fmt = fmt or Format()
     value_lines = notes.value_lines(annotations, data, "area")
-    _, lanes_top, _, inset_bottom = legend_insets(fmt)
-    top_band = lanes_top + TOP_BAND
+    top_band = TOP_BAND
     plot_left = AXIS_BAND if fmt.axis else 0.0
     series_band = SERIES_BAND if fmt.series_names == "labels" else 0.0
     plot_width = width - plot_left - len(value_lines) * LEVEL_LANE_WIDTH - series_band
-    plot_height = height - top_band - inset_bottom - CATEGORY_BAND
+    plot_height = height - top_band - CATEGORY_BAND
     if plot_width <= 0 or plot_height <= 0 or not data.categories or not data.series:
         return None
     axis = _value_axis(data, fmt)

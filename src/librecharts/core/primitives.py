@@ -15,7 +15,9 @@ from librecharts.core.model import LabelKey
 TextRole = Literal["value", "total", "category", "series", "annotation", "axis", "heading", "note"]
 LineRole = Literal["baseline", "connector", "annotation", "helper", "axis", "grid"]
 Align = Literal["left", "center", "right"]
-PartKind = Literal["axis_break", "value_line", "group_bracket", "trend", "source", "note", "region"]
+PartKind = Literal[
+    "axis_break", "value_line", "group_bracket", "trend", "source", "note", "region", "legend"
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +43,7 @@ class Rect:
     category: int | None = None  # data sheet category, for focus muting (M22)
     muted: bool = False  # outside the chart's focus: draw the colour towards the background
     tint: bool = False  # a region: ``series`` is a palette entry, drawn light and never muted
+    round: bool = False  # drawn as an ellipse: the round symbol of a legend
     part: Part | None = field(default=None, compare=False)
 
 
@@ -49,6 +52,7 @@ SHADE = -2  # Rect.series of a light band behind the data (Gantt time units)
 POSITIVE = -3  # Polyline.series of a check mark's tick: a fixed "good" colour (slide elements)
 NEGATIVE = -4  # Polyline.series of a check mark's cross: a fixed "bad" colour
 NEUTRAL = -5  # Rect.series/Text.fill of an "Other" segment (M34): the scheme's neutral colour
+INK = -6  # Rect.series in the scheme's line colour: the legend symbol of a target tick
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,6 +183,17 @@ def tagged(primitives: Iterable[Primitive], part: Part) -> list[Primitive]:
         replace(p, part=part) if isinstance(p, (Rect, Line, Text, Polyline, Polygon)) else p
         for p in primitives
     ]
+
+
+def moved(p: Primitive, dx: float, dy: float) -> Primitive:
+    """``p`` shifted by (``dx``, ``dy``)."""
+    if not dx and not dy:
+        return p
+    if isinstance(p, Line):
+        return replace(p, x1=p.x1 + dx, y1=p.y1 + dy, x2=p.x2 + dx, y2=p.y2 + dy)
+    if isinstance(p, (Polyline, Polygon)):
+        return replace(p, points=tuple((x + dx, y + dy) for x, y in p.points))
+    return replace(p, x=p.x + dx, y=p.y + dy)
 
 
 def tag_from(out: list[Primitive], start: int, part: Part) -> None:

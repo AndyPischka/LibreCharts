@@ -43,8 +43,6 @@ from librecharts.core.layout.common import (
     category_title,
     column_top,
     format_value,
-    legend,
-    legend_insets,
     slot_at,
     slot_start,
     spread,
@@ -195,8 +193,6 @@ def layout_bar(
 
     plot_bottom = plot_top + plot_height
     out: list[Primitive] = []
-    if fmt.series_names == "legend":
-        out.extend(legend([s.name for s in data.series], width, fmt.legend, height))
     out.append(Line(x(0), plot_top, x(0), plot_bottom, "baseline"))
     if fmt.axis:
         if fmt.gridlines:
@@ -380,18 +376,13 @@ def _plot(
         v is not None and v < 0 for s in data.series for v in s.values
     )
     # Labels of negative bars hang to the left of them and must not run into the category names.
-    inset_left, plot_top, inset_right, inset_bottom = legend_insets(fmt)
-    if fmt.axis_title:
-        plot_top += AXIS_TITLE_BAND
-    if fmt.category_axis_title:
-        inset_bottom += AXIS_TITLE_BAND
-    plot_left = inset_left + LEFT_BAND + (LABEL_WIDTH if has_negative else 0.0)
+    plot_top = AXIS_TITLE_BAND if fmt.axis_title else 0.0
+    bottom_band = AXIS_TITLE_BAND if fmt.category_axis_title else 0.0
+    plot_left = LEFT_BAND + (LABEL_WIDTH if has_negative else 0.0)
     series_band = SERIES_BAND if fmt.series_names == "labels" else 0.0
-    plot_width = (
-        width - plot_left - inset_right - RIGHT_BAND - brackets * BRACKET_LANE_WIDTH - series_band
-    )
+    plot_width = width - plot_left - RIGHT_BAND - brackets * BRACKET_LANE_WIDTH - series_band
     axis_band = AXIS_BAND_HEIGHT if fmt.axis else 0.0
-    plot_height = height - plot_top - inset_bottom - axis_band - lanes * LEVEL_LANE_HEIGHT
+    plot_height = height - plot_top - bottom_band - axis_band - lanes * LEVEL_LANE_HEIGHT
     return plot_left, plot_top, plot_width, plot_height
 
 

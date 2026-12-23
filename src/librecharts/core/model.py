@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal, get_args
 
-SCHEMA_VERSION = 28
+SCHEMA_VERSION = 29
 MAX_REGIONS = 100  # of one scatter chart
 
 ChartKind = Literal[
@@ -37,7 +37,18 @@ AnnotationKind = Literal[
 ArrowStyle = Literal["bracket", "level"]
 LabelMode = Literal["percent", "absolute"]
 SeriesNames = Literal["none", "labels", "legend"]
-LegendPosition = Literal["top", "right", "bottom", "left"]
+LegendPosition = Literal[
+    "top",
+    "right",
+    "bottom",
+    "left",
+    "inside_top_left",  # in a corner of the plot, over it
+    "inside_top_right",
+    "inside_bottom_left",
+    "inside_bottom_right",
+]
+LegendAlign = Literal["start", "center", "end"]  # left/top, middle, right/bottom
+LegendSymbol = Literal["square", "circle", "line"]
 AxisScale = Literal["linear", "log"]
 Magnitude = Literal[0, 3, 6, 9]
 Separator = Literal[".", ","]
@@ -77,12 +88,26 @@ class Format:
     axis_title: str = ""
     category_axis_title: str = ""
     flow_values: bool = True  # the value of each flow on its ribbon (Sankey)
+    legend_align: LegendAlign = "start"  # of a legend beside the plot (ADR 0053)
+    legend_symbol: LegendSymbol = "square"
+    legend_reverse: bool = False
+    legend_frame: bool = False
+    legend_title: str = ""
 
     def __post_init__(self) -> None:
         if self.series_names not in get_args(SeriesNames):
             raise ValueError(f"unknown series name mode: {self.series_names!r}")
         if self.legend not in get_args(LegendPosition):
             raise ValueError(f"unknown legend position: {self.legend!r}")
+        if self.legend_align not in get_args(LegendAlign):
+            raise ValueError(f"unknown legend alignment: {self.legend_align!r}")
+        if self.legend_symbol not in get_args(LegendSymbol):
+            raise ValueError(f"unknown legend symbol: {self.legend_symbol!r}")
+        for name in ("legend_reverse", "legend_frame"):
+            if not isinstance(getattr(self, name), bool):
+                raise ValueError(f"{name} must be true or false")
+        if len(self.legend_title) > 80:
+            raise ValueError("legend_title must be at most 80 characters")
         if self.font_size is not None and (
             not math.isfinite(self.font_size) or not 4.0 <= self.font_size <= 72.0
         ):

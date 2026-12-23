@@ -39,8 +39,6 @@ from librecharts.core.layout.common import (
     TICK_HEIGHT,
     bracket,
     format_value,
-    legend,
-    legend_insets,
     level_arrow,
     visible_ticks,
 )
@@ -64,7 +62,7 @@ MIN_LABEL_WIDTH = 800.0  # narrower columns get no inside labels
 MIN_OUTSIDE_LABEL_WIDTH = 1800.0  # width and category labels of narrow columns get wider boxes
 
 
-def _fill_tag(data: MekkoData, shown: int) -> int:
+def fill_tag(data: MekkoData, shown: int) -> int:
     """The colour tag of a displayed series: its data sheet index, or NEUTRAL for *Other* (M34).
 
     Tagging the primitives with the data sheet index keeps the series colour overrides of the
@@ -109,22 +107,18 @@ def layout_mekko(
     arrow_data = segment_values(data, percent)
     brackets, level_arrows = notes.arrows(annotations, arrow_data, "mekko")
     gaps = COLUMN_GAP * max(len(categories) - 1, 0)
-    inset_left, legend_band, inset_right, inset_bottom = legend_insets(fmt)
     bracket_lanes = len(brackets) * LANE_HEIGHT
-    top_band = TOP_BAND + legend_band + bracket_lanes
+    top_band = TOP_BAND + bracket_lanes
     labels = fmt.series_names == "labels"
-    plot_left = inset_left + (AXIS_BAND if fmt.axis and not percent else 0.0)
+    plot_left = AXIS_BAND if fmt.axis and not percent else 0.0
     plot_width = (
         width
         - plot_left
-        - inset_right
         - (RIGHT_BAND if labels else 0.0)
         - len(level_arrows) * LEVEL_LANE_WIDTH
         - gaps
     )
-    plot_height = (
-        height - top_band - inset_bottom - CATEGORY_BAND - (0.0 if percent else WIDTH_BAND)
-    )
+    plot_height = height - top_band - CATEGORY_BAND - (0.0 if percent else WIDTH_BAND)
     if plot_width <= 0 or plot_height <= 0:
         raise ValueError("chart area too small")
     if not categories or not series:
@@ -138,16 +132,6 @@ def layout_mekko(
     axis = Axis(0.0, 1.0, 1.0) if percent else _mekko_axis(fmt, max(sums))
     plot_bottom = top_band + plot_height
     out: list[Primitive] = []
-    if fmt.series_names == "legend":
-        out.extend(
-            legend(
-                [s.name for s in series],
-                width,
-                fmt.legend,
-                height,
-                tags=[_fill_tag(data, i) for i in range(len(series))],
-            )
-        )
     if fmt.axis and not percent:
         if fmt.gridlines:
             out.extend(
@@ -183,7 +167,7 @@ def layout_mekko(
             share = value / column_sum if column_sum > 0 else 0.0
             segment_height = column_height * share
             top = level - segment_height
-            tag = _fill_tag(data, i)
+            tag = fill_tag(data, i)
             out.append(Rect(column_x, top, column_width, segment_height, tag, category=c))
             fits = segment_height >= MIN_SEGMENT_HEIGHT and column_width >= MIN_LABEL_WIDTH
             shown = texts[i] or ""
@@ -275,7 +259,7 @@ def layout_mekko(
         return bounds[0] + bounds[1], top
 
     for lane, arrow in enumerate(brackets):
-        line_y = legend_band + bracket_lanes - lane * LANE_HEIGHT - LANE_LINE_GAP
+        line_y = bracket_lanes - lane * LANE_HEIGHT - LANE_LINE_GAP
         out.extend(
             bracket(
                 anchor(arrow.start, arrow.series),
@@ -389,19 +373,17 @@ def natural_length_per_unit(
     arrow_data = segment_values(data, False)
     brackets, level_arrows = notes.arrows(annotations, arrow_data, "mekko")
     gaps = COLUMN_GAP * max(len(categories) - 1, 0)
-    inset_left, legend_band, inset_right, inset_bottom = legend_insets(fmt)
-    top_band = TOP_BAND + legend_band + len(brackets) * LANE_HEIGHT
+    top_band = TOP_BAND + len(brackets) * LANE_HEIGHT
     labels = fmt.series_names == "labels"
-    plot_left = inset_left + (AXIS_BAND if fmt.axis else 0.0)
+    plot_left = AXIS_BAND if fmt.axis else 0.0
     plot_width = (
         width
         - plot_left
-        - inset_right
         - (RIGHT_BAND if labels else 0.0)
         - len(level_arrows) * LEVEL_LANE_WIDTH
         - gaps
     )
-    plot_height = height - top_band - inset_bottom - CATEGORY_BAND - WIDTH_BAND
+    plot_height = height - top_band - CATEGORY_BAND - WIDTH_BAND
     if plot_width <= 0 or plot_height <= 0 or not categories or not series:
         return None
     sums = [
@@ -435,21 +417,17 @@ def mekko_at(
     arrow_data = segment_values(data, percent)
     brackets, level_arrows = notes.arrows(annotations, arrow_data, "mekko")
     gaps = COLUMN_GAP * max(len(categories) - 1, 0)
-    inset_left, legend_band, inset_right, inset_bottom = legend_insets(fmt)
-    top_band = TOP_BAND + legend_band + len(brackets) * LANE_HEIGHT
+    top_band = TOP_BAND + len(brackets) * LANE_HEIGHT
     labels = fmt.series_names == "labels"
-    plot_left = inset_left + (AXIS_BAND if fmt.axis and not percent else 0.0)
+    plot_left = AXIS_BAND if fmt.axis and not percent else 0.0
     plot_width = (
         width
         - plot_left
-        - inset_right
         - (RIGHT_BAND if labels else 0.0)
         - len(level_arrows) * LEVEL_LANE_WIDTH
         - gaps
     )
-    plot_height = (
-        height - top_band - inset_bottom - CATEGORY_BAND - (0.0 if percent else WIDTH_BAND)
-    )
+    plot_height = height - top_band - CATEGORY_BAND - (0.0 if percent else WIDTH_BAND)
     if not categories or not series or plot_width <= 0 or plot_height <= 0:
         return None
     plot_bottom = top_band + plot_height

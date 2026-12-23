@@ -17,18 +17,7 @@ def state_to_entry(placeholder: str, state: ChartState) -> dict[str, object]:
         "kind": state.kind,
         "grouping": state.grouping,
         "data": [[_cell(cell) for cell in row] for row in state.cells],
-        "format": {
-            "axis": state.format.axis,
-            "gridlines": state.format.gridlines,
-            "series_names": state.format.series_names,
-            "decimals": state.format.decimals,
-            "magnitude": state.format.magnitude,
-            "unit": state.format.unit,
-            "separator": state.format.separator,
-            "language": state.format.language,
-            "markers": state.format.markers,
-            "patterns": state.format.patterns,
-        },
+        "format": asdict(state.format),
     }
     for flag in (
         "percent",

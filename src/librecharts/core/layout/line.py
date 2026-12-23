@@ -37,8 +37,6 @@ from librecharts.core.layout.common import (
     bracket,
     category_title,
     format_value,
-    legend,
-    legend_insets,
     level_arrow,
     point_runs,
     spread,
@@ -130,8 +128,6 @@ def layout_line(
     extra = max((item.forecast for item in trends), default=0)
     slot = plot.plot_width / (len(data.categories) + extra)
     out: list[Primitive] = []
-    if fmt.series_names == "legend":
-        out.extend(legend([s.name for s in data.series], width, fmt.legend, height))
     out.append(Line(plot.plot_left, y(0), plot.plot_left + plot.plot_width, y(0), "baseline"))
     if fmt.axis:
         if fmt.gridlines:
@@ -236,12 +232,7 @@ def layout_line(
 
     centre = {c: plot.plot_left + (c + 0.5) * slot for c in range(len(data.categories))}
     for lane, arrow in enumerate(plot.brackets):
-        line_y = (
-            legend_insets(fmt)[1]
-            + len(plot.brackets) * LANE_HEIGHT
-            - lane * LANE_HEIGHT
-            - LANE_LINE_GAP
-        )
+        line_y = len(plot.brackets) * LANE_HEIGHT - lane * LANE_HEIGHT - LANE_LINE_GAP
         out.extend(
             bracket(
                 _anchor(data, centre, y, fold, arrow.start, arrow.series),
@@ -387,16 +378,15 @@ def _plot(
 ) -> _Plot:
     brackets, levels = notes.arrows(annotations, data, "line")
     value_lines = notes.value_lines(annotations, data, "line")
-    inset_left, lanes_top, inset_right, inset_bottom = legend_insets(fmt)
     lanes = len(brackets) * LANE_HEIGHT
-    top_band = lanes_top + lanes + TOP_BAND
+    top_band = lanes + TOP_BAND
     title_band = AXIS_TITLE_BAND if fmt.axis_title else 0.0
     category_band = AXIS_TITLE_BAND if fmt.category_axis_title else 0.0
-    plot_left = inset_left + title_band + (AXIS_BAND if fmt.axis else 0.0)
+    plot_left = title_band + (AXIS_BAND if fmt.axis else 0.0)
     right_lanes = len(levels) + len(value_lines)
     series_band = SERIES_BAND if fmt.series_names == "labels" else 0.0
-    plot_width = width - plot_left - inset_right - right_lanes * LEVEL_LANE_WIDTH - series_band
-    plot_height = height - top_band - inset_bottom - CATEGORY_BAND - category_band
+    plot_width = width - plot_left - right_lanes * LEVEL_LANE_WIDTH - series_band
+    plot_height = height - top_band - CATEGORY_BAND - category_band
     has_negative = any(v is not None and v < 0 for s in data.series for v in s.values)
     scale_height = plot_height - (LABEL_HEIGHT if has_negative else 0.0)
     if plot_width <= 0 or scale_height <= 0:

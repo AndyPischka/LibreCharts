@@ -37,8 +37,6 @@ from librecharts.core.layout.common import (
     SWATCH_GAP,
     bracket,
     format_value,
-    legend,
-    legend_insets,
     level_arrow,
     spread,
 )
@@ -70,7 +68,6 @@ class _Plot:
 
     brackets: list[Annotation]
     levels: list[Annotation]
-    legend_band: float
     left: float
     top: float
     width: float
@@ -135,11 +132,10 @@ def _plot(
 ) -> _Plot:
     """Raises ``ValueError`` if the box leaves no room for the pies."""
     brackets, levels = notes.arrows(annotations, shares(data), "pie")
-    inset_left, legend_band, inset_right, inset_bottom = legend_insets(fmt)
-    top = legend_band + len(brackets) * LANE_HEIGHT
+    top = len(brackets) * LANE_HEIGHT
     band = SERIES_BAND if fmt.series_names == "labels" else 0.0
-    plot_width = width - inset_left - inset_right - band - len(levels) * LEVEL_LANE_WIDTH
-    plot_height = height - top - inset_bottom - CATEGORY_BAND
+    plot_width = width - band - len(levels) * LEVEL_LANE_WIDTH
+    plot_height = height - top - CATEGORY_BAND
     count = max(len(data.categories), 1)
     slot = plot_width if concentric else plot_width / count
     moved = frozenset(i for i in exploded if i < len(data.series) and not concentric)
@@ -161,8 +157,7 @@ def _plot(
     return _Plot(
         brackets=brackets,
         levels=levels,
-        legend_band=legend_band,
-        left=inset_left,
+        left=0.0,
         top=top,
         width=plot_width,
         height=plot_height,
@@ -232,8 +227,6 @@ def layout_pie(
         return ()
 
     out: list[Primitive] = []
-    if fmt.series_names == "legend":
-        out.extend(legend([s.name for s in data.series], width, fmt.legend, height))
     hollow = doughnut or gauge
     inside = plot.radius * ((1 + DOUGHNUT_HOLE) / 2 if hollow else INSIDE_RADIUS_PIE)
     arcs: dict[tuple[int, int], tuple[float, float]] = {}  # (category, series) -> arc midpoint

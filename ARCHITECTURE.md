@@ -89,7 +89,8 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `mekko.py` | Mekko data sheet rules (optional "Width" row, negatives ignored) -> segments, column widths and the segment values an annotation measures (ADR 0024); `display` adds the *Other* combining of M34 and remaps the annotations (ADR 0043) |
 | `other.py` | Combining small series into one *Other* series for display: the pure `with_other` transformation, the annotation remap and the threshold parsing (M34, ADR 0043) |
 | `layout/mekko.py` | Variable-width columns, 100 % high (percent) or scaled by their sums (units); value, total and width labels, series names, difference and CAGR arrows over segment levels; `mekko_at` |
-| `layout/common.py` | Number format, value axis and gridlines, series labels and legend, value-line lanes shared by the layouts |
+| `layout/common.py` | Number format, value axis and gridlines, series labels, value-line lanes shared by the layouts |
+| `layout/legend.py` | The one legend of every chart: its entries per kind, the room it takes from the plot box, its eight positions and its look (ADR 0053) |
 | `layout/chart.py` | `layout_chart(state, w, h, length_per_unit=None)`: applies sorting, picks the layout by chart kind, passes the shared scale of a same-scale group (ADR 0017) and applies the label offsets |
 | `labels.py` | Label placement: `place` applies offsets, hidden flags and custom text of value labels and totals, `moved` finds them again from the shapes' boxes (ADRs 0023, 0032) |
 | `focus.py` | Focus mode: mutes primitives outside the selected series or categories (ADR 0032) |

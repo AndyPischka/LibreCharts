@@ -169,7 +169,8 @@ def test_without_a_chart_only_insert_and_the_status_are_shown() -> None:
 def test_a_chart_has_all_its_sections() -> None:
     panel = content(sample_state(), True, "en-US")
     assert [s.key for s in panel.charts] == [
-        "insert", "chart", "data", "format", "axes", "series", "labels", "annotations",
+        "insert", "chart", "data", "format", "legend", "axes", "series", "labels",
+        "annotations",
     ]  # fmt: skip
     pie = content(state_from_table("pie", "stacked", [[None, "a"], ["S", 1]]), True, "en-US")
     assert pie.section("axes") is None

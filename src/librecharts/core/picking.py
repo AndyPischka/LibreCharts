@@ -16,6 +16,7 @@ from librecharts.core import annotations as notes
 from librecharts.core import sorting
 from librecharts.core.candlestick import candles, shown_format
 from librecharts.core.datasheet import errored, parse, ranged
+from librecharts.core.layout import legend
 from librecharts.core.layout.bar import bar_at
 from librecharts.core.layout.chart import body_height
 from librecharts.core.layout.column import column_at
@@ -41,7 +42,9 @@ def target_at(state: ChartState, width: float, height: float, x: float, y: float
 
     The returned category is the data sheet index, even when sorting drew the category elsewhere.
     """
-    height = body_height(state, height)
+    plot = legend.box(state, width, body_height(state, height))
+    width, height = plot.width, plot.height
+    x, y = x - plot.x, y - plot.y
     if state.kind == "column":
         if state.candlestick:
             data, fmt = candles(state)[0], shown_format(state.format)

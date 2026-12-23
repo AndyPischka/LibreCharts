@@ -7,6 +7,7 @@ it into menu entries. Every entry dispatches an ``org.librecharts:`` command.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import get_args
 
 from librecharts.core import annotations as notes
 from librecharts.core import candlestick, elements, options, regions, style
@@ -16,9 +17,10 @@ from librecharts.core.axis_break import describe
 from librecharts.core.datasheet import ChartData
 from librecharts.core.elements import Element
 from librecharts.core.gantt import parse_gantt, to_date
+from librecharts.core.layout import legend
 from librecharts.core.layout.common import format_value
 from librecharts.core.messages import text
-from librecharts.core.model import Annotation, ChartState, Format
+from librecharts.core.model import Annotation, ChartState, Format, LegendPosition
 from librecharts.core.picking import supports, supports_style
 from librecharts.core.sankey import SankeyError
 from librecharts.core.sankey import parse as parse_sankey
@@ -441,6 +443,29 @@ def _notes_menu(state: ChartState, locale: str) -> MenuItem:
     return MenuItem(text("menu_notes", locale), children=tuple(entries))
 
 
+def _legend_menu(state: ChartState, locale: str) -> MenuItem:
+    """The "Legend" submenu: show or hide it, its position and its title."""
+    on = legend.shown(state)
+    items = [
+        _command(
+            "menu_hide_legend" if on else "menu_show_legend",
+            f"ChangeFormat?show_legend={'false' if on else 'true'}",
+            locale,
+        )
+    ]
+    if on:
+        items += [
+            MenuItem(
+                ("\u2713 " if state.format.legend == position else "")
+                + text(f"menu_legend_{position}", locale),
+                PROTOCOL + f"ChangeFormat?legend={position}",
+            )
+            for position in get_args(LegendPosition)
+        ]
+        items.append(_command("menu_legend_title", "LegendTitle", locale))
+    return MenuItem(text("menu_legend", locale), children=tuple(items))
+
+
 def _format_menu(state: ChartState, locale: str) -> MenuItem:
     """The "Format" submenu: axis/gridline toggles, series names, number format."""
     switches = formats.format_options(state)
@@ -456,20 +481,13 @@ def _format_menu(state: ChartState, locale: str) -> MenuItem:
     )
     if series:
         entries.append(MenuItem(text("menu_series_names", locale), children=series))
-    if formats.supports(state, "legend"):
-        entries.append(
-            MenuItem(
-                text("menu_legend", locale),
-                children=tuple(
-                    MenuItem(
-                        ("✓ " if state.format.legend == position else "")
-                        + text(f"menu_legend_{position}", locale),
-                        PROTOCOL + f"ChangeFormat?legend={position}",
-                    )
-                    for position in ("top", "right", "bottom", "left")
-                ),
-            )
-        )
+    # a chart with series names offers "Show legend" among them, so the submenu appears with it on
+    if (
+        formats.supports(state, "legend")
+        and legend.entries(state)
+        and (legend.shown(state) or not formats.supports(state, "series_names"))
+    ):
+        entries.append(_legend_menu(state, locale))
     if formats.supports(state, "font_size"):
         sizes = (None, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0, 24.0)
         entries.append(

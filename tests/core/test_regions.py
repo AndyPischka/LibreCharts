@@ -248,7 +248,9 @@ def test_regions_are_stored_and_older_charts_have_none() -> None:
     raw = json.loads(to_json(SCATTER))
     del raw["regions"]
     raw["v"] = 24
-    assert from_json(json.dumps(raw)) == SCATTER
+    # a scatter chart of that time drew the legend of its groups without being asked to
+    legend = replace(SCATTER.format, series_names="legend")
+    assert from_json(json.dumps(raw)) == replace(SCATTER, format=legend)
 
 
 def test_a_deck_specification_carries_the_regions() -> None:

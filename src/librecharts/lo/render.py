@@ -19,6 +19,7 @@ from com.sun.star.awt import Point, Size
 from librecharts.core import style
 from librecharts.core.primitives import (
     BACKGROUND,
+    INK,
     MARKER_SIZE,
     NEGATIVE,
     NEUTRAL,
@@ -290,7 +291,8 @@ def _specs(
     specs = [_spec("RectangleShape", None, x, y, width, height)]
     for p in primitives:
         if isinstance(p, Rect):
-            specs.append(_spec("RectangleShape", p, x + p.x, y + p.y, p.width, p.height))
+            kind = "EllipseShape" if p.round else "RectangleShape"
+            specs.append(_spec(kind, p, x + p.x, y + p.y, p.width, p.height))
         elif isinstance(p, Line):  # by bounding box, see Line
             left, top = x + min(p.x1, p.x2), y + min(p.y1, p.y2)
             specs.append(_spec("LineShape", p, left, top, abs(p.x2 - p.x1), abs(p.y2 - p.y1)))
@@ -535,6 +537,8 @@ def _style(shape: Any, spec: _Spec, look: Look, *, update: bool = False) -> None
     elif isinstance(p, Rect):
         if p.series == BACKGROUND:
             color = look.scheme.background
+        elif p.series == INK:
+            color = look.scheme.line
         elif p.series == SHADE:
             color = look.scheme.shade()
         elif p.tint:

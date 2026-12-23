@@ -1,6 +1,9 @@
+from dataclasses import replace
+
 import pytest
 
-from librecharts.core.datasheet import ChartData, Series, parse, sample_line_state
+from librecharts.core.datasheet import ChartData, Series, parse, sample_line_state, state_from_table
+from librecharts.core.layout.chart import layout_chart
 from librecharts.core.layout.common import MIN_ARROW_LABEL_WIDTH
 from librecharts.core.layout.line import (
     CATEGORY_BAND,
@@ -174,12 +177,11 @@ def test_series_names_make_room_for_overlapping_points() -> None:
 
 
 def test_a_legend_sits_above_the_plot() -> None:
-    chart = data(("A", (10.0,)), ("B", (20.0,)), categories=("X",))
-    primitives = layout_line(chart, 2000, 10000, fmt=Format(series_names="legend"))
+    state = state_from_table("line", "stacked", [["", "X"], ["A", 10], ["B", 20]])
+    primitives = layout_chart(replace(state, format=Format(series_names="legend")), 6000, 10000)
     assert [p.text for p in primitives if isinstance(p, Text) and p.role == "series"] == ["A", "B"]
-    first = primitives[0]
-    assert isinstance(first, Rect)
-    assert first.y < TOP_BAND
+    swatches = [p for p in primitives if isinstance(p, Rect)]
+    assert [p.y < TOP_BAND for p in swatches] == [True, True]
 
 
 def test_the_value_axis_and_gridlines_are_optional() -> None:

@@ -60,15 +60,6 @@ SERIES = MenuItem(
 )
 NUMBER_FORMAT = MenuItem("Number format...", PROTOCOL + "NumberFormat")
 COMBINE_OTHER = MenuItem("Combine small segments...", PROTOCOL + "CombineOther")
-LEGEND = MenuItem(
-    "Legend position",
-    children=(
-        MenuItem("✓ Legend at the top", PROTOCOL + "ChangeFormat?legend=top"),
-        MenuItem("Legend on the right", PROTOCOL + "ChangeFormat?legend=right"),
-        MenuItem("Legend at the bottom", PROTOCOL + "ChangeFormat?legend=bottom"),
-        MenuItem("Legend on the left", PROTOCOL + "ChangeFormat?legend=left"),
-    ),
-)
 FONT_SIZE = MenuItem(
     "Font size",
     children=(
@@ -96,7 +87,6 @@ FORMAT = MenuItem(
         MenuItem("Show value axis", PROTOCOL + "ChangeFormat?axis=true"),
         PATTERNS,
         SERIES,
-        LEGEND,
         FONT_SIZE,
         NUMBER_FORMAT,
         AXES,
@@ -109,20 +99,23 @@ FORMAT_BAR = MenuItem(
         MenuItem("Show value axis", PROTOCOL + "ChangeFormat?axis=true"),
         PATTERNS,
         SERIES,
-        LEGEND,
         FONT_SIZE,
         NUMBER_FORMAT,
         AXES,
     ),
 )
 FORMAT_MEKKO = MenuItem(
-    "Format", children=(PATTERNS, SERIES, LEGEND, FONT_SIZE, NUMBER_FORMAT, COMBINE_OTHER, AXES)
+    "Format", children=(PATTERNS, SERIES, FONT_SIZE, NUMBER_FORMAT, COMBINE_OTHER, AXES)
 )
 FORMAT_WATERFALL = MenuItem(
     "Format",
     children=(
         MenuItem("Show value axis", PROTOCOL + "ChangeFormat?axis=true"),
         PATTERNS,
+        MenuItem(
+            "Legend",
+            children=(MenuItem("Show legend", PROTOCOL + "ChangeFormat?show_legend=true"),),
+        ),
         FONT_SIZE,
         NUMBER_FORMAT,
         AXES,
@@ -364,7 +357,6 @@ def test_the_format_menu_hides_what_the_chart_already_shows() -> None:
         "Hide gridlines",
         "Show patterns",
         "Series labels",
-        "Legend position",
         "Font size",
         "Number format...",
         "Axes...",

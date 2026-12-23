@@ -250,6 +250,24 @@ def _v26_to_v27(raw: _Raw) -> _Raw:
     return raw
 
 
+def _v28_to_v29(raw: _Raw) -> _Raw:
+    """Version 29 added the look of legends (ADR 0053).
+
+    A scatter chart drew the legend of its groups whatever its format said; it now asks for it.
+    """
+    fmt = {
+        **_as_object(raw.get("format", {})),
+        "legend_align": "start",
+        "legend_symbol": "square",
+        "legend_reverse": False,
+        "legend_frame": False,
+        "legend_title": "",
+    }
+    if raw.get("kind") == "scatter":
+        fmt["series_names"] = "legend"
+    return {**raw, "format": fmt}
+
+
 def _v27_to_v28(raw: _Raw) -> _Raw:
     """Version 28 added the flow values of Sankey charts; no other chart draws them."""
     return {**raw, "format": {**_as_object(raw.get("format", {})), "flow_values": True}}
@@ -284,6 +302,7 @@ _MIGRATIONS: dict[int, Callable[[_Raw], _Raw]] = {
     25: _v25_to_v26,
     26: _v26_to_v27,
     27: _v27_to_v28,
+    28: _v28_to_v29,
 }
 
 
@@ -423,6 +442,11 @@ def _format_to_raw(fmt: Format) -> _Raw:
         "axis_title": fmt.axis_title,
         "category_axis_title": fmt.category_axis_title,
         "flow_values": fmt.flow_values,
+        "legend_align": fmt.legend_align,
+        "legend_symbol": fmt.legend_symbol,
+        "legend_reverse": fmt.legend_reverse,
+        "legend_frame": fmt.legend_frame,
+        "legend_title": fmt.legend_title,
     }
 
 
@@ -625,6 +649,11 @@ def _as_format(value: object) -> Format:
         axis_title=_as_text(_get(raw, "axis_title"), "the value-axis title"),
         category_axis_title=_as_text(_get(raw, "category_axis_title"), "the category-axis title"),
         flow_values=_as_flag(_get(raw, "flow_values"), "flow_values"),
+        legend_align=_get(raw, "legend_align"),
+        legend_symbol=_get(raw, "legend_symbol"),
+        legend_reverse=_as_flag(_get(raw, "legend_reverse"), "legend_reverse"),
+        legend_frame=_as_flag(_get(raw, "legend_frame"), "legend_frame"),
+        legend_title=_as_text(_get(raw, "legend_title"), "the legend title"),
     )
 
 

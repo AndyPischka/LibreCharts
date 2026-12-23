@@ -7,10 +7,9 @@ from dataclasses import replace
 import pytest
 
 from librecharts.core import focus, labels, notes
-from librecharts.core.datasheet import parse, sample_state
+from librecharts.core.datasheet import sample_state
 from librecharts.core.layout.chart import layout_chart
-from librecharts.core.layout.column import layout_column
-from librecharts.core.layout.common import decorations, legend_insets
+from librecharts.core.layout.common import decorations
 from librecharts.core.model import ChartState, Focus, Format, LabelKey, LabelOffset, Note
 from librecharts.core.primitives import Line, Marker, Rect, Text
 
@@ -164,7 +163,7 @@ def test_source_notes_and_legend_positions_are_layout_output() -> None:
         notes=(Note("Watch this", 0.25, 0.5),),
         format=Format(series_names="legend", legend="bottom"),
     )
-    primitives = layout_column(parse(state), "stacked", 4000, 10000, fmt=state.format)
+    primitives = layout_chart(state, 4000, 10000)
     extra = decorations(state, 4000, 10000, 900.0)
     source = next(p for p in extra if isinstance(p, Text) and p.role == "axis")
     assert source.text == "Own survey"
@@ -172,14 +171,11 @@ def test_source_notes_and_legend_positions_are_layout_output() -> None:
     note = next(p for p in extra if isinstance(p, Text) and p.role == "note")
     assert (note.x, note.y) == (1000.0, 5000.0)
     assert note.name == "librecharts-note:0"
-    assert legend_insets(state.format) == (0.0, 0.0, 0.0, 800.0)
     swatch = next(p for p in primitives if isinstance(p, Rect) and p.width == 250.0)
-    assert swatch.y > 9000
+    assert 6000 < swatch.y < 9100  # below the plot, above the source
 
 
 def test_a_source_line_reserves_a_footer_band() -> None:
-    from librecharts.core.layout.chart import layout_chart
-
     plain = layout_chart(column(), 4000, 10000)
     sourced = layout_chart(replace(column(), source="Own survey"), 4000, 10000)
     assert len(sourced) == len(plain) + 1

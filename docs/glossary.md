@@ -94,7 +94,7 @@ Use these terms consistently in code, UI strings and docs.
 | **Value axis** | The scale beside (below, for bar charts) the plot with one tick label per tick. Optional; a 100 % chart uses 0..100, a percent Mekko has none (ADR 0014). |
 | **Gridlines** | One light line per axis tick across the plot, behind the segments; only drawn together with the value axis. |
 | **Series labels** | The series names right of the last column, each level with its segment (think-cell style). |
-| **Legend** | The series names with a colour swatch above the plot. |
+| **Legend** | The names that explain a chart's colours, each with a symbol: beside the plot or in one of its corners (ADR 0053). |
 | **Number format** | Decimals, magnitude and unit suffix applied to every value label; shares use decimals and separator only (ADR 0014). |
 | **Magnitude** | The power of ten values are divided by (thousands, millions, billions) with a localized suffix such as "Tsd." or "k" (ADR 0014). |
 | **Value line** | A dashed line across the plot at a target value or at a statistic of the column sums — the average by default, the median with `value_line_mode="median"` (M32) — with its label; a chart may have several (ADR 0014). |

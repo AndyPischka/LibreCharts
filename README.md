@@ -97,7 +97,9 @@ does not read or write their files.
    them on a secondary axis (*Series as lines*).
    The chart's context menu and the sidebar (*Format* and *Axes*) can show or hide the value axis and
    gridlines, switch between series labels, a legend or no names, hide the point markers of a line,
-   and set the number format. *Add value line...* draws a target, the average or the median across
+   and set the number format. The sidebar's *Legend* section (and *Format > Legend*) shows a
+   legend on any chart whose colours mean something, puts it on a side or in a corner of the plot
+   and sets its alignment, symbols, order, frame and title. *Add value line...* draws a target, the average or the median across
    the plot. A line chart can *Interpolate missing values*: empty cells are bridged with a straight
    line instead of splitting the series (the bridged points get no marker and no label).
    The context menu's *Series colour* submenu and the sidebar's swatches give a series another

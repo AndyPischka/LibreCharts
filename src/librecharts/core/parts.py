@@ -33,6 +33,8 @@ def command_for(state: ChartState, primitive: Primitive | None) -> str:
             return "EditAxisBreak"
         if part.kind == "source":
             return "SetSource"
+        if part.kind == "legend":  # only its title carries the part; names are data
+            return "LegendTitle"
         return f"{_INDEXED[part.kind]}{part.index}"
     if isinstance(primitive, Text) and primitive.key is not None:
         return _label_command(state, primitive)

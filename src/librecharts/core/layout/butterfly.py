@@ -51,7 +51,7 @@ def layout_butterfly(
     """
     fmt = fmt or Format()
     half = _half_width(width)
-    plot_top = LEGEND_HEIGHT
+    plot_top = _header_band(fmt)
     plot_height = height - plot_top - (AXIS_BAND_HEIGHT if fmt.axis else 0.0)
     if half <= 0 or plot_height <= 0:
         raise ValueError("chart area too small")
@@ -70,8 +70,9 @@ def layout_butterfly(
 
     plot_bottom = plot_top + plot_height
     out: list[Primitive] = []
-    for side, series in enumerate(sides):  # series names above the halves, next to a colour swatch
-        out.extend(_header(series.name, side, side, left_zero, right_zero, half))
+    if _header_band(fmt):  # series names above the halves, unless a legend names them
+        for side, series in enumerate(sides):
+            out.extend(_header(series.name, side, side, left_zero, right_zero, half))
     out.append(Line(left_zero, plot_top, left_zero, plot_bottom, "baseline"))
     out.append(Line(right_zero, plot_top, right_zero, plot_bottom, "baseline"))
     if fmt.axis:
@@ -118,10 +119,15 @@ def natural_length_per_unit(
     """How many 1/100 mm one value unit gets when the chart is drawn alone at this size."""
     fmt = fmt or Format()
     half = _half_width(width)
-    plot_height = height - LEGEND_HEIGHT - (AXIS_BAND_HEIGHT if fmt.axis else 0.0)
+    plot_height = height - _header_band(fmt) - (AXIS_BAND_HEIGHT if fmt.axis else 0.0)
     if half <= 0 or plot_height <= 0 or not data.categories or not data.series:
         return None
     return half / _scale_axis(data).maximum
+
+
+def _header_band(fmt: Format) -> float:
+    """The room above the halves for the series names; none with a legend."""
+    return 0.0 if fmt.series_names == "legend" else LEGEND_HEIGHT
 
 
 def _half_width(width: float) -> float:

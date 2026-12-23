@@ -9,7 +9,6 @@ from librecharts.core.layout.common import (
     axis_title,
     category_title,
     format_value,
-    legend_insets,
     visible_ticks,
 )
 from librecharts.core.model import Format
@@ -46,14 +45,15 @@ def layout_dumbbell(
     if not values:
         return ()
     axis = nice_axis(min(values), max(values), include_zero=False)
-    inset_left, inset_top, inset_right, inset_bottom = legend_insets(fmt)
     show_axis = fmt.axis
+    # a legend tells the start from the end, so they need colours of their own
+    end_colour = 1 if fmt.series_names == "legend" else 0
     title_band = AXIS_BAND if fmt.axis_title else 0.0
-    plot_left = inset_left + title_band + (AXIS_BAND if show_axis else 0.0)
-    plot_top = inset_top + TOP_BAND
+    plot_left = title_band + (AXIS_BAND if show_axis else 0.0)
+    plot_top = TOP_BAND
     label_band = 0.0 if horizontal else LABEL_BAND
-    plot_width = width - plot_left - inset_right
-    plot_height = height - plot_top - inset_bottom - CATEGORY_BAND - label_band
+    plot_width = width - plot_left
+    plot_height = height - plot_top - CATEGORY_BAND - label_band
     if plot_width <= 0 or plot_height <= 0:
         raise ValueError("chart area too small")
 
@@ -78,14 +78,14 @@ def layout_dumbbell(
                 )
             )
             plotted = [
-                (value, plot_left + fraction(value) * plot_width)
-                for value in (start, end)
+                (value, plot_left + fraction(value) * plot_width, colour)
+                for value, colour in ((start, 0), (end, end_colour))
                 if value is not None
             ]
             if len(plotted) == 2:
                 out.append(Line(plotted[0][1], centre, plotted[1][1], centre, "connector"))
-            for value, x in plotted:
-                out.append(Marker(x, centre, 0))
+            for value, x, colour in plotted:
+                out.append(Marker(x, centre, colour))
                 out.append(
                     Text(
                         min(max(x - LABEL_WIDTH / 2, 0.0), width - LABEL_WIDTH),
@@ -146,15 +146,15 @@ def layout_dumbbell(
                 )
             )
             plotted = [
-                (value, plot_top + (1 - fraction(value)) * plot_height)
-                for value in (start, end)
+                (value, plot_top + (1 - fraction(value)) * plot_height, colour)
+                for value, colour in ((start, 0), (end, end_colour))
                 if value is not None
             ]
             if len(plotted) == 2:
                 out.append(Line(centre, plotted[0][1], centre, plotted[1][1], "connector"))
-            lowest = max((y for _, y in plotted), default=0.0)
-            for value, y in plotted:
-                out.append(Marker(centre, y, 0))
+            lowest = max((y for _, y, _ in plotted), default=0.0)
+            for value, y, colour in plotted:
+                out.append(Marker(centre, y, colour))
                 below = len(plotted) == 2 and y == lowest
                 out.append(
                     Text(

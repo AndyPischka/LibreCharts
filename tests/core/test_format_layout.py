@@ -20,7 +20,7 @@ from librecharts.core.layout.mekko import layout_mekko
 from librecharts.core.layout.waterfall import layout_waterfall
 from librecharts.core.mekko import parse_mekko
 from librecharts.core.model import Annotation, Format
-from librecharts.core.primitives import Line, Rect, Text
+from librecharts.core.primitives import Line, Text
 from librecharts.core.scale import Axis
 from librecharts.core.waterfall import parse_waterfall
 
@@ -152,11 +152,11 @@ def test_series_labels_sit_right_of_the_plot() -> None:
 
 
 def test_a_legend_sits_above_the_plot() -> None:
-    chart = data(("A", (10.0,)), ("B", (5.0,)), categories=("X",))
-    primitives = layout_column(chart, "stacked", 6000, 10000, fmt=Format(series_names="legend"))
+    state = state_from_table("column", "stacked", [["", "X"], ["A", 10], ["B", 5]])
+    state = replace(state, format=Format(series_names="legend"))
+    primitives = layout_chart(state, 6000, 10000)
     assert labels(primitives, "series") == ["A", "B"]
     assert all(p.y < 800 for p in primitives if isinstance(p, Text) and p.role == "series")
-    assert isinstance(primitives[0], Rect)
 
 
 def test_no_series_names_by_default() -> None:
@@ -175,7 +175,7 @@ def test_a_mekko_can_hide_its_series_names_and_show_a_legend() -> None:
     state = sample_mekko_state()
     hidden = layout_mekko(parse_mekko(state), 12000, 8000, fmt=Format(series_names="none"))
     assert not roles(hidden, "series")
-    legend = layout_mekko(parse_mekko(state), 12000, 8000, fmt=Format(series_names="legend"))
+    legend = layout_chart(replace(state, format=Format(series_names="legend")), 12000, 8000)
     assert labels(legend, "series") == ["Product A", "Product B", "Product C"]
     assert all(p.y < 800 for p in legend if isinstance(p, Text) and p.role == "series")
 

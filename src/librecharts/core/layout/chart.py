@@ -8,6 +8,7 @@ from librecharts.core.bullet import parse as parse_bullet
 from librecharts.core.candlestick import candles, shown_format
 from librecharts.core.datasheet import ChartData, Series, errored, parse, ranged
 from librecharts.core.gantt import parse_gantt
+from librecharts.core.layout import legend
 from librecharts.core.layout.area import layout_area
 from librecharts.core.layout.bar import layout_bar
 from librecharts.core.layout.boxplot import layout_boxplot
@@ -30,7 +31,7 @@ from librecharts.core.layout.waterfall import layout_waterfall
 from librecharts.core.matrix import parse as parse_matrix
 from librecharts.core.mekko import display as display_mekko
 from librecharts.core.model import Annotation, ChartState, Grouping
-from librecharts.core.primitives import Line, Part, Polyline, Primitive, Rect, Text, tagged
+from librecharts.core.primitives import Line, Part, Polyline, Primitive, Rect, Text, moved, tagged
 from librecharts.core.sankey import parse as parse_sankey
 from librecharts.core.scatter import parse_scatter
 from librecharts.core.table import parse as parse_table
@@ -51,12 +52,16 @@ def layout_chart(
     for the chart.
     """
     source_band = SOURCE_BAND if state.source else 0.0
-    primitives = _layout(state, width, body_height(state, height), length_per_unit)
+    body = body_height(state, height)
+    plot = legend.box(state, width, body)
+    primitives = _layout(state, plot.width, plot.height, length_per_unit)
+    primitives = tuple(moved(p, plot.x, plot.y) for p in primitives)
     order = _order(state)
     if order is not None:
         primitives = _stored_parts(primitives, sorting.remap_sources(state.annotations, order))
     if state.kind != "gantt":  # its texts stay where the layout puts them
         primitives = labels.place(labels.keyed(primitives, order), state.labels)
+    primitives += tuple(legend.draw(state, width, body, primitives))
     primitives = focus.apply(primitives, state.focus)
     return primitives + tuple(decorations(state, width, height, source_band))
 

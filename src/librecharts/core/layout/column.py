@@ -5,7 +5,7 @@ size.
 
 No value axis is drawn by default (like think-cell): values are labelled directly. With
 ``Format.axis`` a band left of the plot carries tick labels and, with ``gridlines``, light lines
-behind the columns. Above the plot there is a band for total and value labels (and the legend),
+behind the columns. Above the plot there is a band for total and value labels,
 below it a band for category labels. Bracket arrows (difference, CAGR) run in lanes above the label
 band, one lane per arrow, the first one closest to the plot. Level arrows and value lines run in
 lanes right of the plot, the first one closest to it.
@@ -35,7 +35,6 @@ from librecharts.core import value_line
 from librecharts.core.axis_break import Break, column_tops, resolve
 from librecharts.core.axis_break import axis as shortened_axis
 from librecharts.core.candlestick import Candle
-from librecharts.core.candlestick import names as candle_names
 from librecharts.core.datasheet import ChartData, Series, with_error_margins, with_from_levels
 from librecharts.core.layout.common import (
     AXIS_BAND,
@@ -55,8 +54,6 @@ from librecharts.core.layout.common import (
     column_top,
     format_value,
     group_bracket,
-    legend,
-    legend_insets,
     level_arrow,
     point_runs,
     slot_at,
@@ -245,9 +242,6 @@ def layout_column(
         return slot_x(category) + slot / 2
 
     out: list[Primitive] = []
-    if fmt.series_names == "legend":
-        shown = [s.name for s in data.series] if candles is None else candle_names(fmt.language)
-        out.extend(legend(shown, width, fmt.legend, height))
     foot = y(0 if candles is None else axis.minimum)
     out.append(Line(geo.plot_left, foot, geo.plot_left + geo.plot_width, foot, "baseline"))
     if fmt.axis:
@@ -379,10 +373,9 @@ def layout_column(
         """The series the arrow's end measures: its own, or the start's when it has none."""
         return arrow.series_end if arrow.series_end is not None else arrow.series
 
-    lanes_top = legend_insets(fmt)[1]
     lanes = (len(geo.brackets) + len(geo.groups)) * LANE_HEIGHT
     for lane, arrow in enumerate(geo.brackets):
-        line_y = lanes_top + lanes - lane * LANE_HEIGHT - LANE_LINE_GAP
+        line_y = lanes - lane * LANE_HEIGHT - LANE_LINE_GAP
         out.extend(
             bracket(
                 anchor(arrow.start, arrow.series),
@@ -408,7 +401,7 @@ def layout_column(
             )
         )
     for lane, group in enumerate(geo.groups):
-        line_y = lanes_top + lanes - (len(geo.brackets) + lane) * LANE_HEIGHT - LANE_LINE_GAP
+        line_y = lanes - (len(geo.brackets) + lane) * LANE_HEIGHT - LANE_LINE_GAP
         drawn = group_bracket(centre(group.start), centre(group.end), line_y, group.text)
         part = Part("group_bracket", notes.position(annotations, group))
         out.extend(tagged(drawn, part))
@@ -551,24 +544,21 @@ def _geometry(
         value_lines = notes.value_lines(annotations, columns_data, "column")
         gaps = notes.category_gaps(annotations, columns_data, "column")
         groups = notes.group_brackets(annotations, columns_data, "column")
-    inset_left, inset_top, inset_right, inset_bottom = legend_insets(fmt)
-    lanes_top = inset_top
-    top_band = lanes_top + (len(brackets) + len(groups)) * LANE_HEIGHT + TOP_BAND
+    top_band = (len(brackets) + len(groups)) * LANE_HEIGHT + TOP_BAND
     title_band = AXIS_TITLE_BAND if fmt.axis_title else 0.0
     category_band = AXIS_TITLE_BAND if fmt.category_axis_title else 0.0
-    plot_left = inset_left + title_band + (AXIS_BAND if fmt.axis else 0.0)
+    plot_left = title_band + (AXIS_BAND if fmt.axis else 0.0)
     right_lanes = len(levels) + len(value_lines)
     series_band = SERIES_BAND if fmt.series_names == "labels" else 0.0
     secondary_axis = _secondary_axis(data, secondary_set)
     plot_width = (
         width
         - plot_left
-        - inset_right
         - right_lanes * LEVEL_LANE_WIDTH
         - series_band
         - (AXIS_BAND if secondary_axis is not None else 0.0)
     )
-    plot_height = height - top_band - inset_bottom - CATEGORY_BAND - category_band
+    plot_height = height - top_band - CATEGORY_BAND - category_band
     # Floating bars: the scale covers the from levels as well, and the bars measure clustered.
     # Error bars: the scale covers value ± error as well.
     if candles is not None:
@@ -956,17 +946,13 @@ def column_at(
     gaps = notes.category_gaps(annotations, columns_data, "column")
     groups = notes.group_brackets(annotations, columns_data, "column")
     gap_starts = tuple(sorted({gap.start for gap in gaps}))
-    inset_left, lanes_top, inset_right, _ = legend_insets(fmt)
-    plot_left = (
-        inset_left + (AXIS_TITLE_BAND if fmt.axis_title else 0.0) + (AXIS_BAND if fmt.axis else 0.0)
-    )
+    plot_left = (AXIS_TITLE_BAND if fmt.axis_title else 0.0) + (AXIS_BAND if fmt.axis else 0.0)
     series_band = SERIES_BAND if fmt.series_names == "labels" else 0.0
     secondary_axis = _secondary_axis(data, frozenset(i for i in secondary if i in line_set))
     secondary_band = AXIS_BAND if secondary_axis is not None else 0.0
     plot_width = (
         width
         - plot_left
-        - inset_right
         - (len(levels) + len(value_lines)) * LEVEL_LANE_WIDTH
         - series_band
         - secondary_band
@@ -982,7 +968,7 @@ def column_at(
         or plot_width <= 0
         or slot <= 0
         or not plot_left <= x < plot_left + plot_width
-        or y < lanes_top + (len(brackets) + len(groups)) * LANE_HEIGHT
+        or y < (len(brackets) + len(groups)) * LANE_HEIGHT
     ):
         return None
     category = slot_at(plot_left, x, slot, count, gap_starts)

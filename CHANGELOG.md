@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Added
+- **Legend section in the sidebar** (ADR 0053), for every chart kind whose colours mean something,
+  waterfall, dumbbell, bullet, Pareto, Gantt, matrix, butterfly and Sankey included: show or hide
+  it, put it on one of four sides or in a corner of the plot, align it, pick squares, circles or
+  lines, reverse the order, add a frame and a title. Also in the *Format > Legend* menu.
 - **Sankey charts** (M31, ADR 0052): a new chart kind draws flows as translucent ribbons between
   layered nodes. The data sheet is a square matrix — rows are sources, columns are targets, the
   headers name the nodes, a cell is the flow. **Difference arrows** compare the node totals.
@@ -13,6 +17,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   `"kind": "sankey"` with the matrix as `data`. Ribbons run as straight as the node order allows,
   a flow shows its value unless a node already says it (switch *Flow values*, or hide single
   labels), and every node can be coloured or focused in the sidebar.
+
+### Changed
+- Legend entries are as wide as their names and wrap into rows; before, they shared the width
+  equally.
+- A scatter chart's group legend can be hidden like any other (existing charts keep it).
 
 ## [9.0.0] - 2026-12-21
 

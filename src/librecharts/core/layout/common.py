@@ -1,4 +1,4 @@
-"""Pieces shared by the layouts: number formatting, axes, legends and series labels."""
+"""Pieces shared by the layouts: number formatting, axes, decorations and series labels."""
 
 from __future__ import annotations
 
@@ -32,8 +32,6 @@ AXIS_TITLE_BAND = 700.0  # room for a rotated value-axis title or a category-axi
 TICK_HEIGHT = 500.0  # height of one tick label box
 TICK_GAP = 100.0  # between the plot edge and the tick label
 LEGEND_HEIGHT = 800.0  # band above (or below) the plot for a horizontal legend
-LEGEND_COLUMN = 2600.0  # band left or right of the plot for a vertical legend
-LEGEND_ROW = 600.0  # height of one entry of a vertical legend
 SWATCH = 250.0  # legend colour swatch
 SWATCH_GAP = 120.0  # between a legend swatch and its text
 SOURCE_BAND = 900.0  # footer band reserved by a chart-level source line
@@ -189,82 +187,6 @@ def baseline_cut(x: float, y: float, *, vertical: bool = True) -> list[Primitive
 def visible_ticks(axis: Axis, cut: Break | None = None) -> list[float]:
     """The tick values to label; ticks inside an axis break's removed range are left out."""
     return [t for t in axis.ticks() if cut is None or not (cut.lower < t < cut.upper)]
-
-
-def legend_insets(fmt: Format | None = None) -> tuple[float, float, float, float]:
-    """Left, top, right and bottom space a chart's legend takes from the plot box."""
-    fmt = fmt or Format()
-    if fmt.series_names != "legend":
-        return 0.0, 0.0, 0.0, 0.0
-    if fmt.legend == "bottom":
-        return 0.0, 0.0, 0.0, LEGEND_HEIGHT
-    if fmt.legend == "left":
-        return LEGEND_COLUMN, 0.0, 0.0, 0.0
-    if fmt.legend == "right":
-        return 0.0, 0.0, LEGEND_COLUMN, 0.0
-    return 0.0, LEGEND_HEIGHT, 0.0, 0.0
-
-
-def legend(
-    names: Sequence[str],
-    width: float,
-    position: str = "top",
-    height: float = 0.0,
-    tags: Sequence[int] | None = None,
-) -> list[Primitive]:
-    """A legend in ``position``: horizontal above or below the plot, or a vertical column.
-
-    The caller reserves the band with :func:`legend_insets`; ``width`` and ``height`` are the full
-    chart box, so the legend lands on the correct edge. ``tags`` overrides the series index of
-    each swatch (an *Other* entry passes ``NEUTRAL`` for the scheme's neutral colour, M34).
-    """
-    if not names:
-        return []
-
-    def tag(i: int) -> int:
-        return tags[i] if tags is not None else i
-
-    if position in ("left", "right"):
-        x = 0.0 if position == "left" else width - LEGEND_COLUMN
-        row = min(LEGEND_ROW, height / len(names)) if height else LEGEND_ROW
-        out: list[Primitive] = []
-        for i, name in enumerate(names):
-            top = i * row + (row - SWATCH) / 2
-            out.append(Rect(x, top, SWATCH, SWATCH, tag(i)))
-            out.append(
-                Text(
-                    x + SWATCH + SWATCH_GAP,
-                    top,
-                    max(LEGEND_COLUMN - SWATCH - SWATCH_GAP, 0.0),
-                    SWATCH,
-                    name,
-                    "left",
-                    "series",
-                )
-            )
-        return out
-    entry = width / len(names)
-    top = (
-        height - LEGEND_HEIGHT + (LEGEND_HEIGHT - SWATCH) / 2
-        if position == "bottom"
-        else (LEGEND_HEIGHT - SWATCH) / 2
-    )
-    out = []
-    for i, name in enumerate(names):
-        x = i * entry
-        out.append(Rect(x, top, SWATCH, SWATCH, tag(i)))
-        out.append(
-            Text(
-                x + SWATCH + SWATCH_GAP,
-                top,
-                max(entry - SWATCH - SWATCH_GAP, 0.0),
-                SWATCH,
-                name,
-                "left",
-                "series",
-            )
-        )
-    return out
 
 
 def decorations(

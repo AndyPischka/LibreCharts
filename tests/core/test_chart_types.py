@@ -214,7 +214,7 @@ def test_a_butterfly_chart_offers_gridlines_only_with_its_axis() -> None:
 
 def test_new_charts_start_with_their_series_names() -> None:
     assert default_format("pie", "stacked", "en-US").series_names == "labels"
-    assert default_format("scatter", "stacked", "en-US").series_names == "none"
+    assert default_format("scatter", "stacked", "en-US").series_names == "legend"
     assert default_format("butterfly", "stacked", "en-US").series_names == "none"
 
 

@@ -26,7 +26,6 @@ from librecharts.core.layout.common import (
     AXIS_BAND,
     AXIS_TITLE_BAND,
     LABEL_HEIGHT,
-    LEGEND_HEIGHT,
     LEVEL_ARROW_INSET,
     LEVEL_LABEL_GAP,
     LEVEL_LANE_WIDTH,
@@ -36,8 +35,6 @@ from librecharts.core.layout.common import (
     bracket,
     category_title,
     format_value,
-    legend,
-    legend_insets,
     level_arrow,
     value_axis,
 )
@@ -110,24 +107,14 @@ def layout_scatter(
     measured = levels(data)
     lines = notes.value_lines(annotations, measured, "scatter")
     brackets, level_arrows = notes.arrows(annotations, measured, "scatter")
-    inset_left, inset_top, inset_right, inset_bottom = legend_insets(fmt)
-    top = (
-        TOP_BAND
-        + inset_top
-        + (LEGEND_HEIGHT if any(data.groups) else 0.0)
-        + len(brackets) * LANE_HEIGHT
-    )
+    top = TOP_BAND + len(brackets) * LANE_HEIGHT
     title_band = AXIS_TITLE_BAND if fmt.axis_title else 0.0
     category_band = AXIS_TITLE_BAND if fmt.category_axis_title else 0.0
-    plot_left = inset_left + title_band + AXIS_BAND
+    plot_left = title_band + AXIS_BAND
     plot_width = (
-        width
-        - plot_left
-        - inset_right
-        - RIGHT_BAND
-        - (len(lines) + len(level_arrows)) * LEVEL_LANE_WIDTH
+        width - plot_left - RIGHT_BAND - (len(lines) + len(level_arrows)) * LEVEL_LANE_WIDTH
     )
-    plot_height = height - top - inset_bottom - X_AXIS_BAND - category_band
+    plot_height = height - top - X_AXIS_BAND - category_band
     if plot_width <= 0 or plot_height <= 0:
         raise ValueError("chart area too small")
     if not data.points:
@@ -147,8 +134,6 @@ def layout_scatter(
 
     plot_bottom = top + plot_height
     out: list[Primitive] = []
-    if any(data.groups):
-        out.extend(legend(list(data.groups), width))
     out.extend(_regions(regions, x_axis, y_axis, x, y))
     if fmt.gridlines:
         out.extend(_grid(x_axis, y_axis, x, y, plot_left, plot_width, top, plot_bottom))
@@ -349,24 +334,14 @@ def scatter_at(
     measured = levels(data)
     lines = notes.value_lines(annotations, measured, "scatter")
     brackets, level_arrows = notes.arrows(annotations, measured, "scatter")
-    inset_left, inset_top, inset_right, inset_bottom = legend_insets(fmt)
-    top = (
-        TOP_BAND
-        + inset_top
-        + (LEGEND_HEIGHT if any(data.groups) else 0.0)
-        + len(brackets) * LANE_HEIGHT
-    )
+    top = TOP_BAND + len(brackets) * LANE_HEIGHT
     title_band = AXIS_TITLE_BAND if fmt.axis_title else 0.0
     category_band = AXIS_TITLE_BAND if fmt.category_axis_title else 0.0
-    plot_left = inset_left + title_band + AXIS_BAND
+    plot_left = title_band + AXIS_BAND
     plot_width = (
-        width
-        - plot_left
-        - inset_right
-        - RIGHT_BAND
-        - (len(lines) + len(level_arrows)) * LEVEL_LANE_WIDTH
+        width - plot_left - RIGHT_BAND - (len(lines) + len(level_arrows)) * LEVEL_LANE_WIDTH
     )
-    plot_height = height - top - inset_bottom - X_AXIS_BAND - category_band
+    plot_height = height - top - X_AXIS_BAND - category_band
     if not data.points or plot_width <= 0 or plot_height <= 0:
         return None
     if not plot_left <= x <= plot_left + plot_width or not top <= y <= top + plot_height:

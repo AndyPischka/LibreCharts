@@ -24,6 +24,7 @@ from librecharts.core.format import default_format  # noqa: E402
 from librecharts.core.layout.chart import layout_chart  # noqa: E402
 from librecharts.core.primitives import (  # noqa: E402
     BACKGROUND,
+    INK,
     MARKER_SIZE,
     NEGATIVE,
     NEUTRAL,
@@ -58,6 +59,7 @@ def _fill(series: int) -> int:
         BACKGROUND: SCHEME.background,
         SHADE: SCHEME.shade(),
         NEUTRAL: SCHEME.neutral,
+        INK: SCHEME.line,
         POSITIVE: TICK,
         NEGATIVE: CROSS,
     }

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import get_args
 
 from librecharts.core import annotations as notes
 from librecharts.core import (
@@ -27,6 +28,7 @@ from librecharts.core import labels as core_labels
 from librecharts.core.alttext import kind_key
 from librecharts.core.calendar import active as calendar_active
 from librecharts.core.datasheet import SAMPLES
+from librecharts.core.layout import legend
 from librecharts.core.menu import (
     GRID_COLUMNS,
     PROTOCOL,
@@ -35,7 +37,14 @@ from librecharts.core.menu import (
     series_names,
 )
 from librecharts.core.messages import text
-from librecharts.core.model import ArrowStyle, ChartState
+from librecharts.core.model import (
+    ArrowStyle,
+    ChartState,
+    Format,
+    LegendAlign,
+    LegendPosition,
+    LegendSymbol,
+)
 from librecharts.core.picking import supports_style
 from librecharts.core.sankey import SankeyError
 from librecharts.core.sankey import parse as parse_sankey
@@ -45,7 +54,9 @@ LOCAL = "panel:"  # commands the panel carries out itself
 DEFAULT_COLLAPSED = ("data", "axes", "labels")
 
 _FONT_SIZES = (None, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0, 24.0)
-_LEGEND = ("top", "right", "bottom", "left")
+_LEGEND = get_args(LegendPosition)
+_ALIGNS = get_args(LegendAlign)
+_SYMBOLS = get_args(LegendSymbol)
 _SERIES_NAMES = ("none", "labels", "legend")
 _VARIANT_TITLES = {
     "stacked": "menu_stacked",
@@ -315,6 +326,7 @@ def content(
         charts += [
             _data(state, locale, section),
             _format(state, locale, section),
+            _legend(state, locale, section),
             _axes(state, locale, section),
             _series(state, locale, context, section),
             _labels(state, locale, section),
@@ -478,35 +490,6 @@ def _data(state: ChartState, locale: str, section: _Section) -> Section:
 def _format(state: ChartState, locale: str, section: _Section) -> Section:
     controls: list[Control] = []
     fmt = state.format
-    if formats.supports(state, "series_names"):
-        controls.append(
-            Choice(
-                "series_names",
-                text("panel_series_names", locale),
-                tuple(
-                    Option(
-                        text(f"menu_series_{mode}", locale),
-                        f"{PROTOCOL}ChangeFormat?series_names={mode}",
-                    )
-                    for mode in _SERIES_NAMES
-                ),
-                _SERIES_NAMES.index(fmt.series_names),
-            )
-        )
-        controls.append(
-            Choice(
-                "legend",
-                text("panel_legend", locale),
-                tuple(
-                    Option(
-                        text(f"menu_legend_{position}", locale),
-                        f"{PROTOCOL}ChangeFormat?legend={position}",
-                    )
-                    for position in _LEGEND
-                ),
-                _LEGEND.index(fmt.legend),
-            )
-        )
     sizes: list[Option] = []
     for size in _FONT_SIZES:
         value = "auto" if size is None else f"{size:g}"
@@ -542,6 +525,86 @@ def _format(state: ChartState, locale: str, section: _Section) -> Section:
         _button("menu_apply_format", "ApplyChartFormat", "", locale),
     ]
     return section("format", "panel_format", *controls)
+
+
+def _legend(state: ChartState, locale: str, section: _Section) -> Section:
+    """Everything about the legend and the series names; its look only while it is shown."""
+    fmt = state.format
+    controls: list[Control] = []
+    if formats.supports(state, "legend") and legend.entries(state):
+        on = legend.shown(state)
+        query = f"{PROTOCOL}ChangeFormat?show_legend="
+        controls.append(
+            Toggle(
+                "show_legend",
+                text("panel_show_legend", locale),
+                on,
+                query + "true",
+                query + "false",
+            )
+        )
+        if formats.supports(state, "series_names") and not state.candlestick:
+            controls.append(
+                _format_choice(
+                    "series_names",
+                    "panel_series_names",
+                    _SERIES_NAMES,
+                    "menu_series_",
+                    fmt.series_names,
+                    locale,
+                )
+            )
+        if on:
+            controls += _legend_look(fmt, locale)
+    return section("legend", "panel_legend_section", *controls)
+
+
+def _legend_look(fmt: Format, locale: str) -> tuple[Control, ...]:
+    return (
+        _format_choice("legend", "panel_legend", _LEGEND, "menu_legend_", fmt.legend, locale),
+        _format_choice(
+            "legend_align",
+            "panel_legend_align",
+            _ALIGNS,
+            "legend_align_",
+            fmt.legend_align,
+            locale,
+            not legend.inside(fmt),  # a corner has no alignment
+        ),
+        _format_choice(
+            "legend_symbol",
+            "panel_legend_symbol",
+            _SYMBOLS,
+            "legend_symbol_",
+            fmt.legend_symbol,
+            locale,
+        ),
+        _format_flag("legend_reverse", "panel_legend_reverse", fmt.legend_reverse, locale),
+        _format_flag("legend_frame", "panel_legend_frame", fmt.legend_frame, locale),
+        _button("menu_legend_title", "LegendTitle", "", locale),
+    )
+
+
+def _format_choice(
+    key: str,
+    title: str,
+    values: tuple[str, ...],
+    prefix: str,
+    current: str,
+    locale: str,
+    enabled: bool = True,
+) -> Choice:
+    """A list for a ``ChangeFormat`` option whose entries are the messages ``prefix`` + value."""
+    return Choice(
+        key,
+        text(title, locale),
+        tuple(
+            Option(text(prefix + value, locale), f"{PROTOCOL}ChangeFormat?{key}={value}")
+            for value in values
+        ),
+        values.index(current),
+        enabled,
+    )
 
 
 def _axes(state: ChartState, locale: str, section: _Section) -> Section:

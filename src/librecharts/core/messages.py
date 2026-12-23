@@ -1730,8 +1730,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "de": "Beschriftungen",
     },
     "menu_legend": {
-        "en": "Legend position",
-        "de": "Legendenposition",
+        "en": "Legend",
+        "de": "Legende",
     },
     "menu_font_size": {
         "en": "Font size",
@@ -1834,20 +1834,120 @@ MESSAGES: dict[str, dict[str, str]] = {
         "de": "Der Text ist zu lang (höchstens {limit} Zeichen).",
     },
     "menu_legend_top": {
-        "en": "Legend at the top",
-        "de": "Legende oben",
+        "en": "Top",
+        "de": "Oben",
     },
     "menu_legend_right": {
-        "en": "Legend on the right",
-        "de": "Legende rechts",
+        "en": "Right",
+        "de": "Rechts",
     },
     "menu_legend_bottom": {
-        "en": "Legend at the bottom",
-        "de": "Legende unten",
+        "en": "Bottom",
+        "de": "Unten",
     },
     "menu_legend_left": {
-        "en": "Legend on the left",
-        "de": "Legende links",
+        "en": "Left",
+        "de": "Links",
+    },
+    "menu_legend_inside_top_left": {
+        "en": "Inside, top left",
+        "de": "Innen oben links",
+    },
+    "menu_legend_inside_top_right": {
+        "en": "Inside, top right",
+        "de": "Innen oben rechts",
+    },
+    "menu_legend_inside_bottom_left": {
+        "en": "Inside, bottom left",
+        "de": "Innen unten links",
+    },
+    "menu_legend_inside_bottom_right": {
+        "en": "Inside, bottom right",
+        "de": "Innen unten rechts",
+    },
+    "menu_show_legend": {
+        "en": "Show legend",
+        "de": "Legende anzeigen",
+    },
+    "menu_hide_legend": {
+        "en": "Hide legend",
+        "de": "Legende ausblenden",
+    },
+    "menu_legend_title": {
+        "en": "Legend title...",
+        "de": "Titel der Legende...",
+    },
+    "panel_legend_section": {
+        "en": "Legend",
+        "de": "Legende",
+    },
+    "panel_show_legend": {
+        "en": "Show legend",
+        "de": "Legende anzeigen",
+    },
+    "panel_legend_align": {
+        "en": "Alignment",
+        "de": "Ausrichtung",
+    },
+    "legend_align_start": {
+        "en": "Left / top",
+        "de": "Links / oben",
+    },
+    "legend_align_center": {
+        "en": "Centred",
+        "de": "Zentriert",
+    },
+    "legend_align_end": {
+        "en": "Right / bottom",
+        "de": "Rechts / unten",
+    },
+    "panel_legend_symbol": {
+        "en": "Symbol",
+        "de": "Symbol",
+    },
+    "legend_symbol_square": {
+        "en": "Square",
+        "de": "Quadrat",
+    },
+    "legend_symbol_circle": {
+        "en": "Circle",
+        "de": "Kreis",
+    },
+    "legend_symbol_line": {
+        "en": "Line",
+        "de": "Strich",
+    },
+    "panel_legend_reverse": {
+        "en": "Reverse order",
+        "de": "Reihenfolge umkehren",
+    },
+    "panel_legend_frame": {
+        "en": "Frame",
+        "de": "Rahmen",
+    },
+    "legend_title_title": {
+        "en": "Legend title",
+        "de": "Titel der Legende",
+    },
+    "legend_title_label": {
+        "en": "Title (empty for none):",
+        "de": "Titel (leer = keiner):",
+    },
+    "legend_increase": {
+        "en": "Increase",
+        "de": "Zunahme",
+    },
+    "legend_decrease": {
+        "en": "Decrease",
+        "de": "Abnahme",
+    },
+    "legend_total": {
+        "en": "Total",
+        "de": "Summe",
+    },
+    "legend_cumulative": {
+        "en": "Cumulative share",
+        "de": "Kumulierter Anteil",
     },
     "move_labels_hint": {
         "en": "Drag values and totals to move them. Esc ends.",
@@ -2591,8 +2691,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "de": "Reihennamen",
     },
     "panel_legend": {
-        "en": "Legend position",
-        "de": "Legendenposition",
+        "en": "Position",
+        "de": "Position",
     },
     "panel_font_size": {
         "en": "Font size",

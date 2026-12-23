@@ -1,4 +1,5 @@
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -51,7 +52,8 @@ def test_markers_sit_where_their_values_are() -> None:
 
 
 def test_points_of_one_group_share_a_series_index_and_a_legend_entry() -> None:
-    primitives = layout_scatter(parse_scatter(sample_scatter_state()), 14000, 8000)
+    state = replace(sample_scatter_state(), format=Format(series_names="legend"))
+    primitives = layout_chart(state, 14000, 8000)
     assert [m.series for m in primitives if isinstance(m, Marker)] == [0, 0, 0, 0, 1, 1, 1, 1]
     assert [t.text for t in texts(primitives, "series")] == ["Group 1", "Group 2"]
     assert [r.series for r in primitives if isinstance(r, Rect)] == [0, 1]

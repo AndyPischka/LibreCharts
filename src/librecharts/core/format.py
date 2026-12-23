@@ -8,19 +8,28 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import fields, replace
-from typing import Any, cast
+from typing import Any, cast, get_args
 from urllib.parse import parse_qs
 
 from librecharts.core.model import (
     ChartState,
     Format,
     Grouping,
+    LegendAlign,
+    LegendPosition,
+    LegendSymbol,
     Magnitude,
     Separator,
     SeriesNames,
 )
 from librecharts.core.options import Switch
 
+NOTHING_TO_EXPLAIN = ("funnel", "boxplot", "table")  # kinds whose colours mean nothing
+_CHOICES: dict[str, tuple[str, ...]] = {
+    "legend": get_args(LegendPosition),
+    "legend_align": get_args(LegendAlign),
+    "legend_symbol": get_args(LegendSymbol),
+}
 MAGNITUDE_SUFFIXES: dict[str, dict[int, str]] = {
     "en": {3: "k", 6: "M", 9: "bn"},
     "de": {3: "Tsd.", 6: "Mio.", 9: "Mrd."},
@@ -83,8 +92,10 @@ def default_format(kind: str, grouping: Grouping, locale: str) -> Format:
     last category (think-cell style); a clustered one uses a legend. New charts have no axis, like
     before M6.
     """
-    if kind in ("mekko", "line", "area", "pie"):
-        names: SeriesNames = "labels"
+    if kind == "scatter":  # nothing else names its groups
+        names: SeriesNames = "legend"
+    elif kind in ("mekko", "line", "area", "pie"):
+        names = "labels"
     elif kind in ("column", "bar"):
         names = "labels" if grouping == "stacked" else "legend"
     else:
@@ -120,8 +131,8 @@ def supports(state: ChartState, option: str) -> bool:
         return state.kind != "gantt"
     if option == "font_size":  # every chart draws text; source and notes included
         return True
-    if option == "legend":
-        return supports(state, "series_names")
+    if option == "show_legend" or option == "legend" or option.startswith("legend_"):
+        return state.kind not in NOTHING_TO_EXPLAIN
     if option in (
         "axis_min",
         "axis_max",
@@ -154,11 +165,17 @@ def changed(current: Format, query: str) -> Format:
 
     One key per call. Raises ``ValueError`` for missing, unknown or invalid arguments.
     """
-    args = {key: values[-1] for key, values in parse_qs(query, strict_parsing=True).items()}
+    args = {
+        key: values[-1]
+        for key, values in parse_qs(query, strict_parsing=True, keep_blank_values=True).items()
+    }
     if len(args) != 1:
         raise ValueError(f"expected exactly one format option, got {sorted(args)}")
     key, value = next(iter(args.items()))
-    if key in ("axis", "gridlines", "markers", "patterns", "flow_values"):
+    if key in ("axis", "gridlines", "markers", "patterns", "flow_values") or key in (
+        "legend_reverse",
+        "legend_frame",
+    ):
         flag = {"true": True, "false": False}.get(value)
         if flag is None:
             raise ValueError(f"{key} must be true or false, not {value!r}")
@@ -167,10 +184,13 @@ def changed(current: Format, query: str) -> Format:
         if value not in ("none", "labels", "legend"):
             raise ValueError(f"series_names must be none, labels or legend, not {value!r}")
         return replace(current, series_names=value)
-    if key == "legend":
-        if value not in ("top", "right", "bottom", "left"):
-            raise ValueError(f"legend must be top, right, bottom or left, not {value!r}")
-        return replace(current, legend=value)
+    if key in _CHOICES:
+        if value not in _CHOICES[key]:
+            choices = ", ".join(_CHOICES[key])
+            raise ValueError(f"{key} must be one of {choices}, not {value!r}")
+        return replace(current, **{key: value})
+    if key == "legend_title":
+        return replace(current, legend_title=value.strip())
     if key == "font_size":
         if value in ("", "auto", "none"):
             return replace(current, font_size=None)
@@ -200,10 +220,23 @@ def changed(current: Format, query: str) -> Format:
 
 def settled(state: ChartState, current: Format, query: str) -> Format:
     """Apply ``query`` if the chart kind supports that option; else raise ``ValueError``."""
-    key = query.partition("=")[0]
+    key, _, value = query.partition("=")
     if not supports(state, key):
         raise ValueError(f"a {state.kind} chart has no {key} option")
+    if key == "show_legend":
+        return _legend_switched(state, current, value)
     return changed(current, query)
+
+
+def _legend_switched(state: ChartState, current: Format, value: str) -> Format:
+    """``current`` with the legend on or off. Off brings back what a new chart of the kind shows
+    instead: names next to the series, or nothing."""
+    if value not in ("true", "false"):
+        raise ValueError(f"show_legend must be true or false, not {value!r}")
+    if value == "true":
+        return replace(current, series_names="legend")
+    standard = default_format(state.kind, state.grouping, "").series_names
+    return replace(current, series_names="none" if standard == "legend" else standard)
 
 
 def axes(current: Format, values: Mapping[str, str]) -> Format:

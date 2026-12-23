@@ -8,7 +8,6 @@ from librecharts.core.layout.common import (
     LABEL_HEIGHT,
     format_share,
     format_value,
-    legend_insets,
     visible_ticks,
 )
 from librecharts.core.model import Format
@@ -33,11 +32,10 @@ def layout_pareto(
     total = sum(values)
     if total <= 0:
         return ()
-    inset_left, inset_top, inset_right, inset_bottom = legend_insets(fmt)
-    plot_left = inset_left + (AXIS_BAND if fmt.axis else 0.0)
-    plot_top = inset_top + TOP_BAND
-    plot_width = width - plot_left - inset_right - RIGHT_AXIS
-    plot_height = height - plot_top - inset_bottom - CATEGORY_BAND
+    plot_left = AXIS_BAND if fmt.axis else 0.0
+    plot_top = TOP_BAND
+    plot_width = width - plot_left - RIGHT_AXIS
+    plot_height = height - plot_top - CATEGORY_BAND
     if plot_width <= 0 or plot_height <= 0:
         raise ValueError("chart area too small")
     axis = nice_axis(0.0, max(values))

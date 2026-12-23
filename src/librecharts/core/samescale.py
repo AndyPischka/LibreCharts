@@ -14,8 +14,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Literal
 
-from librecharts.core.layout import area, bar, butterfly, column, line, mekko, waterfall
-from librecharts.core.layout.chart import display_data, display_errored, display_range
+from librecharts.core.layout import area, bar, butterfly, column, legend, line, mekko, waterfall
+from librecharts.core.layout.chart import body_height, display_data, display_errored, display_range
 from librecharts.core.mekko import display as display_mekko
 from librecharts.core.model import ChartState
 from librecharts.core.waterfall import parse_waterfall
@@ -59,6 +59,8 @@ def natural_length_per_unit(state: ChartState, width: float, height: float) -> f
     """How many 1/100 mm one value unit gets when ``state`` is drawn alone in the box."""
     if orientation(state) is None:
         return None
+    plot = legend.box(state, width, body_height(state, height))
+    width, height = plot.width, plot.height
     if state.kind == "waterfall":
         return waterfall.natural_length_per_unit(
             parse_waterfall(state),
