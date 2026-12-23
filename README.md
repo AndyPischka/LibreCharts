@@ -7,42 +7,60 @@
 think-cell-style charts for **LibreOffice Impress**, as an open-source extension.
 Charts are drawn as native shapes and fed from a Calc data sheet.
 
-> **Status: M1 to M30 done; M21 languages done, macOS CI pending.** Stacked, clustered and 100 % **column and bar charts**,
-> **line, stacked and 100 % area charts**, **pie, doughnut, scatter, bubble and butterfly
-> charts**, **waterfall**, **Marimekko** and **Gantt charts** work: edit the
-> data in a Calc window (formulas included), resize charts freely, undo everything, save as ODP or
-> PPTX. Column charts can draw single series as **lines on a secondary axis**.
-> Column, bar and waterfall charts take **difference arrows, CAGR arrows and axis breaks**; column
-> and bar charts switch their variant and sort their categories. Charts can show a **value axis**
-> with gridlines, a **number format** per chart, **series labels or a legend** and **value lines**.
-> A **colour scheme** styles the whole deck, single series can take another palette colour, charts
-> can share a **same scale** across slides, and a **chart format** can be copied to other charts.
-> A chart can take its data from a **linked Calc or Excel file** and be updated in one step;
-> **text boxes and titles** can show a cell of it.
-> Value labels and totals can be **moved by hand** and stay where you put them.
-> Annotations work on every chart type, including **category gaps and group brackets**; column,
-> bar and waterfall charts also take **floating bars**, **error bars** and **stacked or horizontal
-> waterfalls**. Labels are **rounded so they add up** and **move apart when they overlap**.
-> Gantt charts support **several bars per row**, **working-day calendars** and **import from CSV or
-> ProjectLibre**.
-> Beyond charts: **Harvey balls**, **check marks**, **arranging shapes** (same size, grid, swap)
-> and an **agenda** with a highlighted divider slide before every chapter.
-> Decks can be **built from templates**, **checked against a corporate design** and fixed in one
-> step; charts carry **alternative text**, can show **patterns** beside their colours and export
-> their data as **CSV**. The UI speaks English, German, French, Spanish and Italian.
-> **6.0** adds single-label overrides and a **focus mode**, a **source line** and callouts, a
-> per-chart font size and legend position, **manual axes and axis titles**, a **logarithmic axis**
-> and **trendlines with forecasts**, **dumbbell, bullet, Pareto, funnel and box plot** charts,
-> **tables and 2x2 matrices**, **distribute/align** commands, **process, chevron and pyramid
-> graphics**, an **icon set** and **chart templates**. **7.0** adds **CSV/ODS/XLSX import**, charts
-> from the clipboard, auto-updating links, a **deck audit with jump-to-slide**, deck-specification
-> export, batch format and data operations, a **palette and font dialog**, a **colour-blindness
-> simulation**, alternative text for every element and design checks over master slides.
-> Since 7.0: **gauges, concentric rings and broken out pie segments**, **coloured regions** behind
-> scatter charts and **candlestick charts**.
-> Further work is listed in [ROADMAP.md](ROADMAP.md).
-> LibreCharts is inspired by think-cell and empower charts but is not affiliated with them and
-> does not read or write their files.
+## Features
+
+- **Chart types:** stacked, clustered and 100 % **column and bar charts**, **line, stacked and
+  100 % area charts**, **pie, doughnut, scatter, bubble and butterfly charts**, **waterfall**,
+  **Marimekko** and **Gantt charts** – since 9.0 also **gauges, concentric rings, broken-out pie
+  segments, candlestick charts** and **coloured regions** behind scatter charts. Column charts can
+  draw single series as **lines on a secondary axis**.
+- **Editing:** data is edited in a Calc window (formulas included), charts resize freely,
+  everything is undoable, and decks save as ODP or PPTX. Value labels and totals can be **moved by
+  hand** and stay where you put them.
+- **Annotations:** **difference arrows, CAGR arrows and axis breaks**, plus **category gaps and
+  group brackets**, on every chart type; **floating bars**, **error bars** and **stacked or
+  horizontal waterfalls** on column, bar and waterfall charts. Labels are **rounded so they add
+  up** and **move apart when they overlap**.
+- **Look:** a **value axis** with gridlines, a **number format** per chart, **series labels or a
+  legend** and **value lines** (target, average, median); a **colour scheme** for the whole deck,
+  another palette colour per series, a **same scale** across slides, a **chart format** copied to
+  other charts, and **patterns** beside the colours for colour-blind readers.
+- **Data:** a chart can take its data from a **linked Calc or Excel file** and be updated in one
+  step; **text boxes and titles** can show a cell of it. **CSV/ODS/XLSX import**, charts from the
+  clipboard and **CSV export** round out the data workflow.
+- **Gantt charts:** **several bars per row**, **working-day calendars** and **import from CSV or
+  ProjectLibre**.
+- **Beyond charts:** **Harvey balls**, **check marks**, **arranging shapes** (same size, grid,
+  swap), an **agenda** with a highlighted divider slide before every chapter, **tables and 2x2
+  matrices**, **process, chevron and pyramid graphics** and an **icon set**.
+- **Automation and quality:** decks can be **built from templates**, **checked against a corporate
+  design** and fixed in one step, and **audited with jump-to-slide**; every element carries
+  **alternative text**.
+- **UI:** English, German, French, Spanish and Italian, with a searchable **chart gallery**,
+  **keyboard shortcuts**, a **sidebar** and **double-click editing** of single chart elements.
+
+**Status: 9.0 released; milestones M1 to M40 done (M31 research open); macOS CI pending.**
+Further work is listed in [ROADMAP.md](ROADMAP.md).
+
+### Version highlights
+
+- **9.0** adds **chart variants** (gauges, concentric rings, broken-out pie segments, coloured
+  regions behind scatter charts, candlestick charts), **linked text** fields, Mekko **Other**
+  segments, **median** value lines, **interpolation** of missing values, the **chart gallery**,
+  **keyboard shortcuts**, a reworked **sidebar and menu**, info bars instead of message boxes and
+  **double-click editing**.
+- **7.0** adds **CSV/ODS/XLSX import**, charts from the clipboard, auto-updating links, a **deck
+  audit with jump-to-slide**, deck-specification export, batch format and data operations, a
+  **palette and font dialog**, a **colour-blindness simulation**, alternative text for every
+  element and design checks over master slides.
+- **6.0** adds single-label overrides and a **focus mode**, a **source line** and callouts, a
+  per-chart font size and legend position, **manual axes and axis titles**, a **logarithmic axis**
+  and **trendlines with forecasts**, **dumbbell, bullet, Pareto, funnel and box plot** charts,
+  **tables and 2x2 matrices**, **distribute/align** commands, **process, chevron and pyramid
+  graphics**, an **icon set** and **chart templates**.
+
+LibreCharts is inspired by think-cell and empower charts but is not affiliated with them and
+does not read or write their files.
 
 ## Requirements
 
