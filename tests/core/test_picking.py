@@ -304,3 +304,15 @@ def test_a_sankey_session_builds_an_arrow_between_node_totals() -> None:
     assert session.add((0, None)) is None
     assert session.add((0, None)) is None  # re-picking the start node is ignored
     assert session.add((4, None)) == Annotation("difference", 0, 4)
+
+
+def test_a_first_target_in_the_command_leaves_only_the_end_to_pick() -> None:
+    session = PickSession.from_query("kind=difference&from=1&from_series=0")
+    assert session.picks == [(1, 0)]
+    assert session.prompt == "pick_end"
+    assert PickSession.from_query("kind=cagr&from=2").picks == [(2, None)]
+
+
+def test_a_malformed_first_target_is_refused() -> None:
+    with pytest.raises(ValueError, match="invalid literal"):
+        PickSession.from_query("kind=difference&from=x")

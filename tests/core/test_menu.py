@@ -3,6 +3,7 @@ from dataclasses import replace
 from librecharts.core import annotations as notes
 from librecharts.core import style
 from librecharts.core.datasheet import (
+    SAMPLES,
     sample_gantt_state,
     sample_mekko_state,
     sample_pie_state,
@@ -11,7 +12,14 @@ from librecharts.core.datasheet import (
     sample_waterfall_state,
     state_from_table,
 )
-from librecharts.core.menu import PROTOCOL, SEPARATOR, MenuItem, annotation_title, chart_menu
+from librecharts.core.menu import (
+    PROTOCOL,
+    SEPARATOR,
+    MenuItem,
+    annotation_title,
+    arrow_menu,
+    chart_menu,
+)
 from librecharts.core.model import Annotation, Format, LabelKey, LabelOffset, Link
 
 FORMAT_STATE = Format(axis=True, gridlines=True, series_names="labels")
@@ -688,3 +696,21 @@ def test_a_pie_chart_offers_segment_sorting() -> None:
         PROTOCOL + "ChangeChart?sort=descending",
         PROTOCOL + "ChangeChart?sort=ascending",
     ]
+
+
+def test_arrow_from_here_starts_the_pick_at_the_clicked_column() -> None:
+    menu = arrow_menu(sample_state(), (1, None), "en")
+    assert menu is not None
+    assert menu.title == "Arrow from here"
+    assert [child.command for child in menu.children] == [
+        "org.librecharts:PickAnnotation?kind=difference&from=1",
+        "org.librecharts:PickAnnotation?kind=difference&style=level&from=1",
+        "org.librecharts:PickAnnotation?kind=cagr&from=1",
+    ]
+
+
+def test_arrow_from_here_names_the_series_of_a_bar_and_only_offers_what_the_chart_has() -> None:
+    menu = arrow_menu(SAMPLES["pie"](), (0, 2), "en")
+    assert menu is not None
+    assert all(child.command.endswith("&from=0&from_series=2") for child in menu.children)
+    assert arrow_menu(SAMPLES["gantt"](), (0, None), "en") is None

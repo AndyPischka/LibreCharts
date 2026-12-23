@@ -13,6 +13,7 @@ through untouched.
 from __future__ import annotations
 
 import contextlib
+import time
 import traceback
 from typing import Any
 
@@ -23,7 +24,8 @@ from com.sun.star.awt import XCallback, XMouseClickHandler
 from librecharts.core import datacell, hit, parts, picking
 from librecharts.lo import commands, labelpick, labels, pick, render, samescale, scheme, store, ui
 
-_LEFT = 1  # com.sun.star.awt.MouseButton.LEFT
+_LEFT, _RIGHT = 1, 2  # com.sun.star.awt.MouseButton
+_FRESH_S = 2.0  # a context menu opened later was not opened by that click
 _MM_100TH = 0  # com.sun.star.util.MeasureUnit.MM_100TH
 _TOLERANCE = 4  # pixels a click may miss a thin line by
 _PROTOCOL = "org.librecharts:"
@@ -43,11 +45,20 @@ def attach(ctx: Any, frame: Any) -> None:
         _handlers[key] = handler
 
 
+def right_click(doc: Any) -> _Place | None:
+    """Where on the slide the right button was pressed a moment ago, if it was."""
+    handler = _handlers.get(str(doc.RuntimeUID))
+    if handler is None or time.monotonic() - handler.right[0] > _FRESH_S:
+        return None
+    return handler.right[1]
+
+
 class _Handler(unohelper.Base, XMouseClickHandler, XCallback):
     def __init__(self, key: str, ctx: Any, frame: Any) -> None:
         self.key, self.ctx, self.frame = key, ctx, frame
         self._disposed = False
         self._place: _Place | None = None
+        self.right: tuple[float, _Place | None] = (0.0, None)
         self._async = ctx.ServiceManager.createInstanceWithContext(
             "com.sun.star.awt.AsyncCallback", ctx
         )
@@ -56,6 +67,10 @@ class _Handler(unohelper.Base, XMouseClickHandler, XCallback):
     def mousePressed(self, event: Any) -> bool:
         try:
             if self._disposed:
+                return False
+            if event.Buttons == _RIGHT:  # the context menu asks where it was (right_click)
+                place = _place_of(event, self.frame.getController())
+                self.right = (time.monotonic(), place)
                 return False
             if event.Buttons != _LEFT or event.ClickCount != 2:
                 return False

@@ -2,8 +2,9 @@
 """The LibreCharts submenu in the context menu of a selected chart (contents: core/menu.py).
 
 One interceptor per presentation, registered by the document-open job and by the LibreCharts
-commands, like the double-click handler. The menu cannot tell which column was right-clicked
-(the selection is the whole chart), so it offers commands for the chart and its annotations.
+commands, like the double-click handler. The selection is the whole chart, so which column was
+right-clicked comes from the mouse handler (``lo/doubleclick``): on one, "Arrow from here" starts
+an arrow there.
 """
 
 from __future__ import annotations
@@ -15,8 +16,10 @@ import uno
 import unohelper
 from com.sun.star.ui import XContextMenuInterceptor
 
-from librecharts.core.menu import MenuItem, chart_menu, element_menu, text_menu
-from librecharts.lo import commands, scheme, store, textlinks, ui
+from librecharts.core import picking
+from librecharts.core.menu import MenuItem, arrow_menu, chart_menu, element_menu, text_menu
+from librecharts.core.model import ChartState
+from librecharts.lo import commands, doubleclick, render, scheme, store, textlinks, ui
 from librecharts.lo import elements as lo_elements
 
 _IGNORED = uno.Enum("com.sun.star.ui.ContextMenuInterceptorAction", "IGNORED")
@@ -65,13 +68,30 @@ class _Interceptor(unohelper.Base, XContextMenuInterceptor):
                 return _IGNORED
             container = event.ActionTriggerContainer
             palette = scheme.load(doc).palette
-            _insert(container, 0, chart_menu(state, ui.ui_locale(self.ctx), palette))
-            _insert(container, 1, MenuItem())
+            locale = ui.ui_locale(self.ctx)
+            arrow = self._arrow(doc, group, state, locale)  # below: the submenu stays first
+            items = [chart_menu(state, locale, palette), *([arrow] if arrow else []), MenuItem()]
+            for index, item in enumerate(items):
+                _insert(container, index, item)
             return _EXECUTE_MODIFIED
         except Exception:
             # Never let an exception escape into LibreOffice's menu handling.
             traceback.print_exc()
             return _IGNORED
+
+    def _arrow(self, doc: Any, group: Any, state: ChartState, locale: str) -> MenuItem | None:
+        """ "Arrow from here" for the column that was right-clicked, if it was one."""
+        try:
+            place = doubleclick.right_click(doc)
+            if place is None or group.RotateAngle:
+                return None
+            x, y, _ = place
+            left, top, width, height = render.layout_box(group)
+            target = picking.target_at(state, width, height, x - left, y - top)
+            return None if target is None else arrow_menu(state, target, locale)
+        except Exception:  # the rest of the menu is still useful
+            traceback.print_exc()
+            return None
 
     def _text_menu(self, container: Any) -> Any:
         """Below LibreOffice's own entries: most texts are not linked."""

@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Added
+- **Arrow from here**: right-click a column, bar, point or segment and pick difference, level
+  difference or CAGR; then only the end is left to click.
 - A new data sheet opens **below the presentation**, which makes room for it, so the chart stays in
   sight while you edit its numbers. Both windows go back to where they were when the sheet closes.
 - A **double-click on a bar** (segment, point, value) opens the data sheet with the matching cell

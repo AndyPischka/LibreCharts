@@ -163,7 +163,10 @@ class PickSession:
     def from_query(cls, query: str) -> PickSession:
         """Parse command arguments like ``kind=difference&style=level``.
 
-        Raises ``ValueError`` for a missing or unknown kind or style.
+        ``from`` (and ``from_series``) name the first target, so that only the second is picked:
+        an arrow from the column that was right-clicked.
+
+        Raises ``ValueError`` for a missing or unknown kind or style, or a malformed target.
         """
         args = {key: values[-1] for key, values in parse_qs(query).items()}
         kind, style = args.get("kind"), args.get("style", "bracket")
@@ -171,7 +174,11 @@ class PickSession:
             raise ValueError(f"unknown annotation kind: {kind!r}")
         if style not in get_args(ArrowStyle):
             raise ValueError(f"unknown arrow style: {style!r}")
-        return cls(kind, cast("ArrowStyle", style))
+        picks: list[Target] = []
+        if "from" in args:
+            series = int(args["from_series"]) if "from_series" in args else None
+            picks.append((int(args["from"]), series))
+        return cls(kind, cast("ArrowStyle", style), picks)
 
     @property
     def prompt(self) -> str:

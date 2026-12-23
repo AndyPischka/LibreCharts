@@ -82,6 +82,17 @@ def test_picking_two_columns_adds_a_difference_arrow(ctx):
         close(ctx, doc)
 
 
+def test_an_arrow_from_the_right_clicked_column_needs_only_its_end(ctx):
+    doc, group, chart_id = _chart(ctx)
+    try:
+        controller = doc.getCurrentController()
+        dispatch(ctx, doc, PICK + "difference&from=0")  # what "Arrow from here" runs
+        controller.select(_child_with_text(group, "2025"))
+        _wait_for(lambda: _annotations(doc, chart_id) == (Annotation("difference", 0, 2),))
+    finally:
+        close(ctx, doc)
+
+
 def test_picking_the_start_column_again_keeps_waiting(ctx):
     doc, group, chart_id = _chart(ctx)
     try:

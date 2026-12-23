@@ -20,8 +20,15 @@ from librecharts.core.gantt import parse_gantt, to_date
 from librecharts.core.layout import legend
 from librecharts.core.layout.common import format_value
 from librecharts.core.messages import text
-from librecharts.core.model import Annotation, ChartState, Format, LegendPosition
-from librecharts.core.picking import supports, supports_style
+from librecharts.core.model import (
+    Annotation,
+    AnnotationKind,
+    ArrowStyle,
+    ChartState,
+    Format,
+    LegendPosition,
+)
+from librecharts.core.picking import Target, supports, supports_style
 from librecharts.core.sankey import SankeyError
 from librecharts.core.sankey import parse as parse_sankey
 from librecharts.core.scatter import parse_scatter
@@ -40,6 +47,29 @@ class MenuItem:
 
 
 SEPARATOR = MenuItem()
+
+
+def arrow_menu(state: ChartState, target: Target, locale: str) -> MenuItem | None:
+    """ "Arrow from here", for a right-click on the column (bar, point, segment) ``target``; the
+    user then only picks where it ends. ``None`` if the chart has no arrows."""
+    category, series = target
+    start = f"&from={category}" + ("" if series is None else f"&from_series={series}")
+    entries: tuple[tuple[AnnotationKind, ArrowStyle, str, str], ...] = (
+        ("difference", "bracket", "menu_add_difference", "PickAnnotation?kind=difference"),
+        (
+            "difference",
+            "level",
+            "menu_add_level",
+            "PickAnnotation?kind=difference&style=level",
+        ),
+        ("cagr", "bracket", "menu_add_cagr", "PickAnnotation?kind=cagr"),
+    )
+    children = tuple(
+        _command(key, command + start, locale)
+        for kind, style, key, command in entries
+        if supports_style(state, kind, style)
+    )
+    return MenuItem(text("menu_arrow_from", locale), children=children) if children else None
 
 
 def chart_menu(

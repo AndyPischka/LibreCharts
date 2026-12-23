@@ -82,6 +82,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Add level difference",
         "de": "Niveaudifferenz hinzufügen",
     },
+    "menu_arrow_from": {
+        "en": "Arrow from here",
+        "de": "Pfeil ab hier",
+    },
     "menu_add_cagr": {
         "en": "Add CAGR arrow",
         "de": "CAGR-Pfeil hinzufügen",

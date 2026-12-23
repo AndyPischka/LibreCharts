@@ -130,7 +130,8 @@ does not read or write their files.
 4. To annotate a column, bar, line or waterfall chart, select it and choose *Add difference arrow*,
    *Add level difference* or *Add CAGR arrow* (menu, toolbar or the chart's context menu), then
    click the columns as the bar above the slide says; `Esc` cancels. *Add axis break* opens a
-   dialog: automatic, or the lower and upper value to cut out of the whole axis. The context menu of
+   dialog: automatic, or the lower and upper value to cut out of the whole axis. Right-click a column
+   and choose *Arrow from here* to leave only the other end to click. The context menu of
    the chart switches arrows between percent and absolute, or bracket and level, changes the axis
    break and removes annotations.
 
