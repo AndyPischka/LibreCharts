@@ -23,9 +23,15 @@ def _chart(ctx, kind="InsertColumnChart"):
     return doc, chart_id
 
 
+def _stored_format(doc, chart_id):
+    state = store.read_state(doc, chart_id)
+    assert state is not None
+    return state.format
+
+
 def _format(ctx, doc, chart_id, query):
     dispatch(ctx, doc, f"{PREFIX}ChangeFormat?{query}")
-    return store.read_state(doc, chart_id).format
+    return _stored_format(doc, chart_id)
 
 
 def _shapes(doc):
@@ -68,7 +74,7 @@ def test_the_look_of_a_legend_survives_odp_and_pptx(ctx):
             reloaded = save_and_reload(ctx, doc, fmt)
             try:
                 ((_, reloaded_id),) = store.find_charts(first_page(reloaded))
-                assert store.read_state(reloaded, reloaded_id).format == wanted, fmt
+                assert _stored_format(reloaded, reloaded_id) == wanted, fmt
             finally:
                 close(ctx, reloaded)
     finally:
