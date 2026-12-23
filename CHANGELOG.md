@@ -33,6 +33,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   for the axis and the values of its series, e.g. percent next to euros.
 
 ### Changed
+- The **toolbar and the insert menu are shorter**: the buttons and entries for single chart
+  kinds are gone. *Insert chart...* shows every kind with a preview; the commands behind the
+  removed entries still work for shortcuts and macros.
 - Legend entries are as wide as their names and wrap into rows; before, they shared the width
   equally.
 - A scatter chart's group legend can be hidden like any other (existing charts keep it).

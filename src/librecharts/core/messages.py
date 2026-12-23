@@ -2752,10 +2752,6 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "flow, energy, budget, transfer, sankey",
         "de": "Fluss, Energie, Budget, Transfer, Sankey",
     },
-    "addon_insert_sankey": {
-        "en": "Insert Sankey diagram",
-        "de": "Sankey-Diagramm einfügen",
-    },
     "trend_linear": {
         "en": "linear",
         "de": "linear",
@@ -3149,66 +3145,6 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Note: {text}.",
         "de": "Hinweis: {text}.",
     },
-    "addon_insert_column": {
-        "en": "Insert column chart",
-        "de": "Säulendiagramm einfügen",
-    },
-    "addon_insert_bar": {
-        "en": "Insert bar chart",
-        "de": "Balkendiagramm einfügen",
-    },
-    "addon_insert_waterfall": {
-        "en": "Insert waterfall chart",
-        "de": "Wasserfalldiagramm einfügen",
-    },
-    "addon_insert_mekko": {
-        "en": "Insert Marimekko chart",
-        "de": "Marimekko-Diagramm einfügen",
-    },
-    "addon_insert_line": {
-        "en": "Insert line chart",
-        "de": "Liniendiagramm einfügen",
-    },
-    "addon_insert_area": {
-        "en": "Insert area chart",
-        "de": "Flächendiagramm einfügen",
-    },
-    "addon_insert_pie": {
-        "en": "Insert pie chart",
-        "de": "Kreisdiagramm einfügen",
-    },
-    "addon_insert_scatter": {
-        "en": "Insert scatter chart",
-        "de": "Streudiagramm einfügen",
-    },
-    "addon_insert_butterfly": {
-        "en": "Insert butterfly chart",
-        "de": "Schmetterlingsdiagramm einfügen",
-    },
-    "addon_insert_gantt": {
-        "en": "Insert Gantt chart",
-        "de": "Gantt-Diagramm einfügen",
-    },
-    "addon_insert_dumbbell": {
-        "en": "Insert dumbbell chart",
-        "de": "Hanteldiagramm einfügen",
-    },
-    "addon_insert_bullet": {
-        "en": "Insert bullet chart",
-        "de": "Bullet-Diagramm einfügen",
-    },
-    "addon_insert_funnel": {
-        "en": "Insert funnel chart",
-        "de": "Trichterdiagramm einfügen",
-    },
-    "addon_insert_boxplot": {
-        "en": "Insert box plot",
-        "de": "Boxplot einfügen",
-    },
-    "addon_insert_table": {
-        "en": "Insert table",
-        "de": "Tabelle einfügen",
-    },
     "addon_insert_icon": {
         "en": "Insert icon...",
         "de": "Symbol einfügen...",
@@ -3216,10 +3152,6 @@ MESSAGES: dict[str, dict[str, str]] = {
     "addon_theme": {
         "en": "Palette and font...",
         "de": "Palette und Schrift...",
-    },
-    "addon_insert_matrix": {
-        "en": "Insert 2x2 matrix",
-        "de": "2x2-Matrix einfügen",
     },
     "addon_working_days": {
         "en": "Working days...",
@@ -3460,23 +3392,6 @@ ADDON_KEYS: dict[str, str] = {
     "ExportCsv": "menu_export_csv",
     "CheckDesign": "menu_check_design",
     "InsertChart": "menu_insert_gallery",
-    "InsertColumnChart": "addon_insert_column",
-    "InsertBarChart": "addon_insert_bar",
-    "InsertWaterfallChart": "addon_insert_waterfall",
-    "InsertMekkoChart": "addon_insert_mekko",
-    "InsertLineChart": "addon_insert_line",
-    "InsertAreaChart": "addon_insert_area",
-    "InsertPieChart": "addon_insert_pie",
-    "InsertScatterChart": "addon_insert_scatter",
-    "InsertButterflyChart": "addon_insert_butterfly",
-    "InsertGanttChart": "addon_insert_gantt",
-    "InsertDumbbellChart": "addon_insert_dumbbell",
-    "InsertBulletChart": "addon_insert_bullet",
-    "InsertFunnelChart": "addon_insert_funnel",
-    "InsertBoxplotChart": "addon_insert_boxplot",
-    "InsertTableChart": "addon_insert_table",
-    "InsertMatrixChart": "addon_insert_matrix",
-    "InsertSankeyChart": "addon_insert_sankey",
     "InsertIcon": "addon_insert_icon",
     "Theme": "addon_theme",
     "WorkingDays": "addon_working_days",

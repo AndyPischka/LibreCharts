@@ -32,10 +32,15 @@ def test_the_menu_is_grouped_and_keeps_its_order(ctx):
         assert entry.getByName("Submenu").getElementNames(), name
 
 
-def test_the_gallery_is_the_first_chart_entry(ctx):
+def test_the_gallery_is_the_only_way_to_pick_a_chart_kind(ctx):
     charts = _entries(ctx, MENU).getByName("m03").getByName("Submenu")
-    first = charts.getByName(charts.getElementNames()[0])
-    assert first.URL == "org.librecharts:InsertChart"
+    urls = [charts.getByName(name).URL for name in charts.getElementNames()]
+    assert urls == [
+        "org.librecharts:InsertChart",
+        "private:separator",
+        "org.librecharts:InsertTemplate",
+        "org.librecharts:InsertFromClipboard",
+    ]
 
 
 def test_submenus_can_hold_submenus(ctx):
@@ -46,12 +51,12 @@ def test_submenus_can_hold_submenus(ctx):
     assert len(urls) == 6
 
 
-def test_the_toolbar_starts_with_the_charts_side_by_side(ctx):
+def test_the_toolbar_offers_the_gallery_and_the_tools_for_a_chart(ctx):
     toolbar = _entries(ctx, TOOLBAR)
     urls = [toolbar.getByName(name).URL for name in toolbar.getElementNames()]
-    assert urls[:2] == ["org.librecharts:InsertChart", "org.librecharts:InsertColumnChart"]
-    assert urls[10:13] == [
-        "org.librecharts:InsertGanttChart",
+    assert urls[:3] == [
+        "org.librecharts:InsertChart",
         "private:separator",
         "org.librecharts:EditData",
     ]
+    assert len(urls) == 14

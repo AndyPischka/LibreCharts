@@ -122,7 +122,7 @@ def test_a_broken_translation_counts_as_missing(
 
 
 def test_add_on_titles_come_from_the_messages() -> None:
-    assert addon_title("InsertColumnChart", "fr") == "Insérer un histogramme"
+    assert addon_title("EditData", "fr") == messages.text("menu_edit_data", "fr")
     assert addon_title("Arrange?op=grid&columns=3", "it") == "Disponi in griglia, 3 colonne"
     assert addon_title("Unknown", "en") is None
 
