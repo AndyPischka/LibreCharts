@@ -12,6 +12,7 @@ their role, never by page objects, which do not come back once a slide is remove
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -32,6 +33,7 @@ AUTOMATIC = -1  # com.sun.star.util.Color: black or white, whatever can be read
 FONT_SIZE = 20.0  # pt, the list of a new agenda
 GAP = 600  # 1/100 mm between the title and the list of a new agenda
 INDENT = 1000  # 1/100 mm, the titles hang behind their numbers
+SUB_NUMBER = 1400  # 1/100 mm for "1.1"; subchapters start under the titles of the chapters
 SPACING = 250  # 1/100 mm below every chapter
 BOLD = 150.0  # com.sun.star.awt.FontWeight.BOLD
 NORMAL = 100.0  # com.sun.star.awt.FontWeight.NORMAL
@@ -82,6 +84,7 @@ class _State:
     agenda: Agenda | None
     slides: tuple[Slide, ...]
     main_text: tuple[str, ...] | None = None
+    main_levels: tuple[int, ...] = ()  # the level of every paragraph of ``main_text``
     kept: frozenset[str] = frozenset()
 
 
@@ -127,16 +130,17 @@ def start_chapter(doc: Any, controller: Any, locale: str) -> int:
     page = controller.getCurrentPage()
     if role_of_page(page) is not None:
         raise Refused("agenda_on_agenda_slide")
-    before, titles = _edited(doc, found)
+    before, entries = _edited(doc, found)
     own = _with_own_content(found)
     try:
         outcome, chapter = core.start_chapter(
             before.agenda or Agenda(),
-            titles,
+            [entry.title for entry in entries],
             before.slides,
             _index(doc, page),
             text("agenda_new_chapter", locale),
             keep=own,
+            levels=[entry.level for entry in entries],
         )
     except AgendaError:
         raise Refused("agenda_first_slide") from None
@@ -154,9 +158,15 @@ def update(doc: Any, locale: str) -> int:
     found = _find(doc)
     if MAIN not in found:
         raise Refused("agenda_missing")
-    before, titles = _edited(doc, found)
+    before, entries = _edited(doc, found)
     own = _with_own_content(found)
-    outcome = core.update(before.agenda or Agenda(), titles, before.slides, keep=own)
+    outcome = core.update(
+        before.agenda or Agenda(),
+        [entry.title for entry in entries],
+        before.slides,
+        keep=own,
+        levels=[entry.level for entry in entries],
+    )
     kept = _deleted(before, outcome.agenda) & own
     after = _State(outcome.agenda, outcome.slides, kept=kept)
     _run(doc, "Update LibreCharts agenda", replace(before, kept=kept), after, locale)
@@ -190,13 +200,24 @@ def _has_own_content(page: Any) -> bool:
     return False
 
 
-def _edited(doc: Any, found: dict[str, tuple[int, Any, Any]]) -> tuple[_State, tuple[str, ...]]:
-    """The state of an existing agenda before a command and the titles on its main slide."""
-    typed = str(found[MAIN][2].String)
-    titles = core.parse_titles(typed)
-    if not titles:
+def _edited(
+    doc: Any, found: dict[str, tuple[int, Any, Any]]
+) -> tuple[_State, tuple[core.Entry, ...]]:
+    """The state of an existing agenda before a command and the chapters on its main slide."""
+    typed: list[str] = []
+    levels: list[int] = []
+    entries: list[core.Entry] = []
+    for paragraph in _paragraphs(found[MAIN][2]):
+        line = str(paragraph.getString())
+        entry = core.entry(line, paragraph.ParaLeftMargin > INDENT)
+        typed.append(line)
+        levels.append(1 if entry is None else entry.level)
+        if entry is not None:
+            entries.append(entry)
+    if not entries:
         raise Refused("agenda_empty")
-    return _State(_read(doc), _slides(found), tuple(typed.split("\n"))), titles
+    before = _State(_read(doc), _slides(found), tuple(typed), tuple(levels))
+    return before, core.levelled(entries)
 
 
 def _run(doc: Any, title: str, before: _State, after: _State, locale: str) -> None:
@@ -290,10 +311,11 @@ def _draw(doc: Any, state: _State, new_roles: set[str]) -> None:
     _, main_page, main_list = found[MAIN]
     colours = scheme.load(doc)
     pages = core.page_numbers(_slides(found))
-    main_lines = state.main_text
-    if main_lines is None:
-        main_lines = tuple(line.text for line in core.lines(state.agenda, colours, pages=pages))
-    _write_main(main_list, main_lines)
+    if state.main_text is None:
+        written = core.lines(state.agenda, colours, pages=pages)
+        _write_main(main_list, [line.text for line in written], [line.level for line in written])
+    else:
+        _write_main(main_list, state.main_text, state.main_levels)
     font = _font(main_list)
     background = _background(main_page, colours.background)
     color = style.text_color(background) if font.color == AUTOMATIC else font.color
@@ -314,7 +336,7 @@ def _draw(doc: Any, state: _State, new_roles: set[str]) -> None:
         _write_divider(shape, core.lines(state.agenda, colours, chapter_id, pages), font)
 
 
-def _write_main(shape: Any, lines: tuple[str, ...]) -> None:
+def _write_main(shape: Any, lines: Sequence[str], levels: Sequence[int]) -> None:
     """Write ``lines`` into the main list without losing what the user formatted.
 
     Where the titles stay the same paragraphs only what stands around them changes. Otherwise the
@@ -344,7 +366,7 @@ def _write_main(shape: Any, lines: tuple[str, ...]) -> None:
             cursor = body.createTextCursorByRange(paragraph)
             for name, value in looks.get(title, plain).items():
                 cursor.setPropertyValue(name, value)
-    _lay_out(shape)
+    _lay_out(shape, levels)
 
 
 def _parts(line: str) -> tuple[str, str, str]:
@@ -371,20 +393,23 @@ def _write_divider(shape: Any, lines: tuple[Line, ...], font: _Font) -> None:
         characters.CharColor = line.color
         characters.CharWeight = BOLD if line.bold else NORMAL
         paragraph.ParaBottomMargin = font.spacing
-    _lay_out(shape)
+    _lay_out(shape, [line.level for line in lines])
 
 
-def _lay_out(shape: Any) -> None:
+def _lay_out(shape: Any, levels: Sequence[int]) -> None:
     """The hanging numbers, the page numbers flush right, and shrinking on overflow."""
     shape.TextFitToSize = _AUTOFIT
     # Tab positions count from the paragraph's left margin: the title at the margin, the page
     # number flush right. Without the first stop the title jumps to the next default tab.
-    width = shape.Size.Width - shape.TextLeftDistance - shape.TextRightDistance - INDENT
-    stops = (_tab_stop(0, _LEFT), _tab_stop(max(width, 0), _RIGHT))
-    for paragraph in _paragraphs(shape):
-        paragraph.ParaLeftMargin = INDENT
-        paragraph.ParaFirstLineIndent = -INDENT
-        paragraph.ParaTabStops = stops
+    width = shape.Size.Width - shape.TextLeftDistance - shape.TextRightDistance
+    for paragraph, level in zip(_paragraphs(shape), levels, strict=False):
+        margin, number = (INDENT, INDENT) if level == 1 else (INDENT + SUB_NUMBER, SUB_NUMBER)
+        paragraph.ParaLeftMargin = margin
+        paragraph.ParaFirstLineIndent = -number
+        paragraph.ParaTabStops = (
+            _tab_stop(0, _LEFT),
+            _tab_stop(max(width - margin, 0), _RIGHT),
+        )
 
 
 def _tab_stop(position: int, alignment: Any) -> Any:

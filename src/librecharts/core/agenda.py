@@ -11,6 +11,8 @@ cannot move slides through the API, so:
   with its divider in the slide sorter;
 - the titles are edited on the main slide, one paragraph per chapter, and stored with their
   chapter ids as JSON in the document property ``librecharts:agenda``;
+- there are two levels: a line that starts with a tab or is numbered ``N.M`` is a subchapter of
+  the chapter above it. A divider lists the subchapters of its own chapter only;
 - behind each title the lists show the slide number of its chapter's divider, written by every
   command (``1<tab>Title<tab>5``).
 
@@ -25,7 +27,7 @@ import json
 import re
 import uuid
 from bisect import bisect_left
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import cast
 
@@ -33,7 +35,7 @@ from librecharts.core import style
 
 MAIN_NAME = "librecharts-agenda"
 MAIN = ""  # the role of the main slide; a divider's role is its chapter id
-AGENDA_VERSION = 1
+AGENDA_VERSION = 2  # 2 added the level of subchapters
 PLACEHOLDERS = 3  # chapters of a new agenda
 MUTED_SHARE = 0.5  # how far the other chapters on a divider fade towards the background
 MIN_CONTRAST = 3.0  # WCAG contrast ratio for large text; a weaker palette colour is no accent
@@ -41,8 +43,9 @@ RENAMED = 0.6  # similarity of two titles that makes one a rename of the other, 
 
 _ID = re.compile(r"[0-9a-f]{12}")
 _DIVIDER = re.compile(re.escape(MAIN_NAME) + r":(?P<id>[0-9a-f]{12})")
-# The number LibreCharts writes in front of a title ("1<tab>"), or one typed as "1." or "1)".
-_NUMBER = re.compile(r"\d+[.)]?\t\s*|\d+[.)]\s+")
+# The number LibreCharts writes in front of a title ("1<tab>", "1.2<tab>"), or one typed as "1."
+# or "1)". "2.5 million" stays a title.
+_NUMBER = re.compile(r"(?P<sub>\d+\.\d+)(?:[.)]?\t|[.)]\s)\s*|\d+[.)]?\t\s*|\d+[.)]\s+")
 # The page number LibreCharts writes behind a title ("<tab>5").
 _PAGE = re.compile(r"\t\s*\d+$")
 
@@ -55,6 +58,15 @@ class AgendaError(ValueError):
 class Chapter:
     id: str
     title: str
+    level: int = 1  # 2: a subchapter
+
+
+@dataclass(frozen=True, slots=True)
+class Entry:
+    """A title as the main list shows it, with its level."""
+
+    title: str
+    level: int = 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,6 +103,7 @@ class Line:
     text: str
     color: int
     bold: bool = False
+    level: int = 1
 
 
 def new_id() -> str:
@@ -110,33 +123,91 @@ def role(name: str) -> str | None:
     return None if match is None else match["id"]
 
 
+def entry(paragraph: str, indented: bool = False) -> Entry | None:
+    """The title and level of one line of the main list, without the number in front and the page
+    number behind; ``None`` for an empty line.
+
+    A line is a subchapter if it starts with a tab or blank, or is numbered ``N.M``. A line
+    without a number is one too if its paragraph is ``indented`` like one: a new line after a
+    subchapter stays on its level.
+    """
+    title = paragraph.strip()
+    number = _NUMBER.match(title)
+    if number is not None:
+        title = title[number.end() :].strip()
+    title = _PAGE.sub("", title).strip()
+    if not title:
+        return None
+    sub = paragraph[:1].isspace() or (indented if number is None else number["sub"] is not None)
+    return Entry(title, 2 if sub else 1)
+
+
+def parse_entries(text: str) -> tuple[Entry, ...]:
+    """The chapters in the text of the main slide's list, one per non-empty line. The first one
+    has no chapter above it and is never a subchapter."""
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    return levelled(found for line in lines if (found := entry(line)) is not None)
+
+
+def levelled(entries: Iterable[Entry]) -> tuple[Entry, ...]:
+    """``entries`` with the first one a chapter."""
+    found = tuple(entries)
+    return (Entry(found[0].title), *found[1:]) if found else ()
+
+
 def parse_titles(text: str) -> tuple[str, ...]:
-    """The chapter titles in the text of the main slide's list: one per non-empty paragraph,
-    without the number in front and the page number behind."""
-    titles: list[str] = []
-    for paragraph in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
-        title = paragraph.strip()
-        number = _NUMBER.match(title)
-        if number is not None:
-            title = title[number.end() :].strip()
-        title = _PAGE.sub("", title).strip()
-        if title:
-            titles.append(title)
-    return tuple(titles)
+    """The titles of :func:`parse_entries`."""
+    return tuple(found.title for found in parse_entries(text))
 
 
-def reconcile(agenda: Agenda, titles: Sequence[str], make_id: Callable[[], str] = new_id) -> Agenda:
-    """The chapters after the main slide's list was edited to ``titles``.
+def numbers(agenda: Agenda) -> tuple[str, ...]:
+    """The number of every chapter: "1", "1.1", "1.2", "2"."""
+    found: list[str] = []
+    main = sub = 0
+    for chapter in agenda.chapters:
+        if chapter.level == 1:
+            main, sub = main + 1, 0
+            found.append(str(main))
+        else:
+            sub += 1
+            found.append(f"{main}.{sub}")
+    return tuple(found)
+
+
+def parents(agenda: Agenda) -> dict[str, str]:
+    """The chapter (level 1) every chapter id belongs to; a chapter belongs to itself."""
+    found: dict[str, str] = {}
+    main = ""
+    for chapter in agenda.chapters:
+        if chapter.level == 1 or not main:
+            main = chapter.id
+        found[chapter.id] = main
+    return found
+
+
+def reconcile(
+    agenda: Agenda,
+    titles: Sequence[str],
+    make_id: Callable[[], str] = new_id,
+    levels: Sequence[int] = (),
+) -> Agenda:
+    """The chapters after the main slide's list was edited to ``titles`` on ``levels`` (1 where
+    none is given).
 
     A title that is still there keeps its chapter, also if it moved. A new title is a renamed
     chapter only if it stands between the same kept chapters as that one, or reads much like it;
     where several could be it, the most similar one wins. Other titles are new chapters, and
     chapters left over were deleted.
     """
+    wanted = tuple(levels) or (1,) * len(titles)
     matched = _match(agenda.chapters, titles)
     return Agenda(
         tuple(
-            Chapter(agenda.chapters[matched[j]].id if j in matched else make_id(), title)
+            Chapter(
+                agenda.chapters[matched[j]].id if j in matched else make_id(),
+                title,
+                wanted[j] if j else 1,
+            )
             for j, title in enumerate(titles)
         )
     )
@@ -202,6 +273,7 @@ def update(
     slides: Sequence[Slide],
     make_id: Callable[[], str] = new_id,
     keep: Collection[str] = (),
+    levels: Sequence[int] = (),
 ) -> Outcome:
     """The command "Update agenda": the chapters of ``titles``; the dividers of deleted chapters go.
 
@@ -211,7 +283,7 @@ def update(
     """
     if not titles:
         raise AgendaError("an agenda needs at least one chapter")
-    updated = reconcile(agenda, titles, make_id)
+    updated = reconcile(agenda, titles, make_id, levels)
     deleted = set(agenda.ids()) - set(updated.ids())
     return Outcome(updated, _without(slides, deleted, keep))
 
@@ -224,14 +296,16 @@ def start_chapter(
     title: str,
     make_id: Callable[[], str] = new_id,
     keep: Collection[str] = (),
+    levels: Sequence[int] = (),
 ) -> tuple[Outcome, str]:
     """The command "Start chapter here" on the slide at page ``index``, which is no agenda slide:
     the update, then a divider before that slide. Returns the outcome and the divider's chapter.
 
     The divider starts the chapter after the one of the previous divider (the first, if there is
-    none). If that chapter has a divider already, a new chapter ``title`` is inserted there.
+    none); subchapters are passed over. If that chapter has a divider already, a new chapter
+    ``title`` is inserted there.
     """
-    updated = update(agenda, titles, slides, make_id, keep)
+    updated = update(agenda, titles, slides, make_id, keep, levels)
     roles = {slide.role for slide in updated.slides}
     removed = (s for s in slides if s.role not in roles and s.role not in keep)
     at = index - sum(1 for s in removed if s.index < index)
@@ -239,8 +313,13 @@ def start_chapter(
         raise AgendaError("a chapter cannot start on the first slide")
     ids = updated.agenda.ids()
     previous = [slide.role for slide in updated.slides if slide.index < at and slide.role in ids]
-    position = ids.index(previous[-1]) + 1 if previous else 0
     chapters = list(updated.agenda.chapters)
+    position = 0
+    if previous:  # the next chapter after the one the previous divider belongs to
+        behind = ids.index(previous[-1]) + 1
+        position = next(
+            (i for i in range(behind, len(chapters)) if chapters[i].level == 1), len(chapters)
+        )
     if position < len(chapters) and chapters[position].id not in roles:
         chapter_id = chapters[position].id
     else:
@@ -274,27 +353,28 @@ def lines(
     current: str = MAIN,
     pages: Mapping[str, int] | None = None,
 ) -> tuple[Line, ...]:
-    """The numbered list of the main slide, or of the divider of chapter ``current``: its title
-    bold in the accent colour, the others muted. A chapter in ``pages`` ends with its page number
-    behind a tab."""
+    """The numbered list of the main slide, or of the divider of chapter ``current``. A chapter in
+    ``pages`` ends with its page number behind a tab.
+
+    A divider lists all chapters, but subchapters only of the current one. The current entry is
+    bold in the accent colour, the chapter of a current subchapter plain, the others muted.
+    """
     pages = pages or {}
-
-    def entry(number: int, chapter: Chapter) -> str:
-        page = pages.get(chapter.id)
-        return f"{number}\t{chapter.title}" + ("" if page is None else f"\t{page}")
-
-    if current == MAIN:
-        return tuple(
-            Line(entry(number, chapter), scheme.text)
-            for number, chapter in enumerate(agenda.chapters, 1)
-        )
+    parent = parents(agenda)
     highlight, muted = accent(scheme), style.mix(scheme.text, scheme.background, MUTED_SHARE)
-    return tuple(
-        Line(entry(number, chapter), highlight, bold=True)
-        if chapter.id == current
-        else Line(entry(number, chapter), muted)
-        for number, chapter in enumerate(agenda.chapters, 1)
-    )
+    found: list[Line] = []
+    for number, chapter in zip(numbers(agenda), agenda.chapters, strict=True):
+        if current != MAIN and chapter.level > 1 and parent[chapter.id] != parent.get(current):
+            continue
+        page = pages.get(chapter.id)
+        entry = f"{number}\t{chapter.title}" + ("" if page is None else f"\t{page}")
+        if current == MAIN or chapter.id == parent.get(current) != current:
+            found.append(Line(entry, scheme.text, level=chapter.level))
+        elif chapter.id == current:
+            found.append(Line(entry, highlight, True, chapter.level))
+        else:
+            found.append(Line(entry, muted, level=chapter.level))
+    return tuple(found)
 
 
 def accent(scheme: style.Scheme) -> int:
@@ -331,7 +411,7 @@ def to_json(agenda: Agenda) -> str:
     return json.dumps(
         {
             "v": AGENDA_VERSION,
-            "chapters": [{"id": c.id, "title": c.title} for c in agenda.chapters],
+            "chapters": [{"id": c.id, "title": c.title, "level": c.level} for c in agenda.chapters],
         },
         separators=(",", ":"),
         ensure_ascii=False,
@@ -367,7 +447,10 @@ def from_json(text: str) -> Agenda:
             raise AgendaError(f"invalid chapter id: {chapter_id!r}")
         if not isinstance(title, str):
             raise AgendaError("a chapter title must be a string")
-        chapters.append(Chapter(chapter_id, title))
+        level = fields.get("level") if version > 1 else 1
+        if isinstance(level, bool) or level not in (1, 2):
+            raise AgendaError(f"invalid chapter level: {level!r}")
+        chapters.append(Chapter(chapter_id, title, int(cast("int", level))))
     if len({c.id for c in chapters}) != len(chapters):
         raise AgendaError("chapter ids must be unique")
     return Agenda(tuple(chapters))

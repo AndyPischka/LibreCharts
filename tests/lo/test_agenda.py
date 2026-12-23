@@ -257,6 +257,40 @@ def test_update_keeps_the_formatting_of_the_main_list_and_the_dividers_take_it(c
         close(ctx, doc)
 
 
+def test_a_line_that_starts_with_a_tab_becomes_a_subchapter(ctx):
+    doc = _with_two_chapters(ctx)
+    try:
+        first, second, third = _titles(doc)
+        _list(doc).String = f"{first}\n\tDetail\n{second}\n{third}"
+
+        dispatch(ctx, doc, UPDATE)
+
+        shape = _list(doc)
+        assert [line for line, _, _ in _paragraphs(shape)] == [
+            f"1\t{first}\t3",
+            "1.1\tDetail",
+            f"2\t{second}\t6",
+            f"3\t{third}",
+        ]
+        margins = []
+        enumeration = shape.getText().createEnumeration()
+        while enumeration.hasMoreElements():
+            margins.append(enumeration.nextElement().ParaLeftMargin)
+        assert margins[1] > margins[0] == margins[2]
+        # the subchapter shows on the divider of its own chapter only
+        first_divider, second_divider = (
+            next(s for s in _page_shapes(doc.getDrawPages().getByIndex(i)) if core.role(s.Name))
+            for i in (2, 5)
+        )
+        assert "1.1\tDetail" in first_divider.String
+        assert "Detail" not in second_divider.String
+
+        dispatch(ctx, doc, UPDATE)  # the written list reads back the same
+        assert [line for line, _, _ in _paragraphs(_list(doc))][1] == "1.1\tDetail"
+    finally:
+        close(ctx, doc)
+
+
 def test_a_divider_with_own_content_stays_when_its_chapter_goes(ctx):
     doc = _with_two_chapters(ctx)
     try:

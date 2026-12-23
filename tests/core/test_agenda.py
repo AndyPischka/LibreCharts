@@ -220,7 +220,7 @@ def test_json_round_trip() -> None:
         ("[]", "JSON object"),
         ('{"chapters": []}', "version"),
         ('{"v": true, "chapters": []}', "version"),
-        ('{"v": 2, "chapters": []}', "newer"),
+        ('{"v": 3, "chapters": []}', "newer"),
         ('{"v": 1}', "list"),
         ('{"v": 1, "chapters": [1]}', "JSON object"),
         ('{"v": 1, "chapters": [{"id": "x", "title": "A"}]}', "chapter id"),
@@ -271,3 +271,80 @@ def test_a_chapter_starts_at_the_right_place_after_a_kept_divider() -> None:
         ABC, ["Intro", "Plan"], slides, 6, "New", ids("x"), keep={B}
     )
     assert Slide(6, chapter) in outcome.slides
+
+
+def nested(*pairs: tuple[str, int]) -> Agenda:
+    return Agenda(tuple(Chapter(name.ljust(12, "0"), name, level) for name, level in pairs))
+
+
+TWO_LEVELS = nested(("a", 1), ("b", 2), ("c", 2), ("d", 1), ("e", 2))
+
+
+@pytest.mark.parametrize(
+    ("line", "indented", "expected"),
+    [
+        ("1\tMarket\t3", False, ("Market", 1)),
+        ("1.2\tCompetitors\t6", False, ("Competitors", 2)),
+        ("1.2. Competitors", False, ("Competitors", 2)),
+        ("\tCompetitors", False, ("Competitors", 2)),
+        ("  Competitors", False, ("Competitors", 2)),
+        ("\t2\tMarket", False, ("Market", 2)),
+        ("Competitors", True, ("Competitors", 2)),
+        ("2\tMarket", True, ("Market", 1)),
+        ("2.5 million users", False, ("2.5 million users", 1)),
+    ],
+)
+def test_a_line_knows_its_level(line: str, indented: bool, expected: tuple[str, int]) -> None:
+    found = agenda.entry(line, indented)
+    assert found is not None
+    assert (found.title, found.level) == expected
+
+
+def test_the_first_chapter_is_never_a_subchapter() -> None:
+    assert [e.level for e in agenda.parse_entries("\tA\n\tB\nC")] == [1, 2, 1]
+
+
+def test_chapters_and_subchapters_are_numbered() -> None:
+    assert agenda.numbers(TWO_LEVELS) == ("1", "1.1", "1.2", "2", "2.1")
+
+
+def test_update_takes_over_the_levels() -> None:
+    outcome = agenda.update(ABC, ["Intro", "Market", "Plan"], (), levels=(1, 2, 1))
+    assert outcome.agenda.ids() == (A, B, C)
+    assert [c.level for c in outcome.agenda.chapters] == [1, 2, 1]
+
+
+def test_a_divider_lists_the_subchapters_of_its_own_chapter_only() -> None:
+    def shown(current: str) -> list[tuple[str, bool]]:
+        key = current.ljust(12, "0")
+        return [(line.text, line.bold) for line in agenda.lines(TWO_LEVELS, style.DEFAULT, key)]
+
+    assert shown("a") == [("1\ta", True), ("1.1\tb", False), ("1.2\tc", False), ("2\td", False)]
+    assert shown("e") == [("1\ta", False), ("2\td", False), ("2.1\te", True)]
+
+
+def test_the_chapter_of_the_current_subchapter_is_not_muted() -> None:
+    found = agenda.lines(TWO_LEVELS, style.DEFAULT, "b".ljust(12, "0"))
+    muted = style.mix(style.TEXT_COLOR, style.WHITE, agenda.MUTED_SHARE)
+    assert [line.color for line in found] == [
+        style.TEXT_COLOR,
+        agenda.accent(style.DEFAULT),
+        muted,
+        muted,
+    ]
+
+
+def test_the_next_chapter_passes_over_subchapters() -> None:
+    slides = (Slide(1, MAIN), Slide(2, "a".ljust(12, "0")))
+    titles = [c.title for c in TWO_LEVELS.chapters]
+    levels = [c.level for c in TWO_LEVELS.chapters]
+    _, chapter = agenda.start_chapter(TWO_LEVELS, titles, slides, 5, "New", levels=levels)
+    assert chapter == "d".ljust(12, "0")
+
+
+def test_levels_survive_saving_and_old_agendas_have_one() -> None:
+    assert agenda.from_json(agenda.to_json(TWO_LEVELS)) == TWO_LEVELS
+    old = '{"v":1,"chapters":[{"id":"a00000000000","title":"Intro"}]}'
+    assert agenda.from_json(old).chapters[0].level == 1
+    with pytest.raises(AgendaError, match="level"):
+        agenda.from_json('{"v":2,"chapters":[{"id":"a00000000000","title":"I","level":3}]}')
