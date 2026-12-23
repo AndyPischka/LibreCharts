@@ -2,6 +2,7 @@
 
 - Status: spike reviewed and corrected on branch `spike/sankey`; recommendation: **go** (with conditions).
   Gate **partly met**: layout and resize are shown, legibility with the real renderer is not
+- ADR: [0052](../adr/0052-sankey-chart.md) (proposed)
 - Prototype: `spikes/sankey/` (layout, SVG renderer for the visual check, pytest module); not extension code
 - Plan: [research-flow-hierarchy-motion.md](research-flow-hierarchy-motion.md), topic 1
 
