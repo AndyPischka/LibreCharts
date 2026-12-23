@@ -17,7 +17,7 @@ from typing import Any
 import unohelper
 from com.sun.star.awt import XActionListener, XCallback, XItemListener
 
-from librecharts.core.format import number_format
+from librecharts.core.format import SecondaryFormatError, axes, number_format
 from librecharts.core.gantt import serial
 from librecharts.core.layout.common import format_value
 from librecharts.core.messages import text
@@ -46,6 +46,13 @@ def request_number(ctx: Any, frame: Any, group: Any, state: ChartState) -> None:
     key = f"{frame.getController().getModel().RuntimeUID}:number"
     if key not in _requests:
         _requests[key] = _NumberRequest(key, ctx, frame, group, state)
+
+
+def request_secondary_axis(ctx: Any, frame: Any, group: Any, state: ChartState) -> None:
+    """Ask for the limits, title and number format of the secondary axis, then store them."""
+    key = f"{frame.getController().getModel().RuntimeUID}:secondary_axis"
+    if key not in _requests:
+        _requests[key] = _SecondaryAxisRequest(key, ctx, frame, group, state)
 
 
 def request_value_line(
@@ -100,6 +107,21 @@ class _NumberRequest(_Request):
             return
         locale = ui.ui_locale(self.ctx)
         choice = ask_number(self.ctx, self.frame, state, locale)
+        if choice is not None:
+            chart.redraw(
+                self.frame.getController().getModel(),
+                self.group,
+                replace(state, format=choice),
+            )
+
+
+class _SecondaryAxisRequest(_Request):
+    def answer(self) -> None:
+        state = self.current()
+        if state is None:
+            return
+        locale = ui.ui_locale(self.ctx)
+        choice = ask_secondary_axis(self.ctx, self.frame, state, locale)
         if choice is not None:
             chart.redraw(
                 self.frame.getController().getModel(),
@@ -189,6 +211,43 @@ def _number_outcome(dialog: Any, state: ChartState) -> Any | str:
         dialog.getControl("unit").getText(),
         separator,
     )
+
+
+def ask_secondary_axis(ctx: Any, frame: Any, state: ChartState, locale: str) -> Any | None:
+    """Show the dialog of the secondary axis (modal); the new ``Format``, ``None`` if cancelled."""
+    dialog = _build_secondary_axis(ctx, frame, locale, state.format)
+    outcome: list[Any] = []
+    dialog.getControl("ok").addActionListener(
+        _OkListener(dialog, locale, outcome, lambda: _secondary_outcome(dialog, state))
+    )
+    try:
+        dialog.execute()
+    finally:
+        dialog.dispose()
+    return outcome[0] if outcome else None
+
+
+def _secondary_outcome(dialog: Any, state: ChartState) -> Any | str:
+    """The dialog's answer as a ``Format``; an error message key if a field is bad."""
+    names = (
+        "secondary_min",
+        "secondary_max",
+        "secondary_step",
+        "secondary_title",
+        "secondary_decimals",
+        "secondary_unit",
+    )
+    values = {name: str(dialog.getControl(name).getText()).strip() for name in names}
+    position = dialog.getControl("secondary_magnitude").getSelectedItemPos()
+    values["secondary_magnitude"] = str(_MAGNITUDES[max(position, 0)])
+    own = bool(dialog.getControl("secondary_own_format").getState())
+    values["secondary_own_format"] = "true" if own else "false"
+    try:
+        return axes(state.format, values)
+    except SecondaryFormatError as error:
+        return error.key
+    except ValueError:
+        return "axis_invalid"
 
 
 def ask_value_line(
@@ -326,6 +385,7 @@ class _OkListener(unohelper.Base, XActionListener):
 
 _MESSAGES = frozenset(
     {
+        "axis_invalid",
         "format_decimals_invalid",
         "format_unit_too_long",
         "format_magnitude_invalid",
@@ -399,6 +459,62 @@ def _build_value_line(
     return dialog
 
 
+def _build_secondary_axis(ctx: Any, frame: Any, locale: str, fmt: Any) -> Any:
+    builder = _Builder(ctx, frame, text("secondary_axis", locale), 220, 224, locale)
+    limits = (
+        ("secondary_min", "axis_min_label", fmt.secondary_min),
+        ("secondary_max", "axis_max_label", fmt.secondary_max),
+        ("secondary_step", "axis_step_label", fmt.secondary_step),
+    )
+    for row, (name, label, value) in enumerate(limits):
+        builder.label(label, 14, 10 + row * 16, 70, 10)
+        builder.edit(name, 90, 8 + row * 16, 100, 12, "" if value is None else f"{value:g}")
+    builder.label("secondary_title_label", 14, 58, 70, 10)
+    builder.edit("secondary_title", 90, 56, 114, 12, fmt.secondary_title)
+    builder.checkbox("secondary_own_format", 14, 76, 190, 10, fmt.secondary_own_format)
+    builder.label("format_decimals", 24, 90, 180, 10)
+    decimals = "" if fmt.secondary_decimals is None else str(fmt.secondary_decimals)
+    builder.edit("secondary_decimals", 24, 100, 60, 12, decimals)
+    builder.label("format_magnitude", 24, 116, 180, 10)
+    builder.listbox(
+        "secondary_magnitude",
+        24,
+        126,
+        180,
+        14,
+        [text(key, locale) for key in _MAGNITUDE_KEYS],
+        _MAGNITUDES.index(fmt.secondary_magnitude),
+    )
+    builder.label("format_unit", 24, 144, 180, 10)
+    builder.edit("secondary_unit", 24, 154, 120, 12, fmt.secondary_unit)
+    dialog = builder.finish("secondary_axis", top=170)
+    listener = _OwnFormatListener(dialog)
+    dialog.getControl("secondary_own_format").addItemListener(listener)
+    listener.sync()
+    return dialog
+
+
+class _OwnFormatListener(unohelper.Base, XItemListener):
+    """Enables the number-format fields only with "own number format" ticked."""
+
+    def __init__(self, dialog: Any) -> None:
+        self.dialog = dialog
+
+    def sync(self) -> None:
+        own = bool(self.dialog.getControl("secondary_own_format").getState())
+        for name in ("secondary_decimals", "secondary_magnitude", "secondary_unit"):
+            self.dialog.getModel().getByName(name).Enabled = own
+
+    def itemStateChanged(self, event: Any) -> None:
+        try:
+            self.sync()
+        except Exception:
+            traceback.print_exc()
+
+    def disposing(self, event: Any) -> None:
+        pass
+
+
 class _Builder:
     """Adds controls to a ``UnoControlDialogModel`` with "Map AppFont" sizes."""
 
@@ -448,6 +564,11 @@ class _Builder:
             StringItemList=tuple(entries),
             Dropdown=True,
             SelectedItemPos=selected,
+        )
+
+    def checkbox(self, name: str, x: int, y: int, width: int, height: int, state: bool) -> None:
+        self._add(
+            "CheckBox", name, x, y, width, height, Label=text(name, self.locale), State=int(state)
         )
 
     def radio(

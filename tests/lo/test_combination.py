@@ -20,6 +20,7 @@ INSERT = "org.librecharts:InsertColumnChart"
 LINE_B = "org.librecharts:ChangeChart?line=1&on=true"
 COLUMN_B = "org.librecharts:ChangeChart?line=1&on=false"
 SECONDARY_B = "org.librecharts:ChangeChart?secondary=1&on=true"
+BOTTOM_TO_TOP = 5  # com.sun.star.text.WritingMode2.BT_LR
 
 
 def _wait_for(condition, timeout_s=5.0):
@@ -95,6 +96,51 @@ def test_the_secondary_axis_is_drawn_even_without_the_value_axis(ctx):
         texts = [text for _, text in _children(group)]
         assert "0" in texts, texts  # the always-shown right axis
         assert _count(_children(group), "PolyLineShape") == 1
+    finally:
+        close(ctx, doc)
+
+
+def _title_shape(group, label):
+    """(shape type, writing mode, upright box) of the child that reads ``label``."""
+    for i in range(group.getCount()):
+        child = group.getByIndex(i)
+        if child.String == label:
+            kind, size = child.ShapeType.rsplit(".", 1)[-1], child.Size
+            return kind, child.WritingMode, size.Height > size.Width
+    raise AssertionError(f"no shape reads {label!r}")
+
+
+def test_the_secondary_axis_takes_limits_a_title_and_a_format_in_one_undo_step(ctx):
+    doc = new_impress(ctx)
+    try:
+        dispatch(ctx, doc, INSERT)
+        group, chart_id = store.find_charts(first_page(doc))[0]
+        dispatch(ctx, doc, SECONDARY_B)
+        manager = doc.getUndoManager()
+        depth = len(manager.getAllUndoActionTitles())
+
+        dispatch(
+            ctx,
+            doc,
+            "org.librecharts:SecondaryAxis?secondary_min=0&secondary_max=200&secondary_step=100"
+            "&secondary_title=Margin&secondary_own_format=true&secondary_unit=pp",
+        )
+        fmt = _state(doc, chart_id).format
+        assert (fmt.secondary_max, fmt.secondary_title, fmt.secondary_unit) == (200, "Margin", "pp")
+        texts = [text for _, text in _children(group)]
+        assert {"0 pp", "100 pp", "200 pp", "Margin"} <= set(texts), texts
+        assert _title_shape(group, "Margin") == ("CustomShape", BOTTOM_TO_TOP, True)
+        assert len(manager.getAllUndoActionTitles()) == depth + 1
+
+        uno_command(ctx, doc, ".uno:Undo")
+        assert _state(doc, chart_id).format.secondary_title == ""
+        texts = [text for _, text in _children(group)]
+        assert "Margin" not in texts
+
+        # headless, the dialog returns at once: building it must not fail, and it changes nothing
+        dispatch(ctx, doc, "org.librecharts:SecondaryAxis")
+        time.sleep(0.5)
+        assert _state(doc, chart_id).format.secondary_title == ""
     finally:
         close(ctx, doc)
 

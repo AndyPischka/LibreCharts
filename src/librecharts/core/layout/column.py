@@ -205,7 +205,8 @@ def layout_column(
     secondary = geo.secondary_series
     # Everything right of the plot starts behind the secondary axis's band, like the level
     # lanes of a bar chart start below its axis band: the axis numbers stay next to the plot.
-    secondary_band = AXIS_BAND if geo.secondary_axis is not None else 0.0
+    secondary_band = _secondary_band(geo.secondary_axis, fmt)
+    secondary_fmt = fmt.on_secondary_axis()
 
     def y(value: float) -> float:
         """The y of a value already on the (folded) axis scale."""
@@ -221,13 +222,9 @@ def layout_column(
         return y(fold(value))
 
     def y_secondary(value: float) -> float:
-        other = geo.secondary_axis
-        if other is None:  # no secondary values: nothing to draw, the primary scale is a stand-in
+        if geo.secondary_axis is None:  # nothing to draw: the primary scale is a stand-in
             return y(value)
-        return (
-            geo.top_band
-            + (other.maximum - value) / (other.maximum - other.minimum) * geo.scale_height
-        )
+        return _secondary_y(geo, geo.secondary_axis, value)
 
     slot, column_width = geo.slot, geo.column_width
     columns_data = geo.columns_data
@@ -248,9 +245,22 @@ def layout_column(
         out.extend(_grid(axis, cut, y, geo.plot_left, geo.plot_width) if fmt.gridlines else [])
         out.extend(_axis(axis, cut, y, geo.plot_left, fmt))
     if geo.secondary_axis is not None:
-        out.extend(
-            _right_axis(geo.secondary_axis, y_secondary, geo.plot_left + geo.plot_width, fmt)
-        )
+        right = geo.plot_left + geo.plot_width
+        drawn = _right_axis(geo.secondary_axis, y_secondary, right, secondary_fmt)
+        if fmt.secondary_title:
+            drawn.append(
+                Text(
+                    right + AXIS_BAND,
+                    geo.top_band,
+                    AXIS_TITLE_BAND,
+                    geo.scale_height,
+                    fmt.secondary_title,
+                    "center",
+                    "axis",
+                    rotation=90,
+                )
+            )
+        out.extend(tagged(drawn, Part("secondary_axis")))
     if fmt.axis_title:
         out.extend(
             axis_title(fmt, 0.0, geo.top_band, AXIS_TITLE_BAND, geo.scale_height, rotated=True)
@@ -323,8 +333,8 @@ def layout_column(
         )
 
     for index in geo.line_series:
-        scale = y_secondary if index in secondary else y_data
-        out.extend(_line_series(data, index, centre, slot, scale, fmt))
+        scale, number = (y_secondary, secondary_fmt) if index in secondary else (y_data, fmt)
+        out.extend(_line_series(data, index, centre, slot, scale, number))
 
     def edges(category: int, series: int | None) -> tuple[float, float]:
         """Left and right edge of the measured column, or of one bar of a clustered column."""
@@ -444,12 +454,13 @@ def layout_column(
             if fitted is None:
                 continue
             first, last = int(points[0][0]), int(points[-1][0])
+            scale = y_secondary if item.series in secondary else y_data
             start = len(out)
             out.append(
                 Polyline(
                     (
-                        (centre(first), y_data(fitted.value(first))),
-                        (centre(last), y_data(fitted.value(last))),
+                        (centre(first), scale(fitted.value(first))),
+                        (centre(last), scale(fitted.value(last))),
                     ),
                     item.series,
                 )
@@ -458,7 +469,7 @@ def layout_column(
                 out.append(
                     Text(
                         centre(last) + TREND_LABEL_GAP,
-                        y_data(fitted.value(last)) - LABEL_HEIGHT / 2,
+                        scale(fitted.value(last)) - LABEL_HEIGHT / 2,
                         TREND_LABEL_WIDTH,
                         LABEL_HEIGHT,
                         trends_module.label(fitted, fmt, equation=item.show_equation),
@@ -550,13 +561,13 @@ def _geometry(
     plot_left = title_band + (AXIS_BAND if fmt.axis else 0.0)
     right_lanes = len(levels) + len(value_lines)
     series_band = SERIES_BAND if fmt.series_names == "labels" else 0.0
-    secondary_axis = _secondary_axis(data, secondary_set)
+    secondary_axis = _secondary_axis(data, secondary_set, fmt)
     plot_width = (
         width
         - plot_left
         - right_lanes * LEVEL_LANE_WIDTH
         - series_band
-        - (AXIS_BAND if secondary_axis is not None else 0.0)
+        - _secondary_band(secondary_axis, fmt)
     )
     plot_height = height - top_band - CATEGORY_BAND - category_band
     # Floating bars: the scale covers the from levels as well, and the bars measure clustered.
@@ -649,17 +660,37 @@ def _column_data(data: ChartData, line_set: frozenset[int]) -> ChartData:
     )
 
 
-def _secondary_axis(data: ChartData, secondary: frozenset[int]) -> Axis | None:
-    """The axis for the series drawn on the right, or ``None`` if they carry no value."""
-    values = [
-        value
-        for index in sorted(secondary)
-        for value in data.series[index].values
-        if value is not None
-    ]
-    if not values:
+def _secondary_axis(data: ChartData, secondary: frozenset[int], fmt: Format) -> Axis | None:
+    """The axis for the series drawn on the right, or ``None`` if they carry no value.
+
+    Its manual limits are those of the format; it is always linear.
+    """
+    series = tuple(data.series[index] for index in sorted(secondary))
+    if all(value is None for one in series for value in one.values):
         return None
-    return nice_axis(min(values), max(values))
+    limits = replace(
+        fmt,
+        axis_min=fmt.secondary_min,
+        axis_max=fmt.secondary_max,
+        axis_step=fmt.secondary_step,
+        axis_scale="linear",
+    )
+    return value_axis(ChartData(data.categories, series), "clustered", limits)
+
+
+def _secondary_band(axis: Axis | None, fmt: Format) -> float:
+    """The room right of the plot for the secondary axis: tick labels and its title."""
+    if axis is None:
+        return 0.0
+    return AXIS_BAND + (AXIS_TITLE_BAND if fmt.secondary_title else 0.0)
+
+
+def _secondary_y(geo: _Geometry, axis: Axis, value: float) -> float:
+    """The y of a value on the secondary axis; values beyond manual limits stay at the edge."""
+    value = min(max(value, axis.minimum), axis.maximum)
+    return geo.top_band + (axis.maximum - value) / (axis.maximum - axis.minimum) * (
+        geo.scale_height
+    )
 
 
 def _with_line_values(axis: Axis, data: ChartData, indices: Sequence[int], fold: _YScale) -> Axis:
@@ -948,8 +979,8 @@ def column_at(
     gap_starts = tuple(sorted({gap.start for gap in gaps}))
     plot_left = (AXIS_TITLE_BAND if fmt.axis_title else 0.0) + (AXIS_BAND if fmt.axis else 0.0)
     series_band = SERIES_BAND if fmt.series_names == "labels" else 0.0
-    secondary_axis = _secondary_axis(data, frozenset(i for i in secondary if i in line_set))
-    secondary_band = AXIS_BAND if secondary_axis is not None else 0.0
+    secondary_axis = _secondary_axis(data, frozenset(i for i in secondary if i in line_set), fmt)
+    secondary_band = _secondary_band(secondary_axis, fmt)
     plot_width = (
         width
         - plot_left
@@ -1031,10 +1062,7 @@ def _line_point_at(
 def _line_point_y(geo: _Geometry, value: float, secondary: bool) -> float:
     """The y of a line point: on the primary scale (folding the break) or the secondary one."""
     if secondary and geo.secondary_axis is not None:
-        axis = geo.secondary_axis
-        return geo.top_band + (axis.maximum - value) / (axis.maximum - axis.minimum) * (
-            geo.scale_height
-        )
+        return _secondary_y(geo, geo.secondary_axis, value)
     axis = geo.axis
     value = geo.cut.fold(value) if geo.cut else value
     if geo.length_per_unit is not None:

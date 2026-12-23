@@ -81,7 +81,7 @@ Use these terms consistently in code, UI strings and docs.
 | **Deck build** | Filling a template from a deck specification and saving it as an `.odp` or `.pptx`; one chart per placeholder, no undo actions (ADR 0028). |
 | **Automation API** | `librecharts.api` for Python scripts, the `BuildDeck` dispatch command for macros, and the command line `uv run poe deck` (ADR 0028). |
 | **Combination chart** | A column chart with single series drawn as lines (`ChartState.lines`), optionally on a secondary axis (`secondary`); line series are left out of stacking, clustering and picking (ADR 0015). |
-| **Secondary axis** | The right-hand value axis of a combination chart, scaled to its line series only. It is always drawn, even when the chart's value axis is off (ADR 0015). |
+| **Secondary axis** | The right-hand value axis of a combination chart, scaled to its line series only, unless manual limits say otherwise; it can have a title and a number format of its own. It is always drawn, even when the chart's value axis is off (ADR 0015). |
 | **Marker** | The fixed-size dot on a line point; switched on or off per chart in the format (ADR 0015). |
 | **Sort order** | Display order of the categories of a column or bar chart by value: data sheet order, descending or ascending. It never changes the data sheet or the stored annotation indices (ADR 0013). |
 | **Chart format** | The per-chart look stored in `ChartState.format`: value axis, gridlines, series names, decimals, magnitude, unit, decimal separator and language (ADR 0014). |

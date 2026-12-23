@@ -16,7 +16,15 @@ TextRole = Literal["value", "total", "category", "series", "annotation", "axis",
 LineRole = Literal["baseline", "connector", "annotation", "helper", "axis", "grid"]
 Align = Literal["left", "center", "right"]
 PartKind = Literal[
-    "axis_break", "value_line", "group_bracket", "trend", "source", "note", "region", "legend"
+    "axis_break",
+    "value_line",
+    "group_bracket",
+    "trend",
+    "source",
+    "note",
+    "region",
+    "legend",
+    "secondary_axis",
 ]
 
 
@@ -99,7 +107,7 @@ class Text:
     hidden: bool = False
     muted: bool = False
     name: str = ""  # shape name in the chart group (a note's index, for a drag session)
-    rotation: int = 0  # degrees clockwise; 90 for a rotated value-axis title (M23)
+    rotation: int = 0  # 90: the text reads bottom to top, as on a value-axis title (M23)
     part: Part | None = field(default=None, compare=False)
 
     @property

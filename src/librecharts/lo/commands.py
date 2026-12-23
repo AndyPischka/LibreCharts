@@ -1001,6 +1001,32 @@ def axes(ctx: Any, frame: Any, query: str) -> None:
         chart.redraw(frame.getController().getModel(), group, changed)
 
 
+def secondary_axis(ctx: Any, frame: Any, query: str) -> None:
+    """Open the dialog of the secondary axis, or apply its fields from ``query``; one undo step."""
+    found = _annotatable_chart(ctx, frame, None)
+    if found is None:
+        return
+    group, state = found
+    locale = ui.ui_locale(ctx)
+    if not formats.supports(state, "secondary_min"):
+        ui.show_info(ctx, frame, text("option_unsupported", locale))
+        return
+    if not query:
+        formatdialog.request_secondary_axis(ctx, frame, group, state)
+        return
+    args = {key: values[-1] for key, values in parse_qs(query, keep_blank_values=True).items()}
+    try:
+        changed = replace(state, format=formats.axes(state.format, args))
+    except formats.SecondaryFormatError as error:
+        ui.show_info(ctx, frame, text(error.key, locale))
+        return
+    except ValueError:
+        ui.show_info(ctx, frame, text("axis_invalid", locale))
+        return
+    if changed != state:
+        chart.redraw(frame.getController().getModel(), group, changed)
+
+
 def add_trendline(ctx: Any, frame: Any, query: str) -> None:
     """Add or replace the trendline of one series; one undo step (M23)."""
     found = _annotatable_chart(ctx, frame, None)

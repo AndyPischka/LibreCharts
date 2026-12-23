@@ -618,6 +618,8 @@ def _axes(state: ChartState, locale: str, section: _Section) -> Section:
         controls.append(_format_flag("gridlines", "panel_gridlines", fmt.gridlines, locale, drawn))
     if formats.supports(state, "axis_min"):
         controls.append(_button("menu_axis_dialog", "Axes", "", locale))
+    if formats.supports(state, "secondary_min"):
+        controls.append(_button("menu_secondary_axis_dialog", "SecondaryAxis", "", locale))
     if state.scale_group is not None:
         controls.append(_button("menu_remove_same_scale", "RemoveSameScale", "", locale))
     return section("axes", "panel_axes", *controls)

@@ -85,3 +85,21 @@ open questions):
   variant. The old pair of arguments was silently rejected by the command, untested in `tests/lo`.
 - The line and area layouts share the top band, lanes and axis code with the column layout in
   `layout/common.py`; a later chart type reuses them instead of copying them.
+
+## Amendment (2026-12-23): options of the secondary axis
+
+The secondary axis was always automatic and used the chart's number format, so two series in
+different units (euros and percent) could not both be labelled correctly.
+
+- **State** (schema 30): `Format.secondary_min`, `secondary_max`, `secondary_step` and
+  `secondary_title`, plus `secondary_own_format` with `secondary_decimals`, `secondary_magnitude`
+  and `secondary_unit`. They sit in `Format`, so *copy chart format* and the deck specification
+  carry them. The separator and the language stay one per chart.
+- **Why a flag for the own format**: "no unit, automatic decimals" has to be expressible on the
+  right while the left side has a unit, so empty fields cannot mean "like the chart".
+  `Format.on_secondary_axis()` is the one place that resolves it: axis ticks, value labels of the
+  series on the right and the alternative text all use it.
+- **Limits**: as on the primary axis, a step alone changes nothing. The axis is always linear. A
+  value beyond a manual limit is drawn at the edge of the plot, and its label still says the value.
+- **UI**: an own dialog (`SecondaryAxis`), offered only while a series is on the right: context
+  menu, sidebar *Axes* section and a double-click on the axis (`Part("secondary_axis")`).

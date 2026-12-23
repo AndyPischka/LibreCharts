@@ -194,6 +194,8 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.matrix_options(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("Axes"):
                 commands.axes(self.ctx, self.frame, _query(url))
+            elif url.Path.startswith("SecondaryAxis"):
+                commands.secondary_axis(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("AddTrendline"):
                 commands.add_trendline(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("EditTrendline"):

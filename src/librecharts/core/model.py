@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Literal, get_args
 
-SCHEMA_VERSION = 29
+SCHEMA_VERSION = 30
 MAX_REGIONS = 100  # of one scatter chart
 
 ChartKind = Literal[
@@ -93,6 +93,27 @@ class Format:
     legend_reverse: bool = False
     legend_frame: bool = False
     legend_title: str = ""
+    secondary_min: float | None = None  # manual bounds of the secondary value axis
+    secondary_max: float | None = None
+    secondary_step: float | None = None
+    secondary_title: str = ""
+    # With its own number format the secondary axis and its series ignore ``decimals``,
+    # ``magnitude`` and ``unit`` above and use the three below.
+    secondary_own_format: bool = False
+    secondary_decimals: int | None = None
+    secondary_magnitude: Magnitude = 0
+    secondary_unit: str = ""
+
+    def on_secondary_axis(self) -> Format:
+        """The number format of the secondary axis and of the values of its series."""
+        if not self.secondary_own_format:
+            return self
+        return replace(
+            self,
+            decimals=self.secondary_decimals,
+            magnitude=self.secondary_magnitude,
+            unit=self.secondary_unit,
+        )
 
     def __post_init__(self) -> None:
         if self.series_names not in get_args(SeriesNames):
@@ -148,9 +169,32 @@ class Format:
             raise ValueError("the axis minimum must be below its maximum")
         if self.axis_scale == "log" and self.axis_min is not None and self.axis_min <= 0:
             raise ValueError("a logarithmic axis needs a positive minimum")
-        for name in ("axis_title", "category_axis_title"):
+        for name in ("axis_title", "category_axis_title", "secondary_title"):
             if len(getattr(self, name)) > 80:
                 raise ValueError(f"{name} must be at most 80 characters")
+        self._check_secondary()
+
+    def _check_secondary(self) -> None:
+        for name in ("secondary_min", "secondary_max", "secondary_step"):
+            value = getattr(self, name)
+            if value is not None and not math.isfinite(value):
+                raise ValueError(f"{name} must be None or a finite number")
+        if self.secondary_step is not None and self.secondary_step <= 0:
+            raise ValueError("the secondary axis step must be positive")
+        if (
+            self.secondary_min is not None
+            and self.secondary_max is not None
+            and self.secondary_min >= self.secondary_max
+        ):
+            raise ValueError("the secondary axis minimum must be below its maximum")
+        if not isinstance(self.secondary_own_format, bool):  # pyright: ignore
+            raise ValueError("secondary_own_format must be true or false")
+        if self.secondary_decimals is not None and not 0 <= self.secondary_decimals <= 4:
+            raise ValueError("secondary_decimals must be None or between 0 and 4")
+        if self.secondary_magnitude not in (0, 3, 6, 9):
+            raise ValueError("secondary_magnitude must be 0, 3, 6 or 9")
+        if len(self.secondary_unit) > 10:
+            raise ValueError("the secondary unit must be at most 10 characters")
 
 
 @dataclass(frozen=True, slots=True)

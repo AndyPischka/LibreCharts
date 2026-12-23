@@ -2638,6 +2638,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Axes...",
         "de": "Achsen...",
     },
+    "menu_secondary_axis_dialog": {
+        "en": "Secondary axis...",
+        "de": "Sekundärachse...",
+    },
     "menu_trendlines": {
         "en": "Trendlines",
         "de": "Trendlinien",
@@ -2985,6 +2989,22 @@ MESSAGES: dict[str, dict[str, str]] = {
     "trend_invalid": {
         "en": "The trendline cannot be fitted to this data.",
         "de": "Die Trendlinie kann nicht an diese Daten angepasst werden.",
+    },
+    "secondary_axis": {
+        "en": "Secondary axis",
+        "de": "Sekundärachse",
+    },
+    "secondary_title_label": {
+        "en": "Axis title",
+        "de": "Achsentitel",
+    },
+    "secondary_own_format": {
+        "en": "Own number format",
+        "de": "Eigenes Zahlenformat",
+    },
+    "alt_secondary_axis": {
+        "en": "Secondary axis title: {title}.",
+        "de": "Titel der Sekundärachse: {title}.",
     },
     "axis_invalid": {
         "en": "The axis values are not valid.",

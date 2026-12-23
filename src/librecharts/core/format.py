@@ -142,6 +142,8 @@ def supports(state: ChartState, option: str) -> bool:
         "category_axis_title",
     ):
         return state.kind not in ("pie", "gantt", "table", "matrix", "sankey")
+    if option.startswith("secondary_"):  # only a chart with a series on the right has that axis
+        return state.kind == "column" and bool(state.secondary)
     return False
 
 
@@ -175,6 +177,7 @@ def changed(current: Format, query: str) -> Format:
     if key in ("axis", "gridlines", "markers", "patterns", "flow_values") or key in (
         "legend_reverse",
         "legend_frame",
+        "secondary_own_format",
     ):
         flag = {"true": True, "false": False}.get(value)
         if flag is None:
@@ -199,7 +202,9 @@ def changed(current: Format, query: str) -> Format:
         except ValueError as exc:
             raise ValueError(f"font_size must be a number, not {value!r}") from exc
         return replace(current, font_size=size)
-    if key in ("axis_min", "axis_max", "axis_step"):
+    if key in _SECONDARY_NUMBER_FORMAT:
+        return axes(current, {key: value})
+    if key in _LIMITS:
         if value in ("", "auto", "none"):
             return replace(current, **{key: None})
         try:
@@ -211,7 +216,7 @@ def changed(current: Format, query: str) -> Format:
         if value not in ("linear", "log"):
             raise ValueError(f"axis_scale must be linear or log, not {value!r}")
         return replace(current, axis_scale=value)
-    if key in ("axis_title", "category_axis_title"):
+    if key in ("axis_title", "category_axis_title", "secondary_title"):
         if len(value) > 80:
             raise ValueError(f"{key} must be at most 80 characters")
         return replace(current, **{key: value})
@@ -239,13 +244,25 @@ def _legend_switched(state: ChartState, current: Format, value: str) -> Format:
     return replace(current, series_names="none" if standard == "legend" else standard)
 
 
-def axes(current: Format, values: Mapping[str, str]) -> Format:
-    """The format after the axis dialog's fields; invalid values raise ``ValueError``.
+_LIMITS = (
+    "axis_min",
+    "axis_max",
+    "axis_step",
+    "secondary_min",
+    "secondary_max",
+    "secondary_step",
+)
+_SECONDARY_NUMBER_FORMAT = ("secondary_decimals", "secondary_magnitude", "secondary_unit")
 
-    ``axis_min``, ``axis_max`` and ``axis_step`` accept an empty string for automatic.
+
+def axes(current: Format, values: Mapping[str, str]) -> Format:
+    """The format after the fields of an axis dialog; invalid values raise ``ValueError``.
+
+    The limits and steps of both value axes and ``secondary_decimals`` accept an empty string for
+    automatic.
     """
     fields: dict[str, Any] = {}
-    for key in ("axis_min", "axis_max", "axis_step"):
+    for key in _LIMITS:
         if key in values:
             text = values[key].strip()
             if not text or text.lower() in ("auto", "automatic", "automatisch"):
@@ -261,7 +278,36 @@ def axes(current: Format, values: Mapping[str, str]) -> Format:
         fields["axis_title"] = values["axis_title"]
     if "category_axis_title" in values:
         fields["category_axis_title"] = values["category_axis_title"]
+    if "secondary_title" in values:
+        fields["secondary_title"] = values["secondary_title"]
+    if "secondary_own_format" in values:
+        flag = {"true": True, "false": False}.get(values["secondary_own_format"])
+        if flag is None:
+            raise ValueError("secondary_own_format must be true or false")
+        fields["secondary_own_format"] = flag
+    if any(key in values for key in _SECONDARY_NUMBER_FORMAT):
+        own = current.secondary_decimals
+        checked = number_format(
+            current,
+            values.get("secondary_decimals", "" if own is None else str(own)),
+            values.get("secondary_magnitude", str(current.secondary_magnitude)),
+            values.get("secondary_unit", current.secondary_unit),
+            current.separator,
+        )
+        if isinstance(checked, str):
+            raise SecondaryFormatError(checked)
+        fields["secondary_decimals"] = checked.decimals
+        fields["secondary_magnitude"] = checked.magnitude
+        fields["secondary_unit"] = checked.unit
     return replace(current, **fields)
+
+
+class SecondaryFormatError(ValueError):
+    """A bad number-format field of the secondary axis; ``key`` is the message that says why."""
+
+    def __init__(self, key: str) -> None:
+        super().__init__(key)
+        self.key = key
 
 
 def apply(target: ChartState, source: ChartState) -> ChartState:

@@ -250,6 +250,22 @@ def _v26_to_v27(raw: _Raw) -> _Raw:
     return raw
 
 
+def _v29_to_v30(raw: _Raw) -> _Raw:
+    """Version 30 added limits, a title and a number format for the secondary axis."""
+    fmt = {
+        **_as_object(raw.get("format", {})),
+        "secondary_min": None,
+        "secondary_max": None,
+        "secondary_step": None,
+        "secondary_title": "",
+        "secondary_own_format": False,
+        "secondary_decimals": None,
+        "secondary_magnitude": 0,
+        "secondary_unit": "",
+    }
+    return {**raw, "format": fmt}
+
+
 def _v28_to_v29(raw: _Raw) -> _Raw:
     """Version 29 added the look of legends (ADR 0053).
 
@@ -303,6 +319,7 @@ _MIGRATIONS: dict[int, Callable[[_Raw], _Raw]] = {
     26: _v26_to_v27,
     27: _v27_to_v28,
     28: _v28_to_v29,
+    29: _v29_to_v30,
 }
 
 
@@ -441,6 +458,14 @@ def _format_to_raw(fmt: Format) -> _Raw:
         "axis_scale": fmt.axis_scale,
         "axis_title": fmt.axis_title,
         "category_axis_title": fmt.category_axis_title,
+        "secondary_min": fmt.secondary_min,
+        "secondary_max": fmt.secondary_max,
+        "secondary_step": fmt.secondary_step,
+        "secondary_title": fmt.secondary_title,
+        "secondary_own_format": fmt.secondary_own_format,
+        "secondary_decimals": fmt.secondary_decimals,
+        "secondary_magnitude": fmt.secondary_magnitude,
+        "secondary_unit": fmt.secondary_unit,
         "flow_values": fmt.flow_values,
         "legend_align": fmt.legend_align,
         "legend_symbol": fmt.legend_symbol,
@@ -654,6 +679,16 @@ def _as_format(value: object) -> Format:
         legend_reverse=_as_flag(_get(raw, "legend_reverse"), "legend_reverse"),
         legend_frame=_as_flag(_get(raw, "legend_frame"), "legend_frame"),
         legend_title=_as_text(_get(raw, "legend_title"), "the legend title"),
+        secondary_min=_as_number(_get(raw, "secondary_min")),
+        secondary_max=_as_number(_get(raw, "secondary_max")),
+        secondary_step=_as_number(_get(raw, "secondary_step")),
+        secondary_title=_as_text(_get(raw, "secondary_title"), "the secondary-axis title"),
+        secondary_own_format=_as_flag(_get(raw, "secondary_own_format"), "secondary_own_format"),
+        secondary_decimals=_as_optional_index(
+            _get(raw, "secondary_decimals"), "secondary_decimals"
+        ),
+        secondary_magnitude=cast("Magnitude", _as_index(_get(raw, "secondary_magnitude"))),
+        secondary_unit=_as_str(_get(raw, "secondary_unit")),
     )
 
 

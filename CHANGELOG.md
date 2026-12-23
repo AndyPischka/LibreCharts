@@ -17,11 +17,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   `"kind": "sankey"` with the matrix as `data`. Ribbons run as straight as the node order allows,
   a flow shows its value unless a node already says it (switch *Flow values*, or hide single
   labels), and every node can be coloured or focused in the sidebar.
+- **Secondary axis options** (*Secondary axis...* in the menu and the sidebar, or a double-click on
+  the right axis): manual minimum, maximum and step, an axis title, and a number format of its own
+  for the axis and the values of its series, e.g. percent next to euros.
 
 ### Changed
 - Legend entries are as wide as their names and wrap into rows; before, they shared the width
   equally.
 - A scatter chart's group legend can be hidden like any other (existing charts keep it).
+
+### Fixed
+- A trendline of a series on the secondary axis follows that axis; it was drawn on the left scale.
+- Value-axis titles (and the y title of a matrix) read bottom to top. They were never turned and
+  broke into short pieces.
 
 ## [9.0.0] - 2026-12-21
 

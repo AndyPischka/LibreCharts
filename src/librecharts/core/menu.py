@@ -518,6 +518,8 @@ def _format_menu(state: ChartState, locale: str) -> MenuItem:
         entries.append(_command("matrix_options_title", "MatrixOptions", locale))
     if formats.supports(state, "axis_min"):
         entries.append(_command("menu_axis_dialog", "Axes", locale))
+    if formats.supports(state, "secondary_min"):
+        entries.append(_command("menu_secondary_axis_dialog", "SecondaryAxis", locale))
     if state.kind in ("line", "scatter", "column") and not (state.percent or state.candlestick):
         names = series_names(state, notes.measured(state), locale)
         trend_items: list[MenuItem] = [

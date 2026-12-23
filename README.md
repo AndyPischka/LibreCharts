@@ -14,7 +14,8 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
   **Marimekko** and **Gantt charts** – since 9.0 also **gauges, concentric rings, broken-out pie
   segments, candlestick charts** and **coloured regions** behind scatter charts. **Sankey charts**
   draw flows as translucent ribbons between layered nodes, from a square matrix data sheet.
-  Column charts can draw single series as **lines on a secondary axis**.
+  Column charts can draw single series as **lines on a secondary axis**, with its own limits, title
+  and number format.
 - **Editing:** data is edited in a Calc window (formulas included), charts resize freely,
   everything is undoable, and decks save as ODP or PPTX. Value labels and totals can be **moved by
   hand** and stay where you put them.
@@ -94,7 +95,8 @@ does not read or write their files.
    charts switch
    between stacked, clustered and 100 % the same way, and sort their categories by value; area
    charts switch between stacked and 100 %. A column chart can draw single series as lines and put
-   them on a secondary axis (*Series as lines*).
+   them on a secondary axis (*Series as lines*). *Secondary axis...* sets the limits, the title and,
+   if wanted, an own number format of that right-hand axis.
    The chart's context menu and the sidebar (*Format* and *Axes*) can show or hide the value axis and
    gridlines, switch between series labels, a legend or no names, hide the point markers of a line,
    and set the number format. The sidebar's *Legend* section (and *Format > Legend*) shows a

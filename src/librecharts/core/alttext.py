@@ -72,6 +72,8 @@ def description(state: ChartState) -> str:
         return text("alt_no_data", language, kind=kind)
     if state.format.axis_title:
         lines.append(text("alt_axis", language, title=state.format.axis_title))
+    if state.secondary and state.format.secondary_title:
+        lines.append(text("alt_secondary_axis", language, title=state.format.secondary_title))
     for trend in state.trends:
         lines.append(
             text(
@@ -102,9 +104,10 @@ def _series(data: ChartData, state: ChartState, kind: str) -> list[str] | None:
             series=str(len(data.series)),
         )
     ]
-    for series in data.series:
+    for index, series in enumerate(data.series):
+        number = fmt.on_secondary_axis() if index in state.secondary else fmt
         values = ", ".join(
-            f"{category} = {_value(value, fmt)}"
+            f"{category} = {_value(value, number)}"
             for category, value in zip(data.categories, series.values, strict=True)
         )
         lines.append(f"{series.name}: {values}.")
