@@ -125,7 +125,10 @@ class Polygon:
     """A closed, filled area through ``points``, in the series colour (stacked area charts).
 
     ``outline`` draws it as an outline instead: filled with the slide background, edged in the
-    series colour (the circle of a Harvey ball).
+    series colour (the circle of a Harvey ball). ``transparency`` is the fill transparency in
+    percent, 0 by default so every existing layout stays opaque; translucent ribbons let crossing
+    flows stay visible (Sankey, ADR 0052). ``part`` tags an editable element (ADR 0048), like on
+    the other primitives.
     """
 
     points: tuple[tuple[float, float], ...]
@@ -133,6 +136,8 @@ class Polygon:
     outline: bool = False
     category: int | None = None
     muted: bool = False
+    transparency: int = 0
+    part: Part | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,9 +174,9 @@ Primitive = Rect | Line | Text | Polyline | Polygon | Marker | Bubble
 
 
 def tagged(primitives: Iterable[Primitive], part: Part) -> list[Primitive]:
-    """``primitives`` marked as ``part``; only lines, texts, rectangles and polylines can be."""
+    """``primitives`` marked as ``part``; rects, lines, texts, polylines and polygons can be."""
     return [
-        replace(p, part=part) if isinstance(p, (Rect, Line, Text, Polyline)) else p
+        replace(p, part=part) if isinstance(p, (Rect, Line, Text, Polyline, Polygon)) else p
         for p in primitives
     ]
 

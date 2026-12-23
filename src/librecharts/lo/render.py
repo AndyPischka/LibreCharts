@@ -508,9 +508,11 @@ def _style(shape: Any, spec: _Spec, look: Look, *, update: bool = False) -> None
             style.set("LineStyle", _LINE_SOLID)
             style.set("LineColor", _muted_color(look, p.series, p.muted))
             style.set("LineWidth", LINE_WIDTH)
+            style.set("FillTransparence", p.transparency)
         elif isinstance(p, Polygon):
             _series_fill(style, p.series, _muted_color(look, p.series, p.muted), look)
             style.set("LineStyle", _LINE_NONE)
+            style.set("FillTransparence", p.transparency)
         elif isinstance(p, Polyline) and p.series in (POSITIVE, NEGATIVE):
             style.set("FillStyle", _FILL_NONE)
             style.set("LineStyle", _LINE_SOLID)
