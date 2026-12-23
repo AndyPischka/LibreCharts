@@ -250,6 +250,11 @@ def _v26_to_v27(raw: _Raw) -> _Raw:
     return raw
 
 
+def _v27_to_v28(raw: _Raw) -> _Raw:
+    """Version 28 added the flow values of Sankey charts; no other chart draws them."""
+    return {**raw, "format": {**_as_object(raw.get("format", {})), "flow_values": True}}
+
+
 # Maps a schema version to the function that upgrades its raw JSON object to the next version.
 _MIGRATIONS: dict[int, Callable[[_Raw], _Raw]] = {
     1: _v1_to_v2,
@@ -278,6 +283,7 @@ _MIGRATIONS: dict[int, Callable[[_Raw], _Raw]] = {
     24: _v24_to_v25,
     25: _v25_to_v26,
     26: _v26_to_v27,
+    27: _v27_to_v28,
 }
 
 
@@ -416,6 +422,7 @@ def _format_to_raw(fmt: Format) -> _Raw:
         "axis_scale": fmt.axis_scale,
         "axis_title": fmt.axis_title,
         "category_axis_title": fmt.category_axis_title,
+        "flow_values": fmt.flow_values,
     }
 
 
@@ -617,6 +624,7 @@ def _as_format(value: object) -> Format:
         axis_scale=_get(raw, "axis_scale"),
         axis_title=_as_text(_get(raw, "axis_title"), "the value-axis title"),
         category_axis_title=_as_text(_get(raw, "category_axis_title"), "the category-axis title"),
+        flow_values=_as_flag(_get(raw, "flow_values"), "flow_values"),
     )
 
 

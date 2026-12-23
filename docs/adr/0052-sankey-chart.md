@@ -57,6 +57,18 @@ fills polygons opaquely and the default scheme uses 10 pt.
   (ADR 0048). A double-click opens the data sheet for every element in version 1, a ribbon
   included (milestone plan, 2026-12-23): no new part kind.
 
+## Amendment: readability (2026-12-23)
+
+- **Straighter ribbons:** after the scale is found, sweeps move the nodes of each layer to the
+  positions that would straighten their ribbons, keeping order and gaps (weighted isotonic
+  regression); lanes of skipping links count more. The order and the structure do not change.
+- **Flow values** (`Format.flow_values`, schema 28): inside the target end of each ribbon, hidden
+  where the source or target total is the same number or the ribbon is thinner than the text. They
+  are movable labels like value labels.
+- **Curves** are sampled at 24 steps; 8 showed corners at slide size.
+- **Every node is a series** for colours and focus. A matrix that no longer parses gives menus and
+  sidebar nothing to measure instead of an exception.
+
 ## Alternatives considered
 
 - **An option of an existing chart kind** (like the variants of ADR 0049): no existing kind is

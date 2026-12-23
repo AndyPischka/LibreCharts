@@ -37,6 +37,8 @@ from librecharts.core.menu import (
 from librecharts.core.messages import text
 from librecharts.core.model import ArrowStyle, ChartState
 from librecharts.core.picking import supports_style
+from librecharts.core.sankey import SankeyError
+from librecharts.core.sankey import parse as parse_sankey
 
 LOCAL = "panel:"  # commands the panel carries out itself
 # the sections a new user sees closed
@@ -386,13 +388,18 @@ def _chart(state: ChartState | None, selected: bool, locale: str, section: _Sect
     status = text(
         status_key, locale, kind=text(f"kind_{kind}", locale), count=str(len(data.categories))
     )
+    if kind == "sankey":
+        try:
+            parse_sankey(state)
+        except SankeyError as error:  # the chart still shows its last valid drawing
+            status = error.message(locale)
     if kind == "butterfly" and len(data.series) > 2:
         status += ". " + text("status_butterfly_extra", locale)
     linked = state.link is not None
     return section(
         "chart",
         "panel_chart",
-        Label("status", status, 2),
+        Label("status", status, 3 if kind == "sankey" else 2),
         _button("menu_show_data" if linked else "menu_edit_data", "EditData", "edit", locale),
         *_kind_controls(state, locale),
     )
@@ -521,6 +528,8 @@ def _format(state: ChartState, locale: str, section: _Section) -> Section:
         controls.append(_button("menu_number_format", "NumberFormat", "", locale))
     if formats.supports(state, "markers"):
         controls.append(_format_flag("markers", "panel_markers", fmt.markers, locale))
+    if formats.supports(state, "flow_values"):
+        controls.append(_format_flag("flow_values", "panel_flow_values", fmt.flow_values, locale))
     controls.append(_format_flag("patterns", "panel_patterns", fmt.patterns, locale))
     if state.kind == "mekko":
         controls.append(_button("menu_combine_other", "CombineOther", "", locale))

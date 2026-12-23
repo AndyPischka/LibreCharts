@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import replace
 
 import pytest
 
-from librecharts.core.datasheet import sample_sankey_state
+from librecharts.core import format as formats
+from librecharts.core import menu, panel
+from librecharts.core.datasheet import sample_sankey_state, state_from_table
 from librecharts.core.layout.chart import layout_chart
 from librecharts.core.layout.column import LANE_HEIGHT
 from librecharts.core.layout.sankey import MARGIN, NODE_WIDTH, layout_sankey, sankey_at
-from librecharts.core.model import Annotation, ChartState, Format
+from librecharts.core.model import Annotation, ChartState, Focus, Format
 from librecharts.core.primitives import Line, Polygon, Primitive, Rect, Text
 from librecharts.core.sankey import SankeyError, parse
 
@@ -150,3 +153,86 @@ def test_sankey_at_uses_the_geometry_with_the_arrows() -> None:
 def test_sankey_at_of_a_too_small_chart_is_none() -> None:
     data = parse(_state())
     assert sankey_at(data, WIDTH, 100, (), 10, 10, FMT) is None
+
+
+def _table(flows: dict[tuple[str, str], float], *nodes: str) -> ChartState:
+    rows = [["", *nodes]] + [[a, *[flows.get((a, b)) for b in nodes]] for a in nodes]
+    return state_from_table("sankey", "stacked", rows)
+
+
+def _values(primitives: tuple[Primitive, ...]) -> dict[str, bool]:
+    """The flow labels and whether each one shows."""
+    return {p.text: not p.hidden for p in primitives if isinstance(p, Text) and p.role == "value"}
+
+
+def test_a_flow_shows_its_value_where_no_node_says_it() -> None:
+    state = _table({("A", "B"): 30, ("B", "C"): 18, ("B", "D"): 12}, "A", "B", "C", "D")
+    primitives = layout_sankey(parse(state), WIDTH, HEIGHT, FMT)
+    assert _values(primitives) == {"30": False, "18": False, "12": False}
+    state = _table({("A", "C"): 30, ("B", "C"): 20, ("A", "D"): 10}, "A", "B", "C", "D")
+    primitives = layout_sankey(parse(state), WIDTH, HEIGHT, FMT)
+    assert _values(primitives) == {"30": True, "20": False, "10": False}
+    assert _inside_box(primitives, WIDTH, HEIGHT)
+
+
+def test_a_ribbon_thinner_than_its_text_hides_the_value() -> None:
+    state = _table({("A", "C"): 1000, ("A", "D"): 1, ("B", "D"): 500}, "A", "B", "C", "D")
+    assert _values(layout_sankey(parse(state), WIDTH, HEIGHT, FMT))["1"] is False
+
+
+def test_flow_values_can_be_switched_off() -> None:
+    state = _state()
+    off = replace(state, format=formats.settled(state, state.format, "flow_values=false"))
+    assert _values(layout_chart(off, WIDTH, HEIGHT)) == {}
+
+
+def test_a_chain_of_flows_runs_straight() -> None:
+    # B and C hang off A and D: the sweeps move each node in line with its only neighbour.
+    state = _table({("A", "B"): 10, ("C", "D"): 40, ("B", "E"): 10}, "A", "B", "C", "D", "E")
+    ribbons = [
+        p
+        for p in layout_sankey(parse(state), WIDTH, HEIGHT, FMT)
+        if isinstance(p, Polygon) and p.series == 1
+    ]
+    upper = ribbons[0].points[: len(ribbons[0].points) // 2]
+    assert max(y for _, y in upper) - min(y for _, y in upper) < 1.0
+
+
+def test_nodes_of_a_layer_do_not_overlap() -> None:
+    state = _table(
+        {("A", "D"): 5, ("B", "D"): 5, ("C", "D"): 5, ("C", "E"): 40}, "A", "B", "C", "D", "E"
+    )
+    primitives = layout_sankey(parse(state), WIDTH, HEIGHT, FMT)
+    rects = [p for p in primitives if isinstance(p, Rect)]
+    for x in {r.x for r in rects}:
+        column = sorted((r for r in rects if r.x == x), key=lambda r: r.y)
+        assert all(a.y + a.height < b.y for a, b in itertools.pairwise(column))
+    assert _inside_box(primitives, WIDTH, HEIGHT)
+
+
+def test_every_node_has_its_own_colour_and_focus_entry() -> None:
+    state = _state()
+    content = panel.content(state, True, "en")
+    series = content.find("series")
+    assert isinstance(series, panel.Choice)
+    assert [o.title for o in series.options] == list(parse(state).nodes)
+    entries = [
+        item.command
+        for item in menu.chart_menu(state, "en").children
+        for item in item.children
+        if "focus=category" in item.command
+    ]
+    assert entries == []
+
+
+def test_focus_on_a_node_mutes_the_other_flows() -> None:
+    primitives = layout_chart(replace(_state(), focus=Focus((1,), ())), WIDTH, HEIGHT)
+    assert {p.series for p in primitives if isinstance(p, Polygon) and not p.muted} == {1}
+
+
+def test_a_matrix_under_correction_keeps_menu_and_panel_usable() -> None:
+    broken = _table({("A", "B"): 1, ("B", "A"): 2}, "A", "B")
+    status = panel.content(broken, True, "en").find("status")
+    assert isinstance(status, panel.Label)
+    assert "A -> B -> A" in status.text
+    assert menu.chart_menu(broken, "en").children

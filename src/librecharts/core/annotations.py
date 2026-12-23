@@ -25,7 +25,7 @@ from librecharts.core.model import (
     ValueLineMode,
 )
 from librecharts.core.percent import shares
-from librecharts.core.sankey import measured_view
+from librecharts.core.sankey import SankeyError, measured_view
 from librecharts.core.sankey import parse as parse_sankey
 from librecharts.core.scatter import levels as scatter_levels
 from librecharts.core.scatter import parse_scatter
@@ -67,7 +67,10 @@ def measured(state: ChartState) -> ChartData:
     category and its start serial number; for a Sankey chart the node totals (ADR 0052).
     """
     if state.kind == "sankey":
-        return measured_view(parse_sankey(state))
+        try:
+            return measured_view(parse_sankey(state))
+        except SankeyError:  # a matrix under correction: nothing to measure, the menus stay usable
+            return ChartData((), ())
     if state.kind == "waterfall":
         return levels(parse_waterfall(state))
     if state.kind == "mekko":

@@ -19,6 +19,7 @@ and below the nodes only translucent ribbons are crossed.
 from __future__ import annotations
 
 import itertools
+import math
 from bisect import bisect_right, insort
 from dataclasses import dataclass
 
@@ -26,7 +27,7 @@ from librecharts.core import annotations as notes
 from librecharts.core.layout.column import LANE_HEIGHT, LANE_LINE_GAP
 from librecharts.core.layout.common import LABEL_HEIGHT, bracket, format_value
 from librecharts.core.model import Annotation, Format
-from librecharts.core.primitives import Polygon, Primitive, Rect, Text
+from librecharts.core.primitives import LabelKey, Polygon, Primitive, Rect, Text
 from librecharts.core.sankey import (
     MAX_FLOWS,
     MAX_NODES,
@@ -44,9 +45,11 @@ MIN_RIBBON = 30.0  # 0.3 mm: thinner flows are clamped (ADR 0052)
 LABEL_GAP = 80.0  # between a node and its label
 MARGIN = 100.0  # between a side label and the chart edge
 MIN_PLOT_WIDTH = 4000.0  # below this the side labels leave no room for the flows
-CURVE_STEPS = 8  # fixed sample count per ribbon side and layer step (ADR 0007)
+CURVE_STEPS = 24  # fixed sample count per ribbon side and layer step (ADR 0007)
 SCALE_STEPS = 50  # bisection steps for the scale
 ORDER_SWEEPS = 6  # barycentre down/up sweeps for crossing reduction
+RELAX_SWEEPS = 4  # right/left sweeps that straighten the ribbons
+LANE_WEIGHT = 4.0  # a skipping link pulls its lane straighter than a node is pulled
 RIBBON_TRANSPARENCY = 45  # percent, so crossing ribbons stay visible
 PT = 35.28  # 1/100 mm per point (core/hit.py)
 CHAR_FACTOR = 0.6  # average character width per point of font size (core/hit.py)
@@ -246,6 +249,103 @@ def _place(
     return scale
 
 
+def _isotonic(wanted: list[float], weights: list[float]) -> list[float]:
+    """The non-decreasing sequence closest to ``wanted`` in weighted least squares."""
+    blocks: list[tuple[float, float, int]] = []  # mean, weight, length
+    for value, weight in zip(wanted, weights, strict=True):
+        length = 1
+        while blocks and blocks[-1][0] >= value:
+            mean, other, size = blocks.pop()
+            value = (value * weight + mean * other) / (weight + other)
+            weight, length = weight + other, length + size
+        blocks.append((value, weight, length))
+    return [mean for mean, _, size in blocks for _ in range(size)]
+
+
+def _relax(
+    layers: list[list[Node]],
+    links: list[Link],
+    chains: list[list[int]],
+    scale: float,
+    top: float,
+    height: float,
+    node_padding: float,
+) -> None:
+    """Move nodes up and down, keeping their order and gaps, so that the ribbons run as straight
+    as they can. Each layer is moved to the value-weighted positions that would straighten its
+    ribbons on one side; sweeps go left to right and back."""
+    by_index = {node.index: node for layer in layers for node in layer}
+    rank = {node.index: r for layer in layers for r, node in enumerate(layer)}
+    offsets = _offsets(links, chains, rank, scale)
+    thickness = [max(link.value * scale, MIN_RIBBON) for link in links]
+    before: dict[int, list[tuple[int, int]]] = {index: [] for index in by_index}
+    after: dict[int, list[tuple[int, int]]] = {index: [] for index in by_index}
+    for i, chain in enumerate(chains):
+        for start, end in itertools.pairwise(chain):
+            after[start].append((end, i))
+            before[end].append((start, i))
+
+    def straighten(layer: list[Node], sides: dict[int, list[tuple[int, int]]]) -> None:
+        own, other = (1, 0) if sides is before else (0, 1)  # which end of a ribbon is mine
+        above = 0.0  # the room the nodes above take up
+        wanted: list[float] = []
+        weights: list[float] = []
+        taken: list[float] = []
+        for node, gap in zip(layer, _gaps(layer, node_padding), strict=True):
+            above += gap
+            taken.append(above)
+            total = sum(thickness[i] for _, i in sides[node.index])
+            target = node.y
+            if total:
+                target = (
+                    sum(
+                        (by_index[n].y + offsets[other][n, i] - offsets[own][node.index, i])
+                        * thickness[i]
+                        for n, i in sides[node.index]
+                    )
+                    / total
+                )
+            wanted.append(target - above)
+            weights.append((total or MIN_RIBBON) * (LANE_WEIGHT if node.lane else 1.0))
+            above += node.height
+        highest = top + height - above
+        for node, room, start in zip(layer, taken, _isotonic(wanted, weights), strict=True):
+            node.y = min(max(start, top), highest) + room
+
+    for _ in range(RELAX_SWEEPS):
+        for layer in layers[1:]:
+            straighten(layer, before)
+        for layer in reversed(layers[:-1]):
+            straighten(layer, after)
+
+
+def _offsets(
+    links: list[Link], chains: list[list[int]], rank: dict[int, int], scale: float
+) -> tuple[dict[tuple[int, int], float], dict[tuple[int, int], float]]:
+    """How far below the top of its node each ribbon leaves (first) and arrives (second), by
+    (node, link). Ribbons at a node follow the rank of the nodes they run to in the neighbouring
+    layer: that keeps crossings minimal and, unlike a comparison of positions, does not depend on
+    the size."""
+    outgoing: dict[int, list[tuple[int, int]]] = {index: [] for index in rank}
+    incoming: dict[int, list[tuple[int, int]]] = {index: [] for index in rank}
+    for i, chain in enumerate(chains):
+        for start, end in itertools.pairwise(chain):
+            outgoing[start].append((rank[end], i))
+            incoming[end].append((rank[start], i))
+    thickness = [max(link.value * scale, MIN_RIBBON) for link in links]
+
+    def stacked(sides: dict[int, list[tuple[int, int]]]) -> dict[tuple[int, int], float]:
+        found: dict[tuple[int, int], float] = {}
+        for index, ribbons in sides.items():
+            cursor = 0.0
+            for _, i in sorted(ribbons):
+                found[index, i] = cursor
+                cursor += thickness[i]
+        return found
+
+    return stacked(outgoing), stacked(incoming)
+
+
 def _curve(x1: float, y1: float, x2: float, y2: float) -> list[tuple[float, float]]:
     """Sample a cubic bezier with horizontal controls at the mid x, ``CURVE_STEPS + 1`` points."""
     mx = (x1 + x2) / 2
@@ -261,40 +361,71 @@ def _curve(x1: float, y1: float, x2: float, y2: float) -> list[tuple[float, floa
 
 def _ribbons(
     layers: list[list[Node]], links: list[Link], chains: list[list[int]], scale: float
-) -> list[tuple[int, tuple[tuple[float, float], ...], float]]:
-    """Stack the ribbons at each node and sample them along their lanes. Ribbons at a node follow
-    the rank of the nodes they run to in the neighbouring layer: that keeps crossings minimal and,
-    unlike a comparison of positions, does not depend on the size."""
+) -> list[tuple[tuple[tuple[float, float], ...], float]]:
+    """Each link's ribbon sampled along its lanes, as outline points and thickness."""
     by_index = {node.index: node for layer in layers for node in layer}
     rank = {node.index: r for layer in layers for r, node in enumerate(layer)}
-    outgoing: dict[int, list[tuple[int, int]]] = {index: [] for index in by_index}
-    incoming: dict[int, list[tuple[int, int]]] = {index: [] for index in by_index}
-    for i, chain in enumerate(chains):
-        for start, end in itertools.pairwise(chain):
-            outgoing[start].append((rank[end], i))
-            incoming[end].append((rank[start], i))
-    thickness = [max(link.value * scale, MIN_RIBBON) for link in links]
-
-    def tops(sides: dict[int, list[tuple[int, int]]]) -> dict[tuple[int, int], float]:
-        """The upper edge of each ribbon at each node, by (node, link)."""
-        found: dict[tuple[int, int], float] = {}
-        for index, stacked in sides.items():
-            cursor = by_index[index].y
-            for _, i in sorted(stacked):
-                found[index, i] = cursor
-                cursor += thickness[i]
-        return found
-
-    out_top, in_top = tops(outgoing), tops(incoming)
-    ribbons: list[tuple[int, tuple[tuple[float, float], ...], float]] = []
-    for i, chain in enumerate(chains):
+    leaving, arriving = _offsets(links, chains, rank, scale)
+    ribbons: list[tuple[tuple[tuple[float, float], ...], float]] = []
+    for i, (link, chain) in enumerate(zip(links, chains, strict=True)):
+        thickness = max(link.value * scale, MIN_RIBBON)
         upper: list[tuple[float, float]] = []
         for start, end in itertools.pairwise(chain):
             x1, x2 = by_index[start].x + NODE_WIDTH, by_index[end].x
-            upper += _curve(x1, out_top[start, i], x2, in_top[end, i])
-        lower = [(x, y + thickness[i]) for x, y in reversed(upper)]
-        ribbons.append((i, (*upper, *lower), thickness[i]))
+            y1 = by_index[start].y + leaving[start, i]
+            y2 = by_index[end].y + arriving[end, i]
+            upper += _curve(x1, y1, x2, y2)
+        lower = [(x, y + thickness) for x, y in reversed(upper)]
+        ribbons.append(((*upper, *lower), thickness))
     return ribbons
+
+
+def _height_at(points: list[tuple[float, float]], x: float) -> float:
+    """The y of the sampled curve ``points`` (ascending x) at ``x``."""
+    for (x1, y1), (x2, y2) in itertools.pairwise(points):
+        if x2 >= x > x1:
+            return y1 + (y2 - y1) * (x - x1) / (x2 - x1)
+    return points[0][1] if x <= points[0][0] else points[-1][1]
+
+
+def _flow_labels(
+    data: SankeyData,
+    ribbons: list[tuple[tuple[tuple[float, float], ...], float]],
+    fmt: Format,
+    char: float,
+    line: float,
+) -> list[Primitive]:
+    """The value of each flow, inside the end of its ribbon.
+
+    Every flow has a label, so that a resize keeps the structure; it is hidden where a node
+    already says the same value and where the ribbon is too thin for the text.
+    """
+    found: list[Primitive] = []
+    node_totals = totals(data)
+    for flow, (points, thickness) in zip(data.flows, ribbons, strict=True):
+        upper = list(points[: len(points) // 2])
+        value = format_value(flow.value, fmt)
+        width = len(value) * char
+        right = upper[-1][0] - LABEL_GAP
+        centre = _height_at(upper, right - width / 2) + thickness / 2
+        repeated = any(
+            math.isclose(flow.value, node_totals[node]) for node in (flow.source, flow.target)
+        )
+        room = upper[-1][0] - upper[-CURVE_STEPS - 1][0] - 2 * LABEL_GAP
+        found.append(
+            Text(
+                right - width,
+                centre - line / 2,
+                width,
+                line,
+                value,
+                "right",
+                "value",
+                key=LabelKey("value", flow.target, flow.source),
+                hidden=repeated or thickness < line or width > room,
+            )
+        )
+    return found
 
 
 def layout_sankey(
@@ -342,21 +473,16 @@ def layout_sankey(
     plot_left, plot_width = left_band, width - left_band - right_band
     if plot_width < MIN_PLOT_WIDTH:
         raise SankeyError("sankey_too_small")
+    plot_height = height - top_band - MARGIN - lanes
     scale = _place(
-        layers,
-        links,
-        chains,
-        plot_left,
-        top_band,
-        plot_width,
-        height - top_band - MARGIN - lanes,
-        node_padding,
+        layers, links, chains, plot_left, top_band, plot_width, plot_height, node_padding
     )
+    _relax(layers, links, chains, scale, top_band, plot_height, node_padding)
     ribbons = _ribbons(layers, links, chains, scale)
     index = {node.name: node.index for node in shown}
     primitives: list[Primitive] = [
-        Polygon(points, series=index[links[i].source], transparency=RIBBON_TRANSPARENCY)
-        for i, points, _ in ribbons
+        Polygon(points, series=index[link.source], transparency=RIBBON_TRANSPARENCY)
+        for link, (points, _) in zip(links, ribbons, strict=True)
     ]
     primitives += [
         Rect(node.x, node.y, NODE_WIDTH, node.height, series=node.index) for node in shown
@@ -400,6 +526,8 @@ def layout_sankey(
                     "category",
                 )
             )
+    if fmt.flow_values:
+        primitives += _flow_labels(data, ribbons, fmt, char, line)
     by_index = {node.index: node for node in shown}
     plot_bottom = height - MARGIN - lanes
     for lane, arrow in enumerate(arrows):

@@ -20,6 +20,8 @@ from librecharts.core.layout.common import format_value
 from librecharts.core.messages import text
 from librecharts.core.model import Annotation, ChartState, Format
 from librecharts.core.picking import supports, supports_style
+from librecharts.core.sankey import SankeyError
+from librecharts.core.sankey import parse as parse_sankey
 from librecharts.core.scatter import parse_scatter
 from librecharts.core.timescale import format_date
 
@@ -378,6 +380,11 @@ def series_names(state: ChartState, data: ChartData, locale: str) -> list[str]:
         ]
     if state.candlestick:
         return list(candlestick.names(locale))
+    if state.kind == "sankey":  # every node has its own colour
+        try:
+            return list(parse_sankey(state).nodes)
+        except SankeyError:
+            return []
     return [series.name for series in data.series]
 
 
@@ -407,7 +414,8 @@ def _focus_menu(state: ChartState, data: ChartData, locale: str) -> MenuItem:
                 + f"ChangeChart?focus=series&index={index}&on={'false' if selected else 'true'}",
             )
         )
-    if len(data.categories) <= 12:
+    # the categories of a Sankey chart are its nodes again, listed above as series
+    if len(data.categories) <= 12 and state.kind != "sankey":
         for index, name in enumerate(data.categories):
             selected = focus is not None and index in focus.categories
             entries.append(

@@ -2294,6 +2294,14 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "The chart data cannot be exported: {detail}",
         "de": "Die Diagrammdaten lassen sich nicht exportieren: {detail}",
     },
+    "menu_flow_values_show": {
+        "en": "Show flow values",
+        "de": "Werte an den Flüssen zeigen",
+    },
+    "menu_flow_values_hide": {
+        "en": "Hide flow values",
+        "de": "Werte an den Flüssen ausblenden",
+    },
     "menu_patterns_show": {
         "en": "Show patterns",
         "de": "Muster zeigen",
@@ -2617,6 +2625,10 @@ MESSAGES: dict[str, dict[str, str]] = {
     "panel_markers": {
         "en": "Markers",
         "de": "Datenpunkte",
+    },
+    "panel_flow_values": {
+        "en": "Flow values",
+        "de": "Werte an den Flüssen",
     },
     "panel_patterns": {
         "en": "Patterns",

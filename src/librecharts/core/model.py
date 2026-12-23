@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal, get_args
 
-SCHEMA_VERSION = 27
+SCHEMA_VERSION = 28
 MAX_REGIONS = 100  # of one scatter chart
 
 ChartKind = Literal[
@@ -76,6 +76,7 @@ class Format:
     axis_scale: AxisScale = "linear"
     axis_title: str = ""
     category_axis_title: str = ""
+    flow_values: bool = True  # the value of each flow on its ribbon (Sankey)
 
     def __post_init__(self) -> None:
         if self.series_names not in get_args(SeriesNames):
@@ -88,6 +89,8 @@ class Format:
             raise ValueError("the font size must be None or between 4 and 72 points")
         if not isinstance(self.markers, bool):  # pyright: ignore
             raise ValueError("markers must be true or false")
+        if not isinstance(self.flow_values, bool):  # pyright: ignore
+            raise ValueError("flow_values must be true or false")
         if not isinstance(self.patterns, bool):  # pyright: ignore
             raise ValueError("patterns must be true or false")
         if not isinstance(self.axis, bool):  # pyright: ignore

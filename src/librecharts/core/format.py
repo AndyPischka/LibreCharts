@@ -114,6 +114,8 @@ def supports(state: ChartState, option: str) -> bool:
         return state.kind == "line" or (state.kind == "column" and bool(state.lines))
     if option == "patterns":  # every chart fills or draws series in colours
         return True
+    if option == "flow_values":
+        return state.kind == "sankey"
     if option == "number_format":  # a Gantt chart shows dates, no numbers
         return state.kind != "gantt"
     if option == "font_size":  # every chart draws text; source and notes included
@@ -156,7 +158,7 @@ def changed(current: Format, query: str) -> Format:
     if len(args) != 1:
         raise ValueError(f"expected exactly one format option, got {sorted(args)}")
     key, value = next(iter(args.items()))
-    if key in ("axis", "gridlines", "markers", "patterns"):
+    if key in ("axis", "gridlines", "markers", "patterns", "flow_values"):
         flag = {"true": True, "false": False}.get(value)
         if flag is None:
             raise ValueError(f"{key} must be true or false, not {value!r}")
@@ -270,6 +272,13 @@ def format_options(state: ChartState) -> tuple[Switch, ...]:
             Switch(
                 "menu_markers_hide" if state.format.markers else "menu_markers_show",
                 f"ChangeFormat?markers={'false' if state.format.markers else 'true'}",
+            )
+        )
+    if supports(state, "flow_values"):
+        switches.append(
+            Switch(
+                "menu_flow_values_hide" if state.format.flow_values else "menu_flow_values_show",
+                f"ChangeFormat?flow_values={'false' if state.format.flow_values else 'true'}",
             )
         )
     switches.append(
