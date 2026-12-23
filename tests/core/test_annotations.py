@@ -21,6 +21,7 @@ from librecharts.core.datasheet import (
     Series,
     sample_mekko_state,
     sample_pie_state,
+    sample_sankey_state,
     sample_scatter_state,
 )
 from librecharts.core.model import Annotation
@@ -321,3 +322,16 @@ def test_from_query_parses_gaps_brackets_and_series_ends() -> None:
         "difference", 0, 0, series=1, series_end=2
     )
     assert from_query("kind=group_bracket&start=0&end=2") == Annotation("group_bracket", 0, 2)
+
+
+def test_a_sankey_chart_measures_its_node_totals() -> None:
+    state = sample_sankey_state()
+    view = measured(state)
+    assert view.categories == ("Coal", "Electricity", "Industry", "Households", "Losses")
+    assert view.series == (Series("Total", (30.0, 30.0, 20.0, 10.0, 30.0)),)
+    arrow = Annotation("difference", 0, 2)
+    assert drawable(arrow, view, "sankey")
+    assert label(arrow, view) == "-33.3%"
+    assert label(Annotation("difference", 0, 2, label="absolute"), view) == "-10"
+    assert not drawable(Annotation("cagr", 0, 1), view, "sankey")
+    assert not drawable(Annotation("difference", 0, 99), view, "sankey")

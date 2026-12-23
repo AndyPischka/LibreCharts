@@ -19,7 +19,7 @@ from librecharts.core.gantt import parse_gantt, to_date
 from librecharts.core.layout.common import format_value
 from librecharts.core.messages import text
 from librecharts.core.model import Annotation, ChartState, Format
-from librecharts.core.picking import supports
+from librecharts.core.picking import supports, supports_style
 from librecharts.core.scatter import parse_scatter
 from librecharts.core.timescale import format_date
 
@@ -108,10 +108,11 @@ def chart_menu(
         items.append(_command("menu_remove_same_scale", "RemoveSameScale", locale))
     add_items: list[MenuItem] = []
     if supports(state, "difference"):
-        add_items += [
-            _command("menu_add_difference", "PickAnnotation?kind=difference", locale),
-            _command("menu_add_level", "PickAnnotation?kind=difference&style=level", locale),
-        ]
+        add_items.append(_command("menu_add_difference", "PickAnnotation?kind=difference", locale))
+        if supports_style(state, "difference", "level"):
+            add_items.append(
+                _command("menu_add_level", "PickAnnotation?kind=difference&style=level", locale)
+            )
         if supports(state, "cagr"):
             add_items.append(_command("menu_add_cagr", "PickAnnotation?kind=cagr", locale))
     if supports(state, "category_gap"):
@@ -143,7 +144,13 @@ def chart_menu(
         items += [
             MenuItem(
                 annotation_title(annotation, data, locale, state.format, dates=dates),
-                children=_actions(index, annotation, locale, dates=dates),
+                children=_actions(
+                    index,
+                    annotation,
+                    locale,
+                    dates=dates,
+                    level=supports_style(state, "difference", "level"),
+                ),
             )
             for index, annotation in shown
         ]
@@ -573,8 +580,14 @@ def annotation_title(
 
 
 def _actions(
-    index: int, annotation: Annotation, locale: str, *, dates: bool = False
+    index: int,
+    annotation: Annotation,
+    locale: str,
+    *,
+    dates: bool = False,
+    level: bool = True,
 ) -> tuple[MenuItem, ...]:
+    """The actions of one listed annotation; ``level`` offers the bracket/level style toggle."""
     change = f"ChangeAnnotation?index={index}&"
     actions: list[MenuItem] = []
     if annotation.kind == "axis_break":
@@ -589,9 +602,10 @@ def _actions(
             actions.append(_command("menu_show_absolute", change + "label=absolute", locale))
         else:
             actions.append(_command("menu_show_percent", change + "label=percent", locale))
-        if annotation.style == "bracket":
-            actions.append(_command("menu_as_level", change + "style=level", locale))
-        else:
-            actions.append(_command("menu_as_bracket", change + "style=bracket", locale))
+        if level:
+            if annotation.style == "bracket":
+                actions.append(_command("menu_as_level", change + "style=level", locale))
+            else:
+                actions.append(_command("menu_as_bracket", change + "style=bracket", locale))
     actions.append(_command("menu_remove", f"RemoveAnnotation?index={index}", locale))
     return tuple(actions)

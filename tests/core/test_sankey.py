@@ -6,9 +6,18 @@ from collections.abc import Sequence
 
 import pytest
 
-from librecharts.core.datasheet import Cell, state_from_table
+from librecharts.core.datasheet import Cell, ChartData, Series, state_from_table
 from librecharts.core.model import ChartState
-from librecharts.core.sankey import MAX_FLOWS, MAX_NODES, Flow, SankeyError, _cell, parse
+from librecharts.core.sankey import (
+    MAX_FLOWS,
+    MAX_NODES,
+    Flow,
+    SankeyError,
+    _cell,
+    measured_view,
+    parse,
+    totals,
+)
 
 VALID = [
     ["Source \\ Target", "Coal", "Electricity", "Industry", "Households", "Losses"],
@@ -180,3 +189,16 @@ def test_cell_addresses() -> None:
     assert _cell(1, 2) == "C2"
     assert _cell(0, 26) == "AA1"
     assert _cell(27, 27) == "AB28"
+
+
+def test_totals_are_the_larger_of_flowing_in_and_out() -> None:
+    data = parse(_state(VALID))
+    assert totals(data) == (30.0, 30.0, 20.0, 10.0, 30.0)
+
+
+def test_the_measured_view_is_one_series_of_node_totals() -> None:
+    data = parse(_state(VALID))
+    assert measured_view(data) == ChartData(
+        ("Coal", "Electricity", "Industry", "Households", "Losses"),
+        (Series("Total", (30.0, 30.0, 20.0, 10.0, 30.0)),),
+    )

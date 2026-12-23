@@ -125,7 +125,7 @@ def _layout(
     if state.kind == "matrix":
         return layout_matrix(parse_matrix(state), width, height, state.format)
     if state.kind == "sankey":
-        return layout_sankey(parse_sankey(state), width, height, state.format)
+        return layout_sankey(parse_sankey(state), width, height, state.format, state.annotations)
     if state.kind == "bullet":
         return layout_bullet(parse_bullet(state), width, height, state.format)
     if state.kind == "boxplot":

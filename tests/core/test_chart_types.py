@@ -225,6 +225,7 @@ def test_a_scatter_chart_takes_arrows_and_value_lines() -> None:
     assert notes.SUPPORTED["scatter"] == {"difference", "cagr", "value_line"}
     assert notes.SUPPORTED["pie"] == {"difference", "cagr"}
     assert notes.SUPPORTED["mekko"] == {"difference", "cagr"}
+    assert notes.SUPPORTED["sankey"] == {"difference"}
     assert "butterfly" not in notes.SUPPORTED
 
 

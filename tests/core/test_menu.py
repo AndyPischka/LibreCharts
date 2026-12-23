@@ -6,6 +6,7 @@ from librecharts.core.datasheet import (
     sample_gantt_state,
     sample_mekko_state,
     sample_pie_state,
+    sample_sankey_state,
     sample_state,
     sample_waterfall_state,
     state_from_table,
@@ -453,6 +454,20 @@ def test_annotations_are_listed_with_their_actions_and_remove_all() -> None:
         PROTOCOL + "RemoveAnnotation?index=6",
     ]
     assert items[-1].command == PROTOCOL + "RemoveAnnotations"
+
+
+def test_a_sankey_menu_offers_difference_arrows_but_no_level() -> None:
+    state = replace(sample_sankey_state(), annotations=(Annotation("difference", 0, 2),))
+    items = chart_menu(state, "en-US").children
+    offered = [item.command for item in items if item.command]
+    assert PROTOCOL + "PickAnnotation?kind=difference" in offered
+    assert PROTOCOL + "PickAnnotation?kind=difference&style=level" not in offered
+    listed = [item for item in items if item.title == "Difference Coal → Industry"]
+    assert len(listed) == 1
+    assert commands(listed[0]) == [
+        PROTOCOL + "ChangeAnnotation?index=0&label=absolute",
+        PROTOCOL + "RemoveAnnotation?index=0",
+    ]  # no style toggle: a Sankey draws every difference as a bracket (ADR 0052)
 
 
 def test_hidden_annotations_are_not_listed_but_keep_their_index() -> None:

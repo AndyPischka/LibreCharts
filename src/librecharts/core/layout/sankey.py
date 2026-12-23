@@ -10,6 +10,10 @@ nodes so a resize keeps their order (ADR 0007).
 Labels use the calibrated metrics of ``core/hit.py`` at the chart's font size: side bands beside
 the first and last layer, middle labels above their node without a background box (the label
 spike showed boxes cut into ribbons and rotated labels wrap in the narrow bars).
+
+Difference annotations (ADR 0052) measure the node totals and run as bracket arrows in lanes
+*below* the plot, anchored at the node bottoms: lanes above would cross the middle-layer labels,
+and below the nodes only translucent ribbons are crossed.
 """
 
 from __future__ import annotations
@@ -18,10 +22,19 @@ import itertools
 from bisect import bisect_right, insort
 from dataclasses import dataclass
 
-from librecharts.core.layout.common import format_value
-from librecharts.core.model import Format
+from librecharts.core import annotations as notes
+from librecharts.core.layout.column import LANE_HEIGHT, LANE_LINE_GAP
+from librecharts.core.layout.common import LABEL_HEIGHT, bracket, format_value
+from librecharts.core.model import Annotation, Format
 from librecharts.core.primitives import Polygon, Primitive, Rect, Text
-from librecharts.core.sankey import MAX_FLOWS, MAX_NODES, SankeyData, SankeyError
+from librecharts.core.sankey import (
+    MAX_FLOWS,
+    MAX_NODES,
+    SankeyData,
+    SankeyError,
+    measured_view,
+    totals,
+)
 
 NODE_WIDTH = 500.0  # 5 mm wide node bars
 NODE_PADDING = 500.0  # least vertical gap between two nodes of one layer
@@ -88,18 +101,6 @@ def _layers(nodes: list[Node], links: list[Link]) -> None:
         raise SankeyError("sankey_cycle")
     for node in order:
         nodes[node].layer = 0 if not preds[node] else 1 + max(nodes[p].layer for p in preds[node])
-
-
-def _values(nodes: list[Node], links: list[Link]) -> None:
-    """The node total: the larger of its flowing in and out."""
-    index = {node.name: node.index for node in nodes}
-    flowing_in = [0.0] * len(nodes)
-    flowing_out = [0.0] * len(nodes)
-    for link in links:
-        flowing_out[index[link.source]] += link.value
-        flowing_in[index[link.target]] += link.value
-    for node in nodes:
-        node.value = max(flowing_in[node.index], flowing_out[node.index])
 
 
 def _by_layer(nodes: list[Node]) -> list[list[Node]]:
@@ -297,9 +298,16 @@ def _ribbons(
 
 
 def layout_sankey(
-    data: SankeyData, width: float, height: float, fmt: Format
+    data: SankeyData,
+    width: float,
+    height: float,
+    fmt: Format,
+    annotations: tuple[Annotation, ...] = (),
 ) -> tuple[Primitive, ...]:
     """Lay the parsed flows out into ``width`` x ``height`` (1/100 mm) and return the primitives.
+
+    Difference annotations measure the node totals and run as bracket arrows in lanes below the
+    plot, one lane per arrow, the first one closest to the plot; the lanes shrink the plot.
 
     Raises :class:`SankeyError` with ``sankey_too_small`` when the size leaves no room for the
     nodes or the node names; the parser has already refused malformed data.
@@ -312,14 +320,19 @@ def layout_sankey(
     nodes = [Node(name, index) for index, name in enumerate(data.nodes)]
     if len(nodes) > MAX_NODES or len(data.flows) > MAX_FLOWS:
         raise SankeyError("sankey_too_many")
+    for node, total in zip(nodes, totals(data), strict=True):
+        node.value = total
     links = [Link(data.nodes[f.source], data.nodes[f.target], f.value) for f in data.flows]
     _layers(nodes, links)
-    _values(nodes, links)
     all_nodes = list(nodes)
     chains = _chains(all_nodes, links)
     layers = _order(all_nodes, links, chains)
     shown = [node for layer in layers for node in layer if not node.lane]
     last_layer = len(layers) - 1
+    view = measured_view(data)
+    bracket_arrows, level_arrows = notes.arrows(annotations, view, "sankey")
+    arrows = bracket_arrows + level_arrows  # a Sankey draws every difference as a bracket
+    lanes = len(arrows) * LANE_HEIGHT
 
     def label(node: Node) -> str:
         return f"{node.name} {format_value(node.value, fmt)}"
@@ -336,7 +349,7 @@ def layout_sankey(
         plot_left,
         top_band,
         plot_width,
-        height - top_band - MARGIN,
+        height - top_band - MARGIN - lanes,
         node_padding,
     )
     ribbons = _ribbons(layers, links, chains, scale)
@@ -387,4 +400,45 @@ def layout_sankey(
                     "category",
                 )
             )
+    by_index = {node.index: node for node in shown}
+    plot_bottom = height - MARGIN - lanes
+    for lane, arrow in enumerate(arrows):
+        start, end = by_index[arrow.start], by_index[arrow.end]
+        line_y = plot_bottom + LABEL_HEIGHT + LANE_LINE_GAP + lane * LANE_HEIGHT
+        primitives.extend(
+            bracket(
+                (start.x + NODE_WIDTH / 2, start.y + start.height + LABEL_GAP),
+                (end.x + NODE_WIDTH / 2, end.y + end.height + LABEL_GAP),
+                line_y,
+                notes.label(arrow, view),
+            )
+        )
     return tuple(primitives)
+
+
+def sankey_at(
+    data: SankeyData,
+    width: float,
+    height: float,
+    annotations: tuple[Annotation, ...],
+    x: float,
+    y: float,
+    fmt: Format,
+) -> tuple[int, int | None] | None:
+    """The node at chart point (x, y) as a pick target (its index, no series), or ``None``.
+
+    Only the node bars are targets: a click on a ribbon or a label hits nothing, so an arrow
+    always connects two node totals. A chart too small to lay out has no targets.
+    """
+    try:
+        primitives = layout_sankey(data, width, height, fmt, annotations)
+    except SankeyError:
+        return None
+    for primitive in primitives:
+        if (
+            isinstance(primitive, Rect)
+            and primitive.x <= x <= primitive.x + primitive.width
+            and primitive.y <= y <= primitive.y + primitive.height
+        ):
+            return primitive.series, None
+    return None

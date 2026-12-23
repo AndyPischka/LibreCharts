@@ -25,6 +25,8 @@ from librecharts.core.model import (
     ValueLineMode,
 )
 from librecharts.core.percent import shares
+from librecharts.core.sankey import measured_view
+from librecharts.core.sankey import parse as parse_sankey
 from librecharts.core.scatter import levels as scatter_levels
 from librecharts.core.scatter import parse_scatter
 from librecharts.core.waterfall import levels, parse_waterfall
@@ -50,6 +52,7 @@ SUPPORTED: dict[ChartKind, frozenset[str]] = {
     "area": frozenset({"value_line"}),
     "scatter": frozenset({"difference", "cagr", "value_line"}),
     "gantt": frozenset({"value_line"}),  # date lines
+    "sankey": frozenset({"difference"}),  # brackets between the node totals (ADR 0052)
 }
 
 
@@ -61,8 +64,10 @@ def measured(state: ChartState) -> ChartData:
     difference reads as percentage points); for a pie chart the segments' shares of their pie in
     percent, so a difference reads as percentage points; for a scatter chart one y value per
     point; for a candlestick chart the close values; for a Gantt chart one row per
-    category and its start serial number.
+    category and its start serial number; for a Sankey chart the node totals (ADR 0052).
     """
+    if state.kind == "sankey":
+        return measured_view(parse_sankey(state))
     if state.kind == "waterfall":
         return levels(parse_waterfall(state))
     if state.kind == "mekko":

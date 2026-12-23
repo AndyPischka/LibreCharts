@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from librecharts.core.datasheet import ChartData, Series
 from librecharts.core.messages import text
 from librecharts.core.model import ChartState
 
@@ -179,3 +180,22 @@ def parse(state: ChartState) -> SankeyData:
     if cycle is not None:
         raise SankeyError("sankey_cycle", " -> ".join(nodes[i] for i in cycle))
     return SankeyData(nodes, tuple(flows))
+
+
+def totals(data: SankeyData) -> tuple[float, ...]:
+    """The node totals: per node the larger of its flowing in and out (ADR 0052)."""
+    flowing_in = [0.0] * len(data.nodes)
+    flowing_out = [0.0] * len(data.nodes)
+    for flow in data.flows:
+        flowing_out[flow.source] += flow.value
+        flowing_in[flow.target] += flow.value
+    return tuple(max(in_, out) for in_, out in zip(flowing_in, flowing_out, strict=True))
+
+
+def measured_view(data: SankeyData) -> ChartData:
+    """The node totals as a :class:`ChartData`: what the annotations of a Sankey chart measure.
+
+    The node names are the categories and one series holds the totals, so an annotation picked
+    on two nodes (series ``None``) reads their totals like a column total (ADR 0052).
+    """
+    return ChartData(data.nodes, (Series("Total", totals(data)),))

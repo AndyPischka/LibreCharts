@@ -22,10 +22,12 @@ from librecharts.core.layout.column import column_at
 from librecharts.core.layout.line import line_at
 from librecharts.core.layout.mekko import mekko_at
 from librecharts.core.layout.pie import pie_at
+from librecharts.core.layout.sankey import sankey_at
 from librecharts.core.layout.scatter import scatter_at
 from librecharts.core.layout.waterfall import step_at
 from librecharts.core.mekko import display as display_mekko
 from librecharts.core.model import Annotation, AnnotationKind, ArrowStyle, ChartState
+from librecharts.core.sankey import parse as parse_sankey
 from librecharts.core.scatter import parse_scatter
 from librecharts.core.waterfall import parse_waterfall
 
@@ -127,6 +129,8 @@ def target_at(state: ChartState, width: float, height: float, x: float, y: float
             state.format,
             state.trends,
         )
+    if state.kind == "sankey":
+        return sankey_at(parse_sankey(state), width, height, state.annotations, x, y, state.format)
     return None
 
 
@@ -242,3 +246,14 @@ def supports(state: ChartState, kind: AnnotationKind) -> bool:
     if state.candlestick and kind == "axis_break":  # its axis starts near the lowest value
         return False
     return kind in notes.SUPPORTED.get(state.kind, frozenset())
+
+
+def supports_style(state: ChartState, kind: AnnotationKind, style: ArrowStyle) -> bool:
+    """Whether an annotation of ``kind`` and ``style`` is offered on ``state``.
+
+    A Sankey chart draws every difference as a bracket between node totals; a level arrow needs
+    stacked series side by side, which a Sankey matrix does not have (ADR 0052).
+    """
+    if style == "level" and state.kind == "sankey":
+        return False
+    return supports(state, kind)

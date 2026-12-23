@@ -10,6 +10,7 @@ from librecharts.core.datasheet import (
     sample_candlestick_state,
     sample_gantt_state,
     sample_mekko_state,
+    sample_sankey_state,
     sample_scatter_state,
     sample_state,
     sample_waterfall_state,
@@ -279,6 +280,19 @@ def test_only_annotations_the_chart_supports_are_enabled() -> None:
     area = enabled(_series_table("area"))
     assert area["Add value line..."]
     assert not area["Add difference arrow"]
+    sankey = enabled(sample_sankey_state())
+    assert sankey["Add difference arrow"]
+    assert not sankey["Add level difference"]  # no stacked series (ADR 0052)
+    assert not sankey["Add CAGR arrow"]
+
+
+def test_a_sankey_arrow_is_listed_with_its_node_names() -> None:
+    state = replace(sample_sankey_state(), annotations=(Annotation("difference", 0, 2),))
+    listed = entries(content(state, True, "en-US"))
+    assert [e.title for e in listed] == ["Difference Coal → Industry"]
+    assert [a.command.removeprefix(PROTOCOL) for a in listed[0].actions] == [
+        "RemoveAnnotation?index=0"
+    ]
 
 
 def test_a_linked_chart_shows_its_source_and_cannot_import() -> None:

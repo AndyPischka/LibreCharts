@@ -4,14 +4,24 @@ import pytest
 
 from librecharts.core.datasheet import (
     sample_mekko_state,
+    sample_sankey_state,
     sample_state,
     sample_waterfall_state,
     state_from_table,
 )
+from librecharts.core.layout.chart import layout_chart
 from librecharts.core.layout.column import LANE_HEIGHT
 from librecharts.core.messages import MESSAGES
 from librecharts.core.model import Annotation
-from librecharts.core.picking import PickSession, annotation_kind, placed, supports, target_at
+from librecharts.core.picking import (
+    PickSession,
+    annotation_kind,
+    placed,
+    supports,
+    supports_style,
+    target_at,
+)
+from librecharts.core.primitives import Rect
 
 STACKED = sample_state()  # three categories, three series
 CLUSTERED = replace(STACKED, grouping="clustered")
@@ -271,3 +281,26 @@ def test_floating_bars_pick_the_series_of_the_clicked_bar() -> None:
     # width 3000, two categories: slots of 1500, columns of 1050 from x=225, bars 525 wide
     assert target_at(state, 3000, 8000, 300, 4000) == (0, 0)
     assert target_at(state, 3000, 8000, 800, 4000) == (0, 1)
+
+
+def test_sankey_nodes_are_the_pick_targets() -> None:
+    state = sample_sankey_state()
+    primitives = layout_chart(state, 20000, 12000)
+    rects = [p for p in primitives if isinstance(p, Rect)]
+    assert len(rects) == 5  # one bar per node
+    for rect in rects:
+        x, y = rect.x + rect.width / 2, rect.y + rect.height / 2
+        assert target_at(state, 20000, 12000, x, y) == (rect.series, None)
+    assert target_at(state, 20000, 12000, 10, 10) is None  # beside the first layer's labels
+
+
+def test_a_sankey_session_builds_an_arrow_between_node_totals() -> None:
+    state = sample_sankey_state()
+    assert supports(state, "difference")
+    assert not supports(state, "cagr")
+    assert supports_style(state, "difference", "bracket")
+    assert not supports_style(state, "difference", "level")  # no stacked series (ADR 0052)
+    session = PickSession("difference")
+    assert session.add((0, None)) is None
+    assert session.add((0, None)) is None  # re-picking the start node is ignored
+    assert session.add((4, None)) == Annotation("difference", 0, 4)

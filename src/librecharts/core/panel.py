@@ -35,8 +35,8 @@ from librecharts.core.menu import (
     series_names,
 )
 from librecharts.core.messages import text
-from librecharts.core.model import ChartState
-from librecharts.core.picking import supports
+from librecharts.core.model import ArrowStyle, ChartState
+from librecharts.core.picking import supports_style
 
 LOCAL = "panel:"  # commands the panel carries out itself
 # the sections a new user sees closed
@@ -678,8 +678,9 @@ def _annotations(state: ChartState, locale: str, section: _Section) -> Section:
     data = notes.measured(state)
     gantt = state.kind == "gantt"
 
-    def add(key: str, command: str, icon: str, kind: str) -> Button:
-        return _button(key, command, icon, locale, supports(state, kind))  # pyright: ignore[reportArgumentType]
+    def add(key: str, command: str, icon: str, kind: str, style: ArrowStyle = "bracket") -> Button:
+        enabled = supports_style(state, kind, style)  # pyright: ignore[reportArgumentType]
+        return _button(key, command, icon, locale, enabled)
 
     buttons = [
         add("menu_add_difference", "PickAnnotation?kind=difference", "difference", "difference"),
@@ -688,6 +689,7 @@ def _annotations(state: ChartState, locale: str, section: _Section) -> Section:
             "PickAnnotation?kind=difference&style=level",
             "level",
             "difference",
+            "level",
         ),
         add("menu_add_cagr", "PickAnnotation?kind=cagr", "cagr", "cagr"),
         add("menu_add_gap", "PickAnnotation?kind=gap", "gap", "category_gap"),
