@@ -1,6 +1,7 @@
 # Finding: Sankey spike (M31, topic 1)
 
-- Status: spike done on branch `spike/sankey`, gate **passed**, recommendation: **go** (with conditions)
+- Status: spike reviewed and corrected on branch `spike/sankey`; recommendation: **go** (with conditions).
+  Gate **partly met**: layout and resize are shown, legibility with the real renderer is not
 - Prototype: `spikes/sankey/` (layout, SVG renderer for the visual check, pytest module); not extension code
 - Plan: [research-flow-hierarchy-motion.md](research-flow-hierarchy-motion.md), topic 1
 
@@ -9,68 +10,108 @@
 Flows as `Link(source, target, value)`; the nodes derive from the links in order of first
 appearance. `parse_matrix` derives the links from a **square matrix** (row header = source, column
 header = target), which fits the Calc data sheet without a second sheet: empty and zero cells
-carry no flow, the diagonal is skipped, negative cells are refused. Open for the milestone plan:
-where the matrix lives in the data sheet and how duplicate or missing headers behave.
+carry no flow, negative cells are refused.
+
+Open for the milestone plan: where the matrix lives in the data sheet, and its validation.
+`parse_matrix` still accepts duplicate headers (they become parallel links), empty names and rows
+without a matching column, and it drops values on the diagonal silently. All four should be refused
+with a clear message.
 
 ## Algorithm
 
-- **Cycle breaking:** deterministic DFS back-edge reversal. Limitation: a reversed link is drawn
-  in its reversed direction, which misrepresents that flow. A real implementation should refuse
-  cyclic data or draw backward ribbons.
+- **Refused data:** cycles (the message names the nodes of one cycle), self links, negative and
+  non-finite values. An earlier version reversed one link of a cycle; that misstated not only its
+  direction but also the totals of its nodes (A → B → C → A with 5 each showed "A 10").
 - **Layering:** longest path; every link runs to a strictly higher layer.
-- **Ordering:** value-weighted barycentre, 6 down/up sweeps, keeping the sweep with the fewest
-  crossings (counted between adjacent layers; links that skip a layer are not counted). Ties
-  break by node index, so the layout is deterministic.
-- **Placement:** one global scale (minimum over the layers) so ribbon thicknesses stay comparable
-  across layers; node height = max(value · scale, minimum height, ribbon stacks); layers are
-  centred vertically. Clamping can overflow a layer; the scale then shrinks and is retried
-  (max 10 iterations).
-- **Ribbons:** cubic bezier bands with horizontal controls, 8 samples per side (fixed count, so
-  the primitive structure is independent of size), stacked at each node in the vertical order of
-  the nodes on the other side.
-- **Limits:** 50 nodes / 200 links / a minimum plot width; beyond that a "too complex" error.
+- **Lanes:** a link that skips layers gets an invisible node in every layer it passes. Its ribbon
+  runs between the visible nodes and never behind them, and it counts in the ordering.
+- **Ordering:** value-weighted barycentre, 6 down/up sweeps, keeping the ordering with the fewest
+  crossings. Ties break by node index, so the layout is deterministic.
+- **Placement:** one global scale so ribbon thicknesses stay comparable across layers: the largest
+  at which every layer fits, minimum heights and gaps included (bisection). If the minimum heights
+  alone do not fit, the layout refuses the size. Layers are centred vertically.
+- **Ribbons:** cubic bezier bands with horizontal controls, 8 samples per side and layer step,
+  stacked at each node by the rank of the nodes they run to. The rank, unlike the position used
+  before, does not depend on the size.
+
+## Limits
+
+- 50 nodes, 200 links, a minimum plot width, and the height: at 12 cm at most **19 nodes per layer**
+  fit. The gate example needs about 2 cm. These errors depend on the size, like "chart area too
+  small" in the other layouts.
+- Lanes need height too. In random graphs of 50 nodes in five layers at 24 × 12 cm, 80 adjacent links
+  plus 20 that skip layers always fitted, plus 40 fitted in 16 of 20 graphs, plus 80 never.
+- Flows below the minimum thickness (0.3 mm) are drawn at it, so very unequal values are not
+  proportional: 1 and 100 next to 1,000,000 look the same. The ADR must accept or mark this.
+- The ordering is a heuristic: 33 crossings where 16 were possible, summed over 51 small random
+  graphs without skipping links. Swapping neighbours after the sweeps would be a cheap improvement.
+- The order of the rows matters: shuffling the gate example gave another node order in 36 of 50
+  cases. Deterministic, but the ADR should say whether that is wanted.
 
 ## Primitive types
 
-Only the **existing** primitives suffice: `Rect` for nodes, `Polygon` for ribbons, `Text` for
-labels, and `Rect` with `BACKGROUND` as a box behind middle-layer labels that would otherwise
-sit on ribbons. No new primitive type is needed. Open: the colour concept (the prototype colours
-by source node), part tagging and hit-testing for double-click editing (ADR 0048), annotations.
+`Rect` for nodes, `Polygon` for ribbons, `Text` for labels, and `Rect` with `BACKGROUND` behind
+middle-layer labels. No new primitive type is needed, but **`Polygon` must be extended**:
+
+- **Transparency:** `lo/render.py` fills polygons opaquely (only `Bubble` is translucent), so
+  crossing ribbons would hide each other. The spike's SVG draws them at 45 % opacity.
+- **Double-click editing (ADR 0048):** `Polygon` has no `part` field and `tagged()` skips it.
+
+Open: the colour concept (the prototype colours by source node) and annotations.
 
 ## Performance (measured on the dev machine, Windows)
 
 | Case | Layout time |
 |---|---|
-| Gate example, 24 × 12 cm | 1.3 ms |
-| Gate example, 16 × 9 cm | 2.0 ms |
-| 50 nodes / 120 links | 15.7 ms |
-| 50 nodes / 200 links (maximum) | 35.5 ms |
+| Gate example, 24 × 12 cm and 16 × 9 cm | 1.5 ms |
+| Gate example with two links that skip layers | 2-4 ms |
+| 50 nodes / 120 links, five layers | 10 ms |
+| 50 nodes / 200 links (maximum), five layers | 15 ms |
+| 50 layers / 193 links, many skipping (artificial extreme, 60 cm high) | 340 ms |
 
-Interactive resizing is uncritical. The crossing count is quadratic in the links per layer pair;
-the limits above keep it bounded.
+This is the **layout only**. Drawing was not measured: the maximum is 330 shapes, against 40 in the
+gate example. The earlier numbers for 50 nodes are withdrawn: the graph of the performance test did
+not fit into the chart, which went unnoticed.
 
 ## Resize and undo behaviour
 
-The layout is a pure function of the links and the size. Tests assert the same primitive
-structure and the same node order at different sizes: a resize re-lays out without reordering
-(ADR 0007). Undo was not prototyped; a real chart would keep nodes and links in the chart state
-like the other kinds, one undo step per data edit. Labels are placed by an **estimated** text
-width (character count · constant), not measured text: a very long name in a middle layer can
-overflow the chart edge (documented limitation).
+The layout is a pure function of the links and the size. Tests assert, on the gate example and on
+100 random graphs, the same primitive structure, node order and ribbon order at 24 × 12 cm and
+16 × 9 cm (ADR 0007). Undo was not prototyped; a real chart would keep nodes and links in the chart
+state like the other kinds, one undo step per data edit.
+
+## Labels
+
+Values use `format_value` like the other charts. Two problems remain:
+
+- The background box of a middle-layer label cuts visibly into ribbons that pass it.
+- Widths are **estimated** (character count · constant). A long name in a middle layer can cover
+  neighbouring nodes and labels (seen with 28 characters at 16 × 9 cm) or overflow the chart edge.
+  Limit the width and shorten or wrap the name.
 
 ## Gate
 
-The 10-node/15-link example renders acceptably at slide size (24 × 12 cm and 16 × 9 cm): side
-labels in reserved bands, middle labels above their nodes on background boxes, all legible; the
-node order is identical at both sizes. **Gate passed.**
+| Requirement | Result |
+|---|---|
+| 10 nodes / 15 links laid out at slide size | met, also with two extra links that skip layers |
+| Resizes without reordering | met, nodes and ribbons |
+| Labels legible | **open**: judged on an SVG with translucent ribbons and text of about 6.8 pt; the default scheme uses 10 pt and the renderer draws opaque polygons |
 
 ## Recommendation: go, with conditions
 
-1. Refuse cyclic data or draw backward ribbons (the prototype misdraws reversed links).
-2. Decide the colour concept and replace the estimated label width with measured text metrics.
-3. Write the ADR and a full milestone plan (data sheet, state, persistence, gallery and menu,
-   parts/double-click, unit and `tests/lo` tests) before implementation, as with every milestone.
-4. Static layout only in v1; interactive node dragging stays out (open question of the plan).
+Nothing found speaks against a Sankey made of native shapes. Before the ADR is accepted:
 
-Estimate for a full implementation: **medium** — the layout risk turned out manageable; the work
-is the integration (state, persistence, UI), as with the other chart kinds.
+1. Give `Polygon` a transparency and repeat the gate through `lo/render.py`: 10 pt text, links that
+   skip layers, drawing time included.
+2. Solve the middle-layer labels (width limit, boxes cutting ribbons).
+
+For the ADR and the milestone plan:
+
+3. Decide the colour concept, cyclic data (v1: refused), the minimum thickness and the row order.
+4. Validate the matrix strictly.
+5. Write a full milestone plan (data sheet, state, persistence, gallery and menu,
+   parts/double-click, unit and `tests/lo` tests) before implementation, as with every milestone.
+6. Static layout only in v1; interactive node dragging stays out (open question of the plan).
+
+Estimate for a full implementation: **medium to high**. The layout risk is manageable, but renderer
+and labels need work besides the usual integration (state, persistence, UI).
