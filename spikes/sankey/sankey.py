@@ -35,7 +35,7 @@ MIN_NODE_HEIGHT = 120.0  # thinner nodes are clamped (documented fallback)
 MIN_RIBBON = 30.0  # thinner flows are clamped to this thickness (documented fallback)
 LABEL_HEIGHT = 320.0  # about 9 pt
 LABEL_GAP = 80.0  # between a node and its label
-TOP_BAND = 500.0  # room above the plot for the labels of the top middle-layer nodes
+TOP_BAND = 600.0  # room above the plot for a calibrated 10 pt label line (441) plus the gap
 BOTTOM_BAND = 100.0
 MARGIN = 100.0  # between a side label and the chart edge
 MIN_PLOT_WIDTH = 4000.0  # below this the side labels leave no room for the flows
@@ -382,11 +382,18 @@ def _ribbons(
     return ribbons
 
 
-def layout(links: list[Link], width: float, height: float, show_values: bool = True) -> Placed:
+def layout(
+    links: list[Link],
+    width: float,
+    height: float,
+    show_values: bool = True,
+    char_width: float = CHAR_WIDTH,
+) -> Placed:
     """Lay out the flows into ``width`` x ``height`` (1/100 mm) and return nodes, ribbons and
     the primitives. Zero-value links are dropped; negative or non-finite values, self links,
     cycles, diagrams beyond ``MAX_NODES``/``MAX_LINKS`` and sizes without room for the nodes raise
-    :class:`SankeyError`."""
+    :class:`SankeyError`. ``char_width`` is the estimated character width for the label boxes and
+    the side bands; the label spike passes the calibrated width of core/hit.py."""
     if not all(math.isfinite(link.value) for link in links):
         raise SankeyError("a flow must be a finite number")
     if any(link.value < 0 for link in links):
@@ -410,8 +417,8 @@ def layout(links: list[Link], width: float, height: float, show_values: bool = T
     def label(node: Node) -> str:
         return f"{node.name} {format_value(node.value)}" if show_values else node.name
 
-    left_band = max(len(label(node)) for node in layers[0]) * CHAR_WIDTH + LABEL_GAP + MARGIN
-    right_band = max(len(label(node)) for node in layers[-1]) * CHAR_WIDTH + LABEL_GAP + MARGIN
+    left_band = max(len(label(node)) for node in layers[0]) * char_width + LABEL_GAP + MARGIN
+    right_band = max(len(label(node)) for node in layers[-1]) * char_width + LABEL_GAP + MARGIN
     plot_left, plot_width = left_band, width - left_band - right_band
     if plot_width < MIN_PLOT_WIDTH:
         raise SankeyError("the node names leave no room for the flows")
@@ -427,7 +434,7 @@ def layout(links: list[Link], width: float, height: float, show_values: bool = T
     ]
     for node in nodes:
         text = label(node)
-        box_width = len(text) * CHAR_WIDTH
+        box_width = len(text) * char_width
         if node.layer == 0:  # beside the first layer, right-aligned, vertically centred
             primitives.append(
                 Text(

@@ -32,8 +32,8 @@ and diagnostics follow. The section order below is the reading order, not the wo
 ### 1. Sankey
 
 **Finding:** [sankey-spike-finding.md](sankey-spike-finding.md) — spike on branch `spike/sankey`,
-reviewed; gate met through the real renderer at 10 pt (label quality open), go recommended with
-conditions. ADR [0052](../adr/0052-sankey-chart.md) accepted.
+reviewed; gate met through the real renderer at 10 pt, label variant recommended (calibrated
+widths, no boxes), go recommended with conditions. ADR [0052](../adr/0052-sankey-chart.md) accepted.
 
 **Question:** can a useful flow diagram be laid out and edited with the existing primitive set?
 

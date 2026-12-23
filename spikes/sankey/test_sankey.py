@@ -13,13 +13,16 @@ import time
 
 import pytest
 
-from librecharts.core.primitives import Polygon, Rect, Text
+from librecharts.core.primitives import Polygon, Rect, Text, bounds
+from spikes.sankey.label_variants import MODES, calibrated_char_width, primitives_for
 from spikes.sankey.sankey import (
+    BOTTOM_BAND,
     MAX_LINKS,
     MAX_NODES,
     MIN_RIBBON,
     NODE_PADDING,
     NODE_WIDTH,
+    TOP_BAND,
     Link,
     Placed,
     SankeyError,
@@ -227,7 +230,7 @@ def test_the_tallest_layer_fills_the_plot() -> None:
     placed = layout(example_links(), WIDTH, HEIGHT)
     top = min(node.y for node in placed.nodes)
     bottom = max(node.y + node.height for node in placed.nodes)
-    assert (top, bottom) == (pytest.approx(500), pytest.approx(HEIGHT - 100))
+    assert (top, bottom) == (pytest.approx(TOP_BAND), pytest.approx(HEIGHT - BOTTOM_BAND))
 
 
 def test_cycles_are_refused_and_named() -> None:
@@ -295,3 +298,22 @@ def test_a_graph_at_the_limits_lays_out_fast() -> None:
     elapsed = time.perf_counter() - start
     assert len(placed.nodes) == MAX_NODES
     assert elapsed < 2.0  # generous bound for CI; the finding records the measured value
+
+
+def test_label_variants_emit_one_label_per_node() -> None:
+    placed = layout(example_links(), WIDTH, HEIGHT, char_width=calibrated_char_width())
+    for mode in MODES:
+        primitives = primitives_for(placed, mode)
+        assert sum(isinstance(p, Text) for p in primitives) == len(placed.nodes)
+        assert sum(isinstance(p, Polygon) for p in primitives) == len(placed.ribbons)
+
+
+def test_label_variant_boxes_stay_inside_the_chart() -> None:
+    placed = layout(example_links(), WIDTH, HEIGHT, char_width=calibrated_char_width())
+    for mode in MODES:
+        for primitive in primitives_for(placed, mode):
+            x, y, width, height = bounds(primitive)
+            assert x >= 0, (mode, primitive)
+            assert y >= 0, (mode, primitive)
+            assert x + width <= WIDTH + 1, (mode, primitive)
+            assert y + height <= HEIGHT + 1, (mode, primitive)

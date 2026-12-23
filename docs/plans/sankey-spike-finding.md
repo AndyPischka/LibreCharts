@@ -1,7 +1,8 @@
 # Finding: Sankey spike (M31, topic 1)
 
 - Status: spike reviewed and corrected on branch `spike/sankey`; recommendation: **go** (with conditions).
-  Gate **met for layout, resize and 10 pt legibility through the real renderer**; label quality open
+  Gate **met for layout, resize and 10 pt legibility through the real renderer**; label variant
+  recommended (calibrated widths, no boxes), contrast in dark schemes open
 - ADR: [0052](../adr/0052-sankey-chart.md) (accepted)
 - Prototype: `spikes/sankey/` (layout, SVG renderer for the visual check, pytest module); not extension code
 - Plan: [research-flow-hierarchy-motion.md](research-flow-hierarchy-motion.md), topic 1
@@ -87,15 +88,23 @@ state like the other kinds, one undo step per data edit.
 
 ## Labels
 
-Values use `format_value` like the other charts. Three problems remain:
+Values use `format_value` like the other charts. The label spike
+(`spikes/sankey/label_variants.py`, rendered through `lo/render.py` at 10 pt, PNGs in
+`spikes/sankey/out/lo_labels_*.png`) compared three variants and recommends **calibrated widths
+and no background boxes**:
 
-- The background box of a middle-layer label cuts visibly into ribbons that pass it (seen in the
-  renderer gate PNGs).
-- Widths are **estimated** (character count · constant). At the real 10 pt the boxes are too
-  narrow and names wrap onto two lines ("Coal 40" becomes two lines) — the SVG check could not
-  show this. A long name in a middle layer can also cover neighbouring nodes and labels (seen
-  with 28 characters at 16 × 9 cm) or overflow the chart edge. Measure the text or limit the
-  width and shorten or wrap the name deliberately.
+- **Calibrated widths solve the wrapping.** The metrics of `core/hit.py` (0.6 per point and
+  character, 1.25 per point line height) make every name fit on one line; the flat estimate of
+  the first spike was a quarter too narrow. The layout takes the character width as a parameter
+  (`char_width`), because the side bands grow with it.
+- **No boxes (`plain`) beats boxes (`boxed`).** Dark text on the 45 % translucent ribbons stays
+  readable, and no white patch cuts into a flow. Boxes are rejected.
+- **Rotated in-bar labels are a no-go**: the renderer wraps rotated text inside the narrow bar
+  ("El/ect/rici/ty"), and the primitive set has no switch for wrapping.
+
+Open for the milestone plan: the contrast of plain labels over ribbons in dark colour schemes
+(the renderer picks the text colour from the scheme, not from the ribbon below), and measured
+text widths should the estimate ever prove too rough.
 
 ## Gate
 
@@ -103,7 +112,7 @@ Values use `format_value` like the other charts. Three problems remain:
 |---|---|
 | 10 nodes / 15 links laid out at slide size | met, also with two extra links that skip layers |
 | Resizes without reordering | met, nodes and ribbons |
-| Labels legible | **met at 10 pt through `lo/render.py`**: all labels readable, ribbons translucent, crossings visible; names wrap onto two lines and middle-layer boxes cut into ribbons (see Labels) |
+| Labels legible | **met at 10 pt through `lo/render.py`**: all labels readable, ribbons translucent, crossings visible; with the calibrated widths and no boxes of the label spike (see Labels) |
 
 ## Recommendation: go, with conditions
 
@@ -112,8 +121,9 @@ Nothing found speaks against a Sankey made of native shapes. Before the mileston
 1. **Done** (branch `feat/polygon-transparency`, gate module `tests/lo/test_sankey_gate.py`):
    `Polygon` has a transparency and a part field, and the gate was repeated through `lo/render.py`
    at 10 pt with skip links; drawing times above.
-2. Solve the labels: measured widths or a deliberate width limit so names do not wrap
-   accidentally, and no background boxes cutting into ribbons.
+2. **Spiked, recommended** (see Labels): calibrated widths (the `core/hit.py` metrics) and middle
+   labels without background boxes. Implement in the milestone plan and check the contrast in
+   dark colour schemes.
 
 For the ADR and the milestone plan:
 
