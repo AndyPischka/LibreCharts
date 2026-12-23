@@ -215,13 +215,13 @@ def test_start_chapter_is_pressable_without_updating_the_agenda_first(ctx):
         assert labels[say("menu_start_chapter")] is True
         assert labels[say("menu_update_agenda")] is True
         assert say("menu_edit_agenda") in labels
-        # no chapter has a divider yet: the sidebar lists them and offers to start each here
+        # the chapters are listed, the first one without a divider is picked
         shown = [c.getModel() for c in element.getRealInterface().getControls()]
-        listed = next(m.Label for m in shown if "\n" in getattr(m, "Label", ""))
-        assert len(listed.split("\n")) == 3, listed
-        locale = ui.ui_locale(ctx)
-        first = text("agenda_placeholder", locale, number="1")
-        assert text("agenda_start_here", locale, number="1", title=first) in labels
+        listed = next(m for m in shown if len(getattr(m, "StringItemList", ())) == 3)
+        assert not listed.Dropdown
+        assert tuple(listed.SelectedItems) == (0,)
+        assert labels[say("agenda_go_to")] is False
+        assert labels[say("agenda_start_selected")] is True
 
         # like a user switching to a content slide, which the panel does not hear
         doc.getCurrentController().setCurrentPage(doc.getDrawPages().getByIndex(0))

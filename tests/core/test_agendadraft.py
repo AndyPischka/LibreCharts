@@ -1,6 +1,7 @@
 """What the agenda dialog changes before anything in the presentation does."""
 
 import itertools
+from dataclasses import replace
 
 import pytest
 
@@ -15,12 +16,15 @@ def chapter(chapter_id: str, level: int = 1, title: str = "") -> Chapter:
     return Chapter(chapter_id, title or chapter_id[0], level)
 
 
-def draft(*chapters: Chapter, current: int | None = None, **slides: object) -> Draft:
-    """``chapters`` behind a main slide at page 1, with dividers ``a=3`` at page 3."""
+def draft(*chapters: Chapter, count: int = 10, **slides: object) -> Draft:
+    """``chapters`` in a presentation of ``count`` slides with the main slide on page index 1 and
+    dividers ``a=3`` on page index 3. A chapter can start on every other slide but the first."""
     pages = {"a": A, "b": B, "c": C, "d": D}
     dividers = [Slide(page, pages[key]) for key, page in slides.items() if isinstance(page, int)]
     ordered = tuple(sorted((Slide(1, MAIN), *dividers), key=lambda s: s.index))
-    return Draft(chapters, ordered, current)
+    taken = {s.index for s in ordered}
+    starts = tuple(index + 1 for index in range(1, count) if index not in taken)
+    return Draft(chapters, ordered, starts)
 
 
 def outline(found: Draft) -> str:
@@ -84,46 +88,75 @@ def test_levels_rename_and_delete() -> None:
     assert agendadraft.delete(start, 0).removed == frozenset()  # it had no divider
 
 
-def test_a_divider_is_placed_before_the_current_slide() -> None:
-    start = draft(*LIST, current=4)
+def test_dividers_are_placed_before_any_slide() -> None:
+    start = draft(*LIST)
 
-    placed = agendadraft.place(agendadraft.place(start, A), B)
+    placed = agendadraft.place(agendadraft.place(start, C, 8), A, 3)
 
-    assert agendadraft.dividers(placed) == {A: 5, B: 6}
-    assert placed.current == 6
-    assert placed.placed == (A, B)
-    assert agendadraft.result(placed) == Edit(LIST, (), (A, B))
-    assert agendadraft.place(draft(*LIST), A) == draft(*LIST)  # no slide to start on
+    plan = agendadraft.planned(placed)
+    assert agendadraft.dividers(placed) == {A: 3, C: 9}
+    assert (plan.numbers[3], plan.numbers[8], plan.numbers[10]) == (4, 10, 12)
+    assert agendadraft.result(placed) == Edit(LIST, (), ((C, 8), (A, 3)))
+    assert agendadraft.place(start, A, 1) == start  # no chapter starts on the first slide
+    assert agendadraft.place(start, A, 2) == start  # the agenda slide
+
+
+def test_dividers_before_the_same_slide_stand_in_the_order_of_the_list() -> None:
+    start = draft(*LIST)
+
+    either = agendadraft.place(agendadraft.place(start, B, 5), A, 5)
+
+    assert agendadraft.dividers(either) == {A: 5, B: 6}
+    swapped, _ = agendadraft.move(either, 0, 1)  # the list changes, the dividers follow
+    assert agendadraft.dividers(swapped) == {B: 5, A: 6}
+
+
+def test_a_new_divider_goes_before_an_existing_one_of_a_later_chapter() -> None:
+    start = draft(*LIST, c=4)  # chapter c starts before what is now slide 6
+
+    placed = agendadraft.place(start, A, 6)
+
+    assert agendadraft.dividers(placed) == {A: 5, C: 6}
 
 
 def test_removing_and_moving_dividers_shifts_the_slides_behind() -> None:
-    start = draft(*LIST, current=6, a=2, b=4)
+    start = draft(*LIST, a=2, b=4)  # dividers are slides 3 and 5
 
     removed = agendadraft.unplace(start, A)
     assert agendadraft.dividers(removed) == {B: 4}
-    assert (removed.current, removed.removed) == (5, {A})
+    assert agendadraft.planned(removed).numbers[10] == 9
 
-    moved = agendadraft.place(start, A)
-    assert agendadraft.dividers(moved) == {B: 4, A: 6}
-    assert (moved.current, moved.removed, moved.placed) == (6, {A}, (A,))
+    moved = agendadraft.place(start, A, 8)
+    assert agendadraft.dividers(moved) == {B: 4, A: 7}
+    assert (moved.removed, moved.placed) == ({A}, ((A, 8),))
 
-    taken_back = agendadraft.unplace(agendadraft.place(draft(*LIST, current=4), C), C)
-    assert taken_back == draft(*LIST, current=4)
+    assert agendadraft.place(start, A, 4) == start  # it stands before that slide already
+    assert agendadraft.unplace(agendadraft.place(draft(*LIST), C, 4), C) == draft(*LIST)
     assert agendadraft.unplace(start, C) == start
 
 
 def test_a_divider_with_own_content_stays_as_a_slide() -> None:
-    start = draft(*LIST, current=6, a=2, b=4)
-    start = Draft(start.chapters, start.slides, start.current, own=frozenset({A}))
+    start = draft(*LIST, a=2, b=4)
+    start = replace(start, own=frozenset({A}))
 
     removed = agendadraft.unplace(start, A)
 
     assert agendadraft.dividers(removed) == {B: 5}
-    assert removed.current == 6
+    assert agendadraft.planned(removed).numbers[10] == 10
+    assert agendadraft.place(start, A, 4) == start  # no copy before the very next slide
 
     gone = agendadraft.delete(start, 0)
     assert gone.removed == {A}
     assert agendadraft.dividers(gone) == {B: 5}
+
+
+def test_without_an_agenda_the_main_slide_counts_too() -> None:
+    start = Draft(LIST, (), starts=(3, 4, 5), main=2)
+
+    placed = agendadraft.place(start, A, 3)
+
+    assert agendadraft.planned(placed).slides == (Slide(2, MAIN), Slide(3, A))
+    assert agendadraft.planned(placed).numbers == {3: 5, 4: 6, 5: 7}
 
 
 def test_dividers_in_another_order_than_the_list_are_found() -> None:
@@ -132,15 +165,17 @@ def test_dividers_in_another_order_than_the_list_are_found() -> None:
 
 
 def test_an_edit_replays_to_the_same_draft_and_survives_the_command_arguments() -> None:
-    start = draft(*LIST, current=6, a=2, b=4)
+    start = draft(*LIST, a=2, b=4)
     changed = agendadraft.delete(start, 4)
     changed = agendadraft.rename(changed, 0, "Märkte & Co = 100%")
-    changed = agendadraft.place(agendadraft.place(changed, "1" * 12), A)
+    changed = agendadraft.place(agendadraft.place(changed, "1" * 12, 9), A, 9)
 
-    edit = agendadraft.from_query(agendadraft.to_query(agendadraft.result(changed)))
+    edit = agendadraft.from_query(agendadraft.to_query(agendadraft.result(changed, show=A)))
 
-    assert edit == agendadraft.result(changed)
-    assert agendadraft.replay(start, edit, deleted=(C,)) == changed
+    assert edit == agendadraft.result(changed, show=A)
+    replayed = agendadraft.replay(start, edit, deleted=(C,))
+    assert agendadraft.planned(replayed) == agendadraft.planned(changed)
+    assert replayed.chapters == changed.chapters
 
 
 def test_replay_reads_titles_as_the_agenda_slide_would() -> None:

@@ -1429,8 +1429,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "de": "Titel:",
     },
     "agenda_place": {
-        "en": "Divider before current slide",
-        "de": "Trennfolie vor aktueller Folie",
+        "en": "Place divider",
+        "de": "Trennfolie setzen",
     },
     "agenda_remove_divider": {
         "en": "Remove divider",
@@ -1447,8 +1447,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         ),
     },
     "agenda_place_hint": {
-        "en": "To place a divider, open this dialog on the first slide of the chapter.",
-        "de": "Für eine Trennfolie den Dialog auf der ersten Folie des Kapitels öffnen.",
+        "en": "There is no slide a chapter could start on.",
+        "de": "Es gibt keine Folie, mit der ein Kapitel beginnen könnte.",
     },
     "agenda_empty_title": {
         "en": "Every chapter needs a title.",
@@ -1458,10 +1458,6 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "The agenda was not changed: the arguments of the command are invalid.",
         "de": "Die Agenda wurde nicht geändert: Die Argumente des Befehls sind ungültig.",
     },
-    "agenda_start_here": {
-        "en": "Start here: {number} {title}",
-        "de": "Hier beginnen: {number} {title}",
-    },
     "agenda_chapter_line": {
         "en": "{number}  {title} · slide {slide}",
         "de": "{number}  {title} · Folie {slide}",
@@ -1470,9 +1466,33 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "{number}  {title} · no divider",
         "de": "{number}  {title} · ohne Trennfolie",
     },
-    "agenda_place_later": {
-        "en": "Dividers can be placed once the agenda is inserted.",
-        "de": "Trennfolien lassen sich setzen, sobald die Agenda eingefügt ist.",
+    "agenda_before_label": {
+        "en": "Before:",
+        "de": "Vor:",
+    },
+    "agenda_slide_item": {
+        "en": "slide {number}: {title}",
+        "de": "Folie {number}: {title}",
+    },
+    "agenda_dblclick_hint": {
+        "en": "Double-click a chapter to apply and go to its divider.",
+        "de": "Doppelklick auf ein Kapitel übernimmt und springt zu seiner Trennfolie.",
+    },
+    "agenda_no_divider_yet": {
+        "en": "This chapter has no divider to go to.",
+        "de": "Dieses Kapitel hat noch keine Trennfolie.",
+    },
+    "panel_chapters": {
+        "en": "Chapters",
+        "de": "Kapitel",
+    },
+    "agenda_go_to": {
+        "en": "Go to divider",
+        "de": "Zur Trennfolie",
+    },
+    "agenda_start_selected": {
+        "en": "Place divider here",
+        "de": "Trennfolie hier setzen",
     },
     "agenda_title": {
         "en": "Agenda",

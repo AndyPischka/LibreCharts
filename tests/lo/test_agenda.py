@@ -457,7 +457,7 @@ def test_the_dialog_renames_reorders_and_places_dividers(ctx):
         # rename the first, swap the other two, a divider for the third before "Slide 3",
         # none for the second any more
         renamed = (first[0], 1, "Ausblick")
-        _edit(ctx, doc, [renamed, third, second], remove=(second[0],), place=(third[0],))
+        _edit(ctx, doc, [renamed, third, second], remove=(second[0],), place=((third[0], 5),))
 
         names = ["Ausblick", third[2], second[2]]
         assert _titles(doc) == tuple(names)
@@ -497,7 +497,7 @@ def test_moving_a_divider_with_own_content_leaves_the_slide_and_undo_brings_it_b
         _go(doc, "Slide 3")
         before = _outline(doc)
 
-        _edit(ctx, doc, _stored(doc), remove=(first[0],), place=(first[0],))
+        _edit(ctx, doc, _stored(doc), remove=(first[0],), place=((first[0], 5),))
 
         outline = _outline(doc)
         assert outline[4:6] == [f"divider {first[2]}", "Slide 3"]
@@ -528,13 +528,16 @@ def test_a_chapter_without_a_divider_can_start_on_any_slide(ctx):
         close(ctx, doc)
 
 
-def test_the_dialog_edits_a_draft_and_hands_over_what_changed(ctx):
-    doc = _with_two_chapters(ctx)
+def test_the_dialog_places_dividers_before_any_slide(ctx):
+    doc = _with_two_chapters(ctx)  # Slide 1, agenda, divider, 2, 3, divider, 4, 5
     try:
         controller = doc.getCurrentController()
-        _go(doc, "Slide 5")
+        _go(doc, "Slide 3")
         start = agenda.draft(doc, controller, ui.ui_locale(ctx))
-        session = agendadialog.Session(ctx, controller.getFrame(), start)
+        assert (start.starts, start.current) == ((4, 5, 7, 8), 5)
+        titles = agenda.slide_titles(doc, start.starts)
+        assert titles[8] == "Slide 5"
+        session = agendadialog.Session(ctx, controller.getFrame(), start, titles)
         try:
             control = session.dialog.getControl
             enabled = lambda name: session.dialog.getModel().getByName(name).Enabled  # noqa: E731
@@ -544,10 +547,13 @@ def test_the_dialog_edits_a_draft_and_hands_over_what_changed(ctx):
             control("title").setText("Added")
             session.textChanged(None)  # not sent for a text set by code
             session.press("to_subchapter")
+            assert control("slide").getSelectedItem().endswith("Slide 3")  # the current slide
+            control("slide").selectItemPos(3, True)  # "Slide 5"
+            session.itemStateChanged(None)
             session.press("place")
             assert [session.data.getCellData(1, row).strip() for row in range(4)][1] == "Added"
-            assert session.data.getCellData(2, 1) != "-"
             assert session.data.getCellData(0, 1) == "1.1"
+            assert session.data.getCellData(2, 1) != "-"
             assert session.dialog.getModel().getByName("hint").Label  # out of order now
 
             control("title").setText("")
@@ -557,14 +563,54 @@ def test_the_dialog_edits_a_draft_and_hands_over_what_changed(ctx):
             assert unfinished is None
             control("title").setText("Added")
             session.textChanged(None)
-            session.press("ok")
+            session.open(3)  # "Chapter 3" has no divider to go to
+            assert getattr(session, "outcome", None) is None
+            session.open(1)  # applies and goes to the new one
             change: agendadraft.Edit | None = getattr(session, "outcome", None)
         finally:
             session.dialog.dispose()
         assert change is not None
         assert [(c.title, c.level) for c in change.chapters][1] == ("Added", 2)
-        assert change.place == (change.chapters[1].id,)
-        assert change.remove == ()
+        assert change.place == ((change.chapters[1].id, 8),)
+        assert (change.remove, change.show) == ((), change.chapters[1].id)
+
+        dispatch(ctx, doc, "org.librecharts:EditAgenda?" + agendadraft.to_query(change))
+
+        assert _outline(doc)[-2:] == ["divider Added", "Slide 5"]
+        assert agenda.role_of_page(controller.getCurrentPage()) == change.chapters[1].id
+    finally:
+        close(ctx, doc)
+
+
+def test_a_new_agenda_takes_dividers_for_the_slides_behind_it(ctx):
+    doc = _deck(ctx, 4)
+    try:
+        _go(doc, "Slide 1")
+        start = agenda.draft(doc, doc.getCurrentController(), ui.ui_locale(ctx))
+        assert (start.main, start.starts) == (1, (2, 3, 4))
+        first, second = start.chapters[:2]
+
+        _edit(
+            ctx,
+            doc,
+            [(first.id, 1, "Market"), (second.id, 1, "Outlook")],
+            place=((first.id, 2), (second.id, 4)),
+        )
+
+        assert _outline(doc) == [
+            "Slide 1",
+            "agenda",
+            "divider Market",
+            "Slide 2",
+            "Slide 3",
+            "divider Outlook",
+            "Slide 4",
+        ]
+        dispatch(ctx, doc, f"org.librecharts:ShowChapter?id={second.id}")
+        current = doc.getCurrentController().getCurrentPage()
+        assert agenda.role_of_page(current) == second.id
+        uno_command(ctx, doc, ".uno:Undo")
+        assert _outline(doc) == ["Slide 1", "Slide 2", "Slide 3", "Slide 4"]
     finally:
         close(ctx, doc)
 

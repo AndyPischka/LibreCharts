@@ -354,10 +354,18 @@ def edit_agenda(ctx: Any, frame: Any, query: str = "") -> None:
                 raise lo_agenda.Refused("agenda_bad_edit") from None
         else:
             start = lo_agenda.draft(doc, controller, locale)
-            change = agendadialog.ask(ctx, frame, start)
+            titles = lo_agenda.slide_titles(doc, start.starts)
+            change = agendadialog.ask(ctx, frame, start, titles)
         return 0 if change is None else lo_agenda.edit(doc, controller, locale, change)
 
     _agenda(ctx, frame, command)
+
+
+def show_chapter(ctx: Any, frame: Any, query: str) -> None:
+    """``id=...``: go to that chapter's divider."""
+    controller = frame.getController()
+    chapter_id = parse_qs(query).get("id", [""])[0]
+    lo_agenda.show(controller.getModel(), controller, chapter_id)
 
 
 def update_agenda(ctx: Any, frame: Any) -> None:

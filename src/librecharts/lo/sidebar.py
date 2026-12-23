@@ -35,6 +35,7 @@ from com.sun.star.util import XModifyListener
 from com.sun.star.view import XSelectionChangeListener
 
 from librecharts.core import swatch
+from librecharts.core.menu import PROTOCOL
 from librecharts.core.panel import (
     DEFAULT_COLLAPSED,
     LOCAL,
@@ -72,6 +73,7 @@ _POSSIZE = 15  # com.sun.star.awt.PosSize.POSSIZE
 CHARTS, PRESENTATION = "Panel", "Presentation"  # the last part of the resource URL
 
 MARGIN, GAP, BUTTON_HEIGHT, LABEL_HEIGHT, HEADING_HEIGHT = 8, 4, 26, 18, 26
+ROW_HEIGHT = 18  # one entry of a list that does not drop down
 ICON_SIZE, SWATCH_SIZE, FLOW_MIN_WIDTH = 30, 24, 100
 ACTION_WIDTH = 24
 REMOVE_LABEL = chr(0xD7)  # multiplication sign
@@ -115,6 +117,7 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
         self.focused: Key | None = None
         self.series = 0  # picked in the lists of the panel
         self.template = 0
+        self.chapter = ""
         self.chart_id: str | None = None
         self.images = ui.extension_url(ctx)
         self.graphics: dict[tuple[int, bool], Any] = {}
@@ -205,6 +208,7 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
             has_agenda=agenda.stored(doc),
             # reads every slide: only for the panel that shows them
             chapters=agenda.chapters(doc) if self.part == PRESENTATION else (),
+            chapter=self.chapter,
             templates=tuple(t.name for t, _path in templates.list_templates(self.ctx)),
             simulation=scheme.simulation(doc),
             text_selected=len(texts) == 1,
@@ -445,14 +449,32 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
                 self.series = int(value)
             elif name == "template":
                 self.template = int(value)
+            elif name == "chapter":  # picking a chapter goes to its divider
+                self.chapter = value
+                self._send(f"{PROTOCOL}ShowChapter?id={value}")
+            elif name == "go_to_chapter":
+                self._send(f"{PROTOCOL}ShowChapter?id={self._picked_chapter()}")
+            elif name == "start_chapter":
+                chapter_id, self.chapter = self._picked_chapter(), ""  # on to the next one
+                self._send(f"{PROTOCOL}StartChapter?id={chapter_id}")
         else:
-            helper = self.ctx.ServiceManager.createInstanceWithContext(
-                "com.sun.star.frame.DispatchHelper", self.ctx
-            )
-            helper.executeDispatch(self.Frame, command, "", 0, ())
+            self._send(command)
         self.refresh()
         if key is not None and key in self.values:
             self._write(self.values[key])
+
+    def _send(self, command: str) -> None:
+        helper = self.ctx.ServiceManager.createInstanceWithContext(
+            "com.sun.star.frame.DispatchHelper", self.ctx
+        )
+        helper.executeDispatch(self.Frame, command, "", 0, ())
+
+    def _picked_chapter(self) -> str:
+        """The id of the chapter the list shows as picked."""
+        listed = self.values.get("agenda_chapter")
+        if not isinstance(listed, Choice) or listed.current is None:
+            return ""
+        return listed.options[listed.current].command.partition("=")[2]
 
 
 class _Layout:
@@ -538,9 +560,9 @@ class _Layout:
         title = self._rect(LABEL_HEIGHT)
         control = self.panel.add_control(
             "ListBox",
-            self._rect(BUTTON_HEIGHT),
+            self._rect(choice.rows * ROW_HEIGHT + GAP if choice.rows else BUTTON_HEIGHT),
             choice.key,
-            Dropdown=True,
+            Dropdown=not choice.rows,
             LineCount=min(len(choice.options), 12),
             Enabled=choice.enabled,
             HelpText=choice.title,

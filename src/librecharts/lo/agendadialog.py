@@ -2,26 +2,36 @@
 """The dialog that edits the agenda: its chapters, their levels and their dividers.
 
 It edits a ``core/agendadraft.py`` draft and changes nothing itself: *OK* hands over what
-``lo/agenda.py`` applies as one undo step.
+``lo/agenda.py`` applies as one undo step. Enter in the title field adds the next chapter, so an
+outline is typed in one go; a double-click on a chapter applies and goes to its divider.
 """
 
 from __future__ import annotations
 
 import traceback
+from collections.abc import Mapping
 from typing import Any
 
 import uno
 import unohelper
-from com.sun.star.awt import Selection, XActionListener, XTextListener
+from com.sun.star.awt import (
+    Selection,
+    XActionListener,
+    XItemListener,
+    XKeyListener,
+    XMouseListener,
+    XTextListener,
+)
 from com.sun.star.awt.grid import XGridSelectionListener
 
 from librecharts.core import agendadraft
-from librecharts.core.agenda import MAIN, Agenda, numbers
+from librecharts.core.agenda import Agenda, numbers
 from librecharts.core.agendadraft import Draft, Edit
 from librecharts.core.messages import text
 from librecharts.lo import ui
 
 _PUSH_BUTTON_CANCEL = 2  # com.sun.star.awt.PushButtonType.CANCEL
+_RETURN = 1280  # com.sun.star.awt.Key.RETURN
 _SINGLE = uno.Enum("com.sun.star.view.SelectionType", "SINGLE")
 _INDENT = "      "  # in front of the title of a subchapter
 _WARNING = 0xB35900
@@ -37,9 +47,10 @@ _SIDE = (
 )
 
 
-def ask(ctx: Any, frame: Any, start: Draft) -> Edit | None:
-    """What the user changed, or ``None`` if cancelled."""
-    session = Session(ctx, frame, start)
+def ask(ctx: Any, frame: Any, start: Draft, titles: Mapping[int, str]) -> Edit | None:
+    """What the user changed, or ``None`` if cancelled. ``titles`` name the slides of
+    ``start.starts``."""
+    session = Session(ctx, frame, start, titles)
     try:
         session.dialog.execute()
     finally:
@@ -47,12 +58,23 @@ def ask(ctx: Any, frame: Any, start: Draft) -> Edit | None:
     return session.outcome
 
 
-class Session(unohelper.Base, XActionListener, XTextListener, XGridSelectionListener):
+class Session(
+    unohelper.Base,
+    XActionListener,
+    XItemListener,
+    XKeyListener,
+    XMouseListener,
+    XTextListener,
+    XGridSelectionListener,
+):
     """The open dialog and the draft it shows."""
 
-    def __init__(self, ctx: Any, frame: Any, start: Draft) -> None:
+    def __init__(self, ctx: Any, frame: Any, start: Draft, titles: Mapping[int, str]) -> None:
         self.locale = ui.ui_locale(ctx)
-        self.draft = start
+        self.draft, self.titles = start, titles
+        # the slide a divider goes before: the current one, else the next that can take one
+        later = [n for n in start.starts if n >= (start.current or 0)]
+        self.before = (later or list(start.starts) or [0])[0]
         self.outcome: Edit | None = None
         self.selected = 0
         self.busy = False  # while the dialog writes its own controls
@@ -62,8 +84,12 @@ class Session(unohelper.Base, XActionListener, XTextListener, XGridSelectionList
             self.dialog.getControl(name).addActionListener(self)
         for name in ("place", "remove", "ok"):
             self.dialog.getControl(name).addActionListener(self)
-        self.dialog.getControl("rows").addSelectionListener(self)
+        rows = self.dialog.getControl("rows")
+        rows.addSelectionListener(self)
+        rows.addMouseListener(self)
         self.dialog.getControl("title").addTextListener(self)
+        self.dialog.getControl("title").addKeyListener(self)
+        self.dialog.getControl("slide").addItemListener(self)
         self.show()
 
     # what the user does
@@ -89,7 +115,7 @@ class Session(unohelper.Base, XActionListener, XTextListener, XGridSelectionList
         elif name == "delete" and len(draft.chapters) > 1:
             draft = agendadraft.delete(draft, at)
         elif name == "place":
-            draft = agendadraft.place(draft, draft.chapters[at].id)
+            draft = agendadraft.place(draft, draft.chapters[at].id, self.before)
         elif name == "remove":
             draft = agendadraft.unplace(draft, draft.chapters[at].id)
         self.draft, self.selected = draft, min(at, len(draft.chapters) - 1)
@@ -104,6 +130,7 @@ class Session(unohelper.Base, XActionListener, XTextListener, XGridSelectionList
             rows = self.dialog.getControl("rows").getSelectedRows()
             if not self.busy and rows:
                 self.selected = int(rows[0])
+                self._follow()
                 self.show(rows=False)
         except Exception:
             traceback.print_exc()
@@ -119,19 +146,87 @@ class Session(unohelper.Base, XActionListener, XTextListener, XGridSelectionList
         except Exception:
             traceback.print_exc()
 
-    def finish(self) -> None:
+    def itemStateChanged(self, event: Any) -> None:
+        try:
+            position = int(self.dialog.getControl("slide").getSelectedItemPos())
+            if not self.busy and 0 <= position < len(self.draft.starts):
+                self.before = self.draft.starts[position]
+        except Exception:
+            traceback.print_exc()
+
+    def keyPressed(self, event: Any) -> None:
+        try:
+            title = str(self.dialog.getControl("title").getText())
+            # Enter again on an untouched new chapter adds nothing
+            if event.KeyCode == _RETURN and title != text("agenda_new_chapter", self.locale):
+                self.press("new")
+        except Exception:
+            traceback.print_exc()
+
+    def keyReleased(self, event: Any) -> None:
+        pass
+
+    def mousePressed(self, event: Any) -> None:
+        try:
+            row = event.Source.getRowAtPoint(event.X, event.Y) if event.ClickCount == 2 else -1
+            if row >= 0:
+                self.open(int(row))
+        except Exception:
+            traceback.print_exc()
+
+    def mouseReleased(self, event: Any) -> None:
+        pass
+
+    def mouseEntered(self, event: Any) -> None:
+        pass
+
+    def mouseExited(self, event: Any) -> None:
+        pass
+
+    def open(self, row: int) -> None:
+        """Apply the changes and go to the divider of the chapter in ``row``."""
+        self.selected, chapter_id = row, self.draft.chapters[row].id
+        if chapter_id in agendadraft.dividers(self.draft):
+            self.finish(show=chapter_id)
+        else:
+            self.error = text("agenda_no_divider_yet", self.locale)
+            self.show()
+
+    def _follow(self) -> None:
+        """Offer the slide the selected chapter's divider stands before."""
+        plan = agendadraft.planned(self.draft)
+        divider = agendadraft.dividers(self.draft).get(self.draft.chapters[self.selected].id)
+        if divider is not None:
+            behind = (n for n in self.draft.starts if plan.numbers[n] > divider)
+            self.before = next(behind, self.before)
+
+    def finish(self, show: str = "") -> None:
         empty = next((i for i, c in enumerate(self.draft.chapters) if not c.title.strip()), None)
         if empty is not None:  # keep the dialog open and say what is wrong
             self.selected, self.error = empty, text("agenda_empty_title", self.locale)
             self.show()
             return
-        self.outcome = agendadraft.result(self.draft)
+        self.outcome = agendadraft.result(self.draft, show)
         self.dialog.endExecute()
 
     def disposing(self, event: Any) -> None:
         pass
 
     # what the dialog shows
+
+    def _list_slides(self, plan: agendadraft.Plan) -> None:
+        """The slides a divider can go before, numbered as they will be."""
+        items = []
+        for number in self.draft.starts:
+            new, title = str(plan.numbers[number]), self.titles.get(number, "")
+            key = "agenda_slide_item" if title else "agenda_on_slide"
+            items.append(text(key, self.locale, number=new, title=title))
+        model = self.dialog.getModel().getByName("slide")
+        selected = (
+            (self.draft.starts.index(self.before),) if self.before in self.draft.starts else ()
+        )
+        _set_typed(model, "StringItemList", "[]string", tuple(items))
+        _set_typed(model, "SelectedItems", "[]short", selected)
 
     def _title(self, index: int) -> str:
         chapter = self.draft.chapters[index]
@@ -141,6 +236,7 @@ class Session(unohelper.Base, XActionListener, XTextListener, XGridSelectionList
         draft, at = self.draft, self.selected
         self.busy = True
         try:
+            plan = agendadraft.planned(draft)
             dividers = agendadraft.dividers(draft)
             disordered = agendadraft.out_of_order(draft)
             if rows:
@@ -157,28 +253,31 @@ class Session(unohelper.Base, XActionListener, XTextListener, XGridSelectionList
                 self.dialog.getControl("rows").selectRow(at)
             chapter = draft.chapters[at]
             self.dialog.getControl("title").setText(chapter.title)
-            main = any(slide.role == MAIN for slide in draft.slides)
+            self._list_slides(plan)
             for name, enabled in (
                 ("up", at > 0),
                 ("down", at < len(draft.chapters) - 1),
                 ("to_chapter", chapter.level > 1),
                 ("to_subchapter", at > 0 and chapter.level == 1),
                 ("delete", len(draft.chapters) > 1),
-                ("place", draft.current is not None),
+                ("place", bool(draft.starts)),
                 ("remove", chapter.id in dividers),
             ):
                 self.dialog.getModel().getByName(name).Enabled = enabled
             hint = self.error
             if not hint and disordered:
                 hint = text("agenda_order_hint", self.locale)
-            if not hint and draft.current is None:
-                key = "agenda_place_hint" if main else "agenda_place_later"
-                hint = text(key, self.locale)
+            if not hint and not draft.starts:
+                hint = text("agenda_place_hint", self.locale)
             label = self.dialog.getModel().getByName("hint")
             label.Label = hint
             label.TextColor = _WARNING
         finally:
             self.busy = False
+
+
+def _set_typed(model: Any, name: str, kind: str, value: Any) -> None:
+    uno.invoke(model, "setPropertyValue", (name, uno.Any(kind, value)))
 
 
 def _build(ctx: Any, frame: Any, locale: str) -> tuple[Any, Any]:
@@ -187,7 +286,7 @@ def _build(ctx: Any, frame: Any, locale: str) -> tuple[Any, Any]:
     smgr = ctx.ServiceManager
     model = smgr.createInstanceWithContext("com.sun.star.awt.UnoControlDialogModel", ctx)
     model.Title = text("agenda_dialog_title", locale)
-    model.Width, model.Height = 280, 226
+    model.Width, model.Height = 280, 244
 
     def add(kind: str, name: str, x: int, y: int, width: int, height: int, **props: Any) -> Any:
         control = model.createInstance(f"com.sun.star.awt.{kind}Model")
@@ -219,6 +318,7 @@ def _build(ctx: Any, frame: Any, locale: str) -> tuple[Any, Any]:
         GridDataModel=data,
         ShowColumnHeader=True,
         SelectionModel=_SINGLE,
+        HelpText=text("agenda_dblclick_hint", locale),
         HScroll=False,
         VScroll=False,
     )
@@ -234,24 +334,25 @@ def _build(ctx: Any, frame: Any, locale: str) -> tuple[Any, Any]:
         Label=text("agenda_title_label", locale),
     )
     add("UnoControlEdit", "title", 42, 146, 162, 12, MaxTextLen=120)
-    add("UnoControlButton", "place", 42, 164, 100, 14, Label=text("agenda_place", locale))
-    add("UnoControlButton", "remove", 146, 164, 76, 14, Label=text("agenda_remove_divider", locale))
-    add("UnoControlFixedText", "hint", 10, 184, 260, 18, Label="", MultiLine=True)
     add(
-        "UnoControlButton",
-        "ok",
+        "UnoControlFixedText",
+        "slide_label",
+        10,
         166,
-        206,
-        50,
-        14,
-        Label=text("button_ok", locale),
-        DefaultButton=True,
+        30,
+        10,
+        Label=text("agenda_before_label", locale),
     )
+    add("UnoControlListBox", "slide", 42, 164, 162, 12, Dropdown=True, LineCount=12)
+    add("UnoControlButton", "place", 42, 180, 80, 14, Label=text("agenda_place", locale))
+    add("UnoControlButton", "remove", 126, 180, 78, 14, Label=text("agenda_remove_divider", locale))
+    add("UnoControlFixedText", "hint", 10, 200, 260, 18, Label="", MultiLine=True)
+    add("UnoControlButton", "ok", 166, 224, 50, 14, Label=text("button_ok", locale))
     add(
         "UnoControlButton",
         "cancel",
         220,
-        206,
+        224,
         50,
         14,
         Label=text("button_cancel", locale),

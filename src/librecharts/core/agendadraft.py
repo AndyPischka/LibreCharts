@@ -1,8 +1,10 @@
 """What the agenda dialog changes, before anything in the presentation does (ADR 0022).
 
-A :class:`Draft` holds the chapters and the agenda slides as they will be. The dialog edits it step
-by step; what it hands over is an :class:`Edit`, which :func:`replay` applies to a draft of the
-presentation again. Chapters are known by their id here, so a rename is never guessed.
+A :class:`Draft` holds the chapters and which dividers go or come; where every slide ends up is
+worked out from that (:func:`planned`). The dialog edits the draft step by step; what it hands over
+is an :class:`Edit`, which :func:`replay` applies to a draft of the presentation again. Chapters are
+known by their id here, so a rename is never guessed. Slides are named by their number as the
+presentation has them now.
 
 Pure Python, no UNO.
 """
@@ -10,12 +12,14 @@ Pure Python, no UNO.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Sequence
+from bisect import bisect_left, bisect_right
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import cast
 from urllib.parse import parse_qs, urlencode
 
 from librecharts.core.agenda import (
+    MAIN,
     AgendaError,
     Chapter,
     Slide,
@@ -29,26 +33,40 @@ from librecharts.core.agenda import (
 
 @dataclass(frozen=True, slots=True)
 class Draft:
-    """``slides`` are the agenda slides as they will be and ``current`` the page index the slide
-    the user is on will have; ``None`` if no chapter can start there. ``own`` are the chapters
-    whose dividers hold content of the user. ``placed`` got a divider before the current slide,
-    in that order; the dividers of ``removed`` go from where they are now."""
+    """``slides`` are the agenda slides of the presentation now and ``starts`` the numbers of the
+    slides a chapter can start on. ``current`` is the slide the user is on. ``main`` is the slide
+    a new main slide goes behind, ``None`` if there is one already. ``own`` are the chapters whose
+    dividers hold content of the user. ``placed`` are (chapter, slide number) for new dividers;
+    those of ``removed`` go from where they are now."""
 
     chapters: tuple[Chapter, ...]
     slides: tuple[Slide, ...]
+    starts: tuple[int, ...] = ()
     current: int | None = None
+    main: int | None = None
     own: frozenset[str] = frozenset()
-    placed: tuple[str, ...] = ()
+    placed: tuple[tuple[str, int], ...] = ()
     removed: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True, slots=True)
 class Edit:
-    """What the dialog hands over: the chapters, and which dividers to remove and to place."""
+    """What the dialog hands over: the chapters, which dividers to remove and to place, and the
+    chapter whose divider to show afterwards."""
 
     chapters: tuple[Chapter, ...]
     remove: tuple[str, ...] = ()
-    place: tuple[str, ...] = ()
+    place: tuple[tuple[str, int], ...] = ()
+    show: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class Plan:
+    """The presentation after a draft: its agenda slides, and the new number of every slide of
+    ``Draft.starts``."""
+
+    slides: tuple[Slide, ...]
+    numbers: Mapping[int, int]
 
 
 def add(
@@ -111,41 +129,61 @@ def set_level(draft: Draft, index: int, level: int) -> Draft:
     return _with_chapters(draft, chapters)
 
 
-def place(draft: Draft, chapter_id: str) -> Draft:
-    """A divider of the chapter before the current slide, instead of the one it has."""
-    draft = unplace(draft, chapter_id)
-    if draft.current is None:
+def place(draft: Draft, chapter_id: str, before: int) -> Draft:
+    """A divider of the chapter before the slide that is now number ``before``, instead of the one
+    it has. Nothing changes if it stands there already."""
+    if before not in draft.starts:
         return draft
-    return replace(
-        draft,
-        slides=with_slide(draft.slides, Slide(draft.current, chapter_id)),
-        current=draft.current + 1,
-        placed=(*draft.placed, chapter_id),
+    wanted = replace(
+        unplace(draft, chapter_id),
+        placed=(*_without(draft.placed, chapter_id), (chapter_id, before)),
     )
+    # compared as plain slides: a divider with content must not be copied onto its own place
+    if planned(replace(wanted, own=frozenset())) == planned(replace(draft, own=frozenset())):
+        return draft
+    return wanted
 
 
 def unplace(draft: Draft, chapter_id: str) -> Draft:
     """Without the chapter's divider. One with content of the user stays as a normal slide."""
-    at = next((s.index for s in draft.slides if s.role == chapter_id), None)
-    if at is None:
-        return draft
-    new = chapter_id in draft.placed
-    kept = chapter_id in draft.own and not new
-    current = draft.current
-    if current is not None and not kept and at < current:
-        current -= 1
+    existing = any(slide.role == chapter_id for slide in draft.slides)
     return replace(
         draft,
-        slides=without_slides(draft.slides, {chapter_id}, {chapter_id} if kept else ()),
-        current=current,
-        placed=tuple(p for p in draft.placed if p != chapter_id),
-        removed=draft.removed if new else draft.removed | {chapter_id},
+        placed=_without(draft.placed, chapter_id),
+        removed=draft.removed | {chapter_id} if existing else draft.removed,
     )
+
+
+def planned(draft: Draft) -> Plan:
+    """Where the agenda slides and the slides of ``starts`` are after ``draft``.
+
+    Dividers placed before the same slide stand in the order of the list, also between the ones
+    that are there already.
+    """
+    gone = sorted(s.index for s in draft.slides if s.role in draft.removed - draft.own)
+    slides = without_slides(draft.slides, set(draft.removed), draft.removed & draft.own)
+    order = {chapter.id: position for position, chapter in enumerate(draft.chapters)}
+    new = [(number - 1, order[i], i) for i, number in draft.placed if i in order]
+    if draft.main is not None:
+        new.append((draft.main, -1, MAIN))  # behind slide ``main`` is before index ``main``
+    inserted: list[int] = []  # the index every new slide goes before, as the slides are now
+    for before, position, role_ in sorted(new):
+        at = before - bisect_left(gone, before) + len(inserted)
+        roles = {s.index: s.role for s in slides}
+        while roles.get(at - 1) is not None and order.get(roles[at - 1], -1) > position >= 0:
+            at -= 1
+        slides = with_slide(slides, Slide(at, role_))
+        inserted.append(before)
+    numbers = {
+        number: number - bisect_left(gone, number - 1) + bisect_right(inserted, number - 1)
+        for number in draft.starts
+    }
+    return Plan(slides, numbers)
 
 
 def dividers(draft: Draft) -> dict[str, int]:
     """The slide number (from 1) every divider will have, by chapter id."""
-    return page_numbers(draft.slides)
+    return page_numbers(planned(draft).slides)
 
 
 def out_of_order(draft: Draft) -> frozenset[str]:
@@ -163,18 +201,19 @@ def out_of_order(draft: Draft) -> frozenset[str]:
     return frozenset(found)
 
 
-def result(draft: Draft) -> Edit:
+def result(draft: Draft, show: str = "") -> Edit:
     """What turns the presentation's draft into ``draft``."""
-    return Edit(draft.chapters, tuple(sorted(draft.removed)), draft.placed)
+    return Edit(draft.chapters, tuple(sorted(draft.removed)), draft.placed, show)
 
 
 def replay(draft: Draft, edit: Edit, deleted: Sequence[str] = ()) -> Draft:
     """``draft`` after ``edit``; the dividers of the chapters ``deleted`` by it go too."""
     for chapter_id in (*deleted, *edit.remove):
         draft = unplace(draft, chapter_id)
-    for chapter_id in edit.place:
-        draft = place(draft, chapter_id)
-    return _with_chapters(draft, [_titled(chapter) for chapter in edit.chapters])
+    draft = _with_chapters(draft, [_titled(chapter) for chapter in edit.chapters])
+    for chapter_id, before in edit.place:
+        draft = place(draft, chapter_id, before)
+    return draft
 
 
 def to_query(edit: Edit) -> str:
@@ -182,7 +221,8 @@ def to_query(edit: Edit) -> str:
     data = {
         "chapters": [[c.id, c.level, c.title] for c in edit.chapters],
         "remove": list(edit.remove),
-        "place": list(edit.place),
+        "place": [list(item) for item in edit.place],
+        "show": edit.show,
     }
     return urlencode({"edit": json.dumps(data, separators=(",", ":"), ensure_ascii=False)})
 
@@ -196,12 +236,20 @@ def from_query(query: str) -> Edit:
             for chapter_id, level, title in cast("list[list[object]]", data["chapters"])
         )
         remove = tuple(str(i) for i in cast("list[object]", data.get("remove", [])))
-        place_ = tuple(str(i) for i in cast("list[object]", data.get("place", [])))
+        place_ = tuple(
+            (str(chapter_id), int(cast("int", number)))
+            for chapter_id, number in cast("list[list[object]]", data.get("place", []))
+        )
+        show = str(data.get("show", ""))
     except (KeyError, TypeError, ValueError) as exc:
         raise AgendaError(f"invalid agenda edit: {exc}") from exc
     if len({c.id for c in chapters}) != len(chapters):
         raise AgendaError("chapter ids must be unique")
-    return Edit(chapters, remove, place_)
+    return Edit(chapters, remove, place_, show)
+
+
+def _without(placed: tuple[tuple[str, int], ...], chapter_id: str) -> tuple[tuple[str, int], ...]:
+    return tuple(item for item in placed if item[0] != chapter_id)
 
 
 def _end(chapters: Sequence[Chapter], index: int) -> int:

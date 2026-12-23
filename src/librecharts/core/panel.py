@@ -54,6 +54,7 @@ LOCAL = "panel:"  # commands the panel carries out itself
 DEFAULT_COLLAPSED = ("data", "axes", "labels")
 
 _CHAPTER_WIDTH = 28  # characters of a chapter title the sidebar shows; longer ones are cut
+_CHAPTER_ROWS = 8  # chapters the sidebar's list shows before it scrolls
 _FONT_SIZES = (None, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0, 24.0)
 _LEGEND = get_args(LegendPosition)
 _ALIGNS = get_args(LegendAlign)
@@ -153,13 +154,15 @@ class Option:
 
 @dataclass(frozen=True, slots=True)
 class Choice:
-    """A list of states; ``current`` is the position of the present one, if it is listed."""
+    """A list of states; ``current`` is the position of the present one, if it is listed. With
+    ``rows`` the list shows that many entries, else it drops down."""
 
     key: str
     title: str
     options: tuple[Option, ...]
     current: int | None
     enabled: bool = True
+    rows: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -244,8 +247,9 @@ class Context:
 
     ``scheme_name`` and ``palette`` are the document's current colour scheme.
     ``element_selected`` is whether a Harvey ball or check mark is selected and ``shapes_selected``
-    how many shapes are. ``has_agenda`` is whether the presentation has an agenda and ``chapters``
-    its (id, number, title, slide number of the divider or ``None``). ``simulation``
+    how many shapes are. ``has_agenda`` is whether the presentation has an agenda, ``chapters``
+    its (id, number, title, slide number of the divider or ``None``) and ``chapter`` the one
+    picked in the list. ``simulation``
     is the colour-blindness simulation the charts are drawn with. ``text_selected`` is whether a
     single text shape is selected and ``text_link`` its link to a cell, if it has one.
     ``open_data`` is the setting that a new chart opens its data sheet. ``series`` and
@@ -259,6 +263,7 @@ class Context:
     shapes_selected: int = 0
     has_agenda: bool = False
     chapters: tuple[tuple[str, str, str, int | None], ...] = ()
+    chapter: str = ""
     templates: tuple[str, ...] = ()
     simulation: colorblind.Kind | None = None
     text_selected: bool = False
@@ -304,6 +309,8 @@ def _shape(control: Control) -> tuple[object, ...]:
         return (*head, tuple(button.icon for button in control.actions))
     if isinstance(control, Label):
         return (*head, control.lines)
+    if isinstance(control, Choice):
+        return (*head, control.rows)
     return head
 
 
@@ -874,31 +881,41 @@ def _arrange(locale: str, context: Context) -> tuple[Button, ...]:
 
 
 def _agenda(locale: str, context: Context) -> tuple[Control, ...]:
-    """The commands, the chapters with the slides of their dividers, and a button for every
-    chapter that has none."""
+    """The commands, and the chapters as a list: picking one goes to its divider, the buttons
+    below go there again or place the divider that is missing."""
     commands = Flow("agenda", _agenda_buttons(locale, context.has_agenda))
     if not context.chapters:
         return (commands,)
-    chapters = [
-        (i, n, t if len(t) <= _CHAPTER_WIDTH else t[: _CHAPTER_WIDTH - 1].rstrip() + "…", s)
-        for i, n, t, s in context.chapters
-    ]
-    lines = [
-        text("agenda_chapter_open", locale, number=number, title=title)
-        if slide is None
-        else text("agenda_chapter_line", locale, number=number, title=title, slide=str(slide))
-        for _, number, title, slide in chapters
-    ]
-    open_ = tuple(
-        Button(
-            text("agenda_start_here", locale, number=number, title=title),
-            f"{PROTOCOL}StartChapter?id={chapter_id}",
-        )
-        for chapter_id, number, title, slide in chapters
-        if slide is None
+    options: list[Option] = []
+    for chapter_id, number, title, slide in context.chapters:
+        if len(title) > _CHAPTER_WIDTH:
+            title = title[: _CHAPTER_WIDTH - 1].rstrip() + "…"
+        key = "agenda_chapter_open" if slide is None else "agenda_chapter_line"
+        label = text(key, locale, number=number, title=title, slide=str(slide))
+        options.append(Option(label, f"{LOCAL}chapter={chapter_id}"))
+    ids = [chapter_id for chapter_id, *_ in context.chapters]
+    if context.chapter in ids:
+        current = ids.index(context.chapter)
+    else:  # ready for the next divider to place
+        current = next((i for i, c in enumerate(context.chapters) if c[3] is None), 0)
+    slide = context.chapters[current][3]
+    listed = Choice(
+        "agenda_chapter",
+        text("panel_chapters", locale),
+        tuple(options),
+        current,
+        rows=min(len(options), _CHAPTER_ROWS),
     )
-    listed = Label("agenda_chapters", "\n".join(lines), len(lines))
-    return (commands, listed, *((Flow("agenda_open", open_),) if open_ else ()))
+    actions = Flow(
+        "agenda_selected",
+        (
+            Button(text("agenda_go_to", locale), f"{LOCAL}go_to_chapter", "", slide is not None),
+            Button(
+                text("agenda_start_selected", locale), f"{LOCAL}start_chapter", "", slide is None
+            ),
+        ),
+    )
+    return (commands, listed, actions)
 
 
 def _agenda_buttons(locale: str, has_agenda: bool) -> tuple[Button, ...]:

@@ -252,6 +252,25 @@ def draft(doc: Any, controller: Any, locale: str) -> Draft:
     return _draft(doc, controller, locale)[1]
 
 
+def slide_titles(doc: Any, numbers: Sequence[int]) -> dict[int, str]:
+    """The first line of the title of the slides ``numbers`` (from 1), else of their first text;
+    empty without any."""
+    pages = doc.getDrawPages()
+    return {number: _slide_title(pages.getByIndex(number - 1)) for number in numbers}
+
+
+def _slide_title(page: Any) -> str:
+    shapes = [page.getByIndex(i) for i in range(page.getCount())]
+    title = _title(page)
+    for shape in ([title] if title is not None else []) + shapes:
+        if getattr(shape, "IsEmptyPresentationObject", False) or not hasattr(shape, "String"):
+            continue
+        lines = str(shape.String).strip().splitlines()
+        if lines:
+            return lines[0]
+    return ""
+
+
 def edit(doc: Any, controller: Any, locale: str, change: Edit) -> int:
     """Apply what the dialog changed, one undo step; without a main slide it is inserted after the
     current one. Returns how many dividers stayed as normal slides."""
@@ -260,28 +279,33 @@ def edit(doc: Any, controller: Any, locale: str, change: Edit) -> int:
     wanted = agendadraft.replay(start, change, deleted)
     if not wanted.chapters or not all(chapter.title for chapter in wanted.chapters):
         raise Refused("agenda_empty")
-    agenda, slides = Agenda(wanted.chapters), wanted.slides
-    main = any(slide.role == MAIN for slide in slides)
-    if not main:
-        index = _index(doc, controller.getCurrentPage())
-        slides = core.insert_agenda(agenda, slides, index, ()).slides
-    elif agenda == before.agenda and not wanted.placed and not wanted.removed:
-        return 0  # nothing to change, so no undo step either
+    agenda = Agenda(wanted.chapters)
     kept = wanted.removed & wanted.own
-    moved = wanted.removed.intersection(wanted.placed)
-    typed = {chapter.id: chapter.title for chapter in start.chapters}
-    renames = tuple(
-        (chapter.title, typed[chapter.id])
-        for chapter in agenda.chapters
-        if typed.get(chapter.id, chapter.title) != chapter.title
-    )
-    after = _State(agenda, slides, drop=kept, moved=moved, renames=renames)
-    back = tuple((old, new) for new, old in renames)
-    undone = replace(before, fill=kept, moved=moved, renames=back)
-    _run(doc, "Edit LibreCharts agenda", undone, after, locale)
-    if not main:
-        controller.setCurrentPage(_find(doc)[MAIN][1])
-    return len(kept)
+    changed = wanted.placed or wanted.removed or wanted.main is not None
+    if changed or agenda != before.agenda:  # else nothing to do, so no undo step either
+        moved = wanted.removed.intersection(chapter_id for chapter_id, _ in wanted.placed)
+        typed = {chapter.id: chapter.title for chapter in start.chapters}
+        renames = tuple(
+            (chapter.title, typed[chapter.id])
+            for chapter in agenda.chapters
+            if typed.get(chapter.id, chapter.title) != chapter.title
+        )
+        slides = agendadraft.planned(wanted).slides
+        after = _State(agenda, slides, drop=kept, moved=moved, renames=renames)
+        back = tuple((old, new) for new, old in renames)
+        undone = replace(before, fill=kept, moved=moved, renames=back)
+        _run(doc, "Edit LibreCharts agenda", undone, after, locale)
+        if wanted.main is not None:
+            controller.setCurrentPage(_find(doc)[MAIN][1])
+    show(doc, controller, change.show)
+    return len(kept) if changed else 0
+
+
+def show(doc: Any, controller: Any, chapter_id: str) -> None:
+    """Go to the divider of the chapter ``chapter_id``, if it has one."""
+    found = _find(doc) if chapter_id else {}
+    if chapter_id in found:
+        controller.setCurrentPage(found[chapter_id][1])
 
 
 def start_chapter_of(doc: Any, controller: Any, locale: str, chapter_id: str) -> int:
@@ -291,14 +315,14 @@ def start_chapter_of(doc: Any, controller: Any, locale: str, chapter_id: str) ->
     page = controller.getCurrentPage()
     if role_of_page(page) is not None:
         raise Refused("agenda_on_agenda_slide")
-    if _index(doc, page) < 1:
+    number = _index(doc, page) + 1
+    if number < 2:
         raise Refused("agenda_first_slide")
     start = draft(doc, controller, locale)
     if chapter_id not in (chapter.id for chapter in start.chapters):
         return 0  # the sidebar was behind: the chapter is gone
-    kept = edit(doc, controller, locale, Edit(start.chapters, place=(chapter_id,)))
-    controller.setCurrentPage(_find(doc)[chapter_id][1])
-    return kept
+    change = Edit(start.chapters, place=((chapter_id, number),), show=chapter_id)
+    return edit(doc, controller, locale, change)
 
 
 def build(doc: Any, agenda: Agenda, slides: tuple[Slide, ...], locale: str) -> None:
@@ -326,8 +350,10 @@ def _draft(doc: Any, controller: Any, locale: str) -> tuple[_State, Draft]:
     """The state of the presentation before the dialog, and what the dialog starts from."""
     found = _find(doc)
     own = _with_own_content(found)
-    page = controller.getCurrentPage()
-    current: int | None = None
+    current = _index(doc, controller.getCurrentPage()) + 1
+    pages = doc.getDrawPages()
+    agenda_slides = {index + 1 for index, _, _ in found.values()}
+    main: int | None = None
     if MAIN in found:
         before, entries = _edited(doc, found)
         typed = core.reconcile(
@@ -335,10 +361,9 @@ def _draft(doc: Any, controller: Any, locale: str) -> tuple[_State, Draft]:
             [entry.title for entry in entries],
             levels=[entry.level for entry in entries],
         )
-        if role_of_page(page) is None and _index(doc, page) > 0:
-            current = _index(doc, page)
     else:
         before = _State(_read(doc), _slides(found))
+        main = current
         typed = before.agenda or Agenda()
         if not typed.chapters:
             typed = Agenda(
@@ -347,7 +372,10 @@ def _draft(doc: Any, controller: Any, locale: str) -> tuple[_State, Draft]:
                     for n in range(1, core.PLACEHOLDERS + 1)
                 )
             )
-    start = Draft(typed.chapters, before.slides, current, own)
+    # a chapter starts on a content slide, not the first one and behind a main slide to come
+    first = 2 if main is None else main + 1
+    starts = tuple(n for n in range(first, pages.getCount() + 1) if n not in agenda_slides)
+    start = Draft(typed.chapters, before.slides, starts, current, main, own)
     for chapter_id in sorted(_deleted(before, typed)):  # deleted by typing: the divider goes
         start = agendadraft.unplace(start, chapter_id)
     return before, start

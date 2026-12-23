@@ -12,9 +12,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   them up to date after slides were moved, added or deleted.
   They end flush with the right edge of the slide's content.
 - **Edit agenda...** (menu and sidebar) opens a dialog: add, rename, reorder and delete chapters,
-  make them subchapters, and place or remove their divider slides, all as one undo step.
-- The sidebar lists the chapters with the slides of their dividers and offers *Start here* for
-  every chapter that has none.
+  make them subchapters, and place a divider before any slide or remove it, all as one undo step.
+  Enter adds the next chapter; a double-click on a chapter goes to its divider.
+- The sidebar lists the chapters with the slides of their dividers: picking one goes there, and
+  *Place divider here* sets a missing divider before the current slide.
 - A **deck specification** can carry an `agenda`, so a built deck has its agenda and dividers.
 - **Legend section in the sidebar** (ADR 0053), for every chart kind whose colours mean something,
   waterfall, dumbbell, bullet, Pareto, Gantt, matrix, butterfly and Sankey included: show or hide

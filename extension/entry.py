@@ -123,6 +123,8 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.start_chapter(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("EditAgenda"):
                 commands.edit_agenda(self.ctx, self.frame, _query(url))
+            elif url.Path.startswith("ShowChapter"):
+                commands.show_chapter(self.ctx, self.frame, _query(url))
             elif url.Path == "UpdateAgenda":
                 commands.update_agenda(self.ctx, self.frame)
             elif url.Path.startswith("OpenDataOnInsert"):

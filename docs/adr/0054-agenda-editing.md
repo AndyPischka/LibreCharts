@@ -29,10 +29,15 @@ Its page numbers were plain text that went stale until the next command.
   slides and adds no undo step.
 - **An editor dialog besides typing on the slide** (*Edit agenda...*). It edits a pure draft
   (`core/agendadraft.py`), knows chapters by id, and applies everything as one undo step through
-  `org.librecharts:EditAgenda?edit=<JSON>`, which tests and macros use without the dialog. It can
-  place a divider only before the current slide, as LibreCharts cannot move slides.
-- **Sidebar**: lists the chapters with the slides of their dividers, with a *Start here* button for
-  each without one. The Add-on menu is static, so it offers no such submenu.
+  `org.librecharts:EditAgenda?edit=<JSON>`, which tests and macros use without the dialog.
+- **A divider can go before any content slide.** The draft keeps only which slide each new divider
+  goes before (by its number now); all positions are computed from that, so reordering chapters
+  keeps dividers before one slide in the order of the list. LibreCharts cannot move slides, so
+  "moving" a divider removes it and inserts a new one.
+- **Navigation**: a double-click on a chapter in the dialog applies and goes to its divider; the
+  sidebar's chapter list goes there on picking (`org.librecharts:ShowChapter?id=`).
+- **Sidebar**: one list of chapters with two buttons (*Go to divider*, *Place divider here*). The
+  Add-on menu is static, so it offers no submenu of chapters.
 - **Deck specification**: a top-level `agenda` with the template slide the main slide follows and,
   per chapter, the template slide its divider goes before.
 

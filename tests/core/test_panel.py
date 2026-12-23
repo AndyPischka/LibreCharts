@@ -32,7 +32,6 @@ from librecharts.core.panel import (
     Choice,
     Context,
     Flow,
-    Label,
     Swatches,
     Toggle,
     content,
@@ -355,24 +354,34 @@ def test_agenda_buttons_follow_the_agenda() -> None:
     assert all(b.enabled for b in german)
 
 
-def test_the_agenda_section_lists_the_chapters_and_offers_the_missing_dividers() -> None:
+def test_the_agenda_section_lists_the_chapters_and_offers_the_missing_divider() -> None:
     chapters = (
         ("a" * 12, "1", "Markt", 3),
         ("b" * 12, "1.1", "Ein Wettbewerber mit einem sehr langen Namen", None),
     )
-    panel = content(None, False, "de-DE", Context(has_agenda=True, chapters=chapters))
 
-    listed = panel.find("agenda_chapters")
-    assert isinstance(listed, Label)
-    assert listed.lines == 2
-    assert listed.text == ("1  Markt · Folie 3\n1.1  Ein Wettbewerber mit einem… · ohne Trennfolie")
-    offered = panel.find("agenda_open")
-    assert isinstance(offered, Flow)
-    assert [b.command for b in offered.buttons] == [f"org.librecharts:StartChapter?id={'b' * 12}"]
-    assert offered.buttons[0].title.startswith("Hier beginnen: 1.1 Ein")
+    def shown(chapter: str = "") -> tuple[Choice, list[bool]]:
+        context = Context(has_agenda=True, chapters=chapters, chapter=chapter)
+        panel = content(None, False, "de-DE", context)
+        listed, actions = panel.find("agenda_chapter"), panel.find("agenda_selected")
+        assert isinstance(listed, Choice)
+        assert isinstance(actions, Flow)
+        assert [b.command for b in actions.buttons] == [
+            "panel:go_to_chapter",
+            "panel:start_chapter",
+        ]
+        return listed, [b.enabled for b in actions.buttons]
 
-    complete = content(None, False, "de-DE", Context(has_agenda=True, chapters=chapters[:1]))
-    assert complete.find("agenda_open") is None
+    listed, enabled = shown()
+    assert [o.title for o in listed.options] == [
+        "1  Markt · Folie 3",
+        "1.1  Ein Wettbewerber mit einem… · ohne Trennfolie",
+    ]
+    assert listed.options[0].command == f"panel:chapter={'a' * 12}"
+    assert (listed.current, listed.rows, enabled) == (1, 2, [False, True])  # the missing one
+
+    listed, enabled = shown("a" * 12)
+    assert (listed.current, enabled) == (0, [True, False])
 
 
 def test_scheme_simulation_and_templates_are_lists() -> None:
