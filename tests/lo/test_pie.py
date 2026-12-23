@@ -1,7 +1,15 @@
 # pyright: reportMissingImports=false, reportMissingModuleSource=false
 """Pie and doughnut charts in a real LibreOffice: segments, variant switch and persistence."""
 
-from helpers import close, dispatch, first_page, new_impress, save_and_reload, uno_command
+from helpers import (
+    close,
+    dispatch,
+    first_page,
+    new_impress,
+    point_decimals,
+    save_and_reload,
+    uno_command,
+)
 
 from librecharts.lo import store
 
@@ -144,6 +152,6 @@ def test_a_difference_arrow_between_two_segments_of_one_pie_is_drawn(ctx):
         dispatch(ctx, doc, ADD + "kind=difference&start=0&end=0&series=0&series_end=1")
         annotations = _state(doc, chart_id).annotations
         assert [(a.kind, a.series, a.series_end) for a in annotations] == [("difference", 0, 1)]
-        assert "-12.5%" in [text for _, text in _children(group) if text]
+        assert "-12.5%" in [point_decimals(text) for _, text in _children(group) if text]
     finally:
         close(ctx, doc)

@@ -23,6 +23,7 @@ from helpers import (
     dispatch,
     first_page,
     new_impress,
+    point_decimals,
     prop,
     save_and_reload,
     skip_on_headless_linux,
@@ -185,7 +186,7 @@ def test_a_difference_arrow_between_two_nodes_is_stored_drawn_and_undoable(ctx):
         assert state is not None
         assert state.annotations == (Annotation("difference", 0, 2),)
         assert group.getCount() == children + ARROW_SHAPES
-        assert "-33.3%" in _texts(group)  # Coal 30 to Industry 20
+        assert "-33.3%" in [point_decimals(t) for t in _texts(group)]  # Coal 30 to Industry 20
         assert _arrowheads(group) == 1
 
         uno_command(ctx, doc, ".uno:Undo")
@@ -199,7 +200,7 @@ def test_a_difference_arrow_between_two_nodes_is_stored_drawn_and_undoable(ctx):
             state = store.read_state(reloaded, reloaded_id)
             assert state is not None
             assert state.annotations == (Annotation("difference", 0, 2),)
-            assert "-33.3%" in _texts(group)
+            assert "-33.3%" in [point_decimals(t) for t in _texts(group)]
         finally:
             close(ctx, reloaded)
     finally:
