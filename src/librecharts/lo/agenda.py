@@ -27,8 +27,9 @@ from com.sun.star.document import XDocumentEventListener
 from com.sun.star.style import TabStop
 
 from librecharts.core import agenda as core
-from librecharts.core import style
+from librecharts.core import agendadraft, style
 from librecharts.core.agenda import MAIN, Agenda, AgendaError, Line, Slide
+from librecharts.core.agendadraft import Draft, Edit
 from librecharts.core.messages import text
 from librecharts.lo import scheme, store, undo
 
@@ -85,14 +86,19 @@ class _State:
     """The agenda before or after a command: the stored chapters (``None``: no property), the
     agenda slides, and the main list as the user left it (``None``: written from the chapters).
 
-    ``kept`` are the chapters whose dividers the command turns into normal slides, because the
-    user put something on them: their list goes and comes back, the slide stays."""
+    A divider with content of the user stays when its chapter loses it: bringing the presentation
+    to this state takes the list from the slides of ``drop`` and gives it back to those of
+    ``fill``, instead of removing and inserting them. The dividers of ``moved`` go where ``slides``
+    has them. ``renames`` are (new, old) titles, so that a renamed chapter keeps its look."""
 
     agenda: Agenda | None
     slides: tuple[Slide, ...]
     main_text: tuple[str, ...] | None = None
     main_levels: tuple[int, ...] = ()  # the level of every paragraph of ``main_text``
-    kept: frozenset[str] = frozenset()
+    drop: frozenset[str] = frozenset()
+    fill: frozenset[str] = frozenset()
+    moved: frozenset[str] = frozenset()
+    renames: tuple[tuple[str, str], ...] = ()
 
 
 def role_of_page(page: Any) -> str | None:
@@ -212,8 +218,8 @@ def start_chapter(doc: Any, controller: Any, locale: str) -> int:
     except AgendaError:
         raise Refused("agenda_first_slide") from None
     kept = _deleted(before, outcome.agenda) & own
-    after = _State(outcome.agenda, outcome.slides, kept=kept)
-    _run(doc, "Start LibreCharts chapter", replace(before, kept=kept), after, locale)
+    after = _State(outcome.agenda, outcome.slides, drop=kept)
+    _run(doc, "Start LibreCharts chapter", replace(before, fill=kept), after, locale)
     controller.setCurrentPage(_find(doc)[chapter][1])
     return len(kept)
 
@@ -235,9 +241,111 @@ def update(doc: Any, locale: str) -> int:
         levels=[entry.level for entry in entries],
     )
     kept = _deleted(before, outcome.agenda) & own
-    after = _State(outcome.agenda, outcome.slides, kept=kept)
-    _run(doc, "Update LibreCharts agenda", replace(before, kept=kept), after, locale)
+    after = _State(outcome.agenda, outcome.slides, drop=kept)
+    _run(doc, "Update LibreCharts agenda", replace(before, fill=kept), after, locale)
     return len(kept)
+
+
+def draft(doc: Any, controller: Any, locale: str) -> Draft:
+    """What the agenda dialog starts from: the chapters as the main list names them now (without
+    an agenda the stored ones or placeholders) and where the dividers are."""
+    return _draft(doc, controller, locale)[1]
+
+
+def edit(doc: Any, controller: Any, locale: str, change: Edit) -> int:
+    """Apply what the dialog changed, one undo step; without a main slide it is inserted after the
+    current one. Returns how many dividers stayed as normal slides."""
+    before, start = _draft(doc, controller, locale)
+    deleted = sorted(set((before.agenda or Agenda()).ids()) - {c.id for c in change.chapters})
+    wanted = agendadraft.replay(start, change, deleted)
+    if not wanted.chapters or not all(chapter.title for chapter in wanted.chapters):
+        raise Refused("agenda_empty")
+    agenda, slides = Agenda(wanted.chapters), wanted.slides
+    main = any(slide.role == MAIN for slide in slides)
+    if not main:
+        index = _index(doc, controller.getCurrentPage())
+        slides = core.insert_agenda(agenda, slides, index, ()).slides
+    elif agenda == before.agenda and not wanted.placed and not wanted.removed:
+        return 0  # nothing to change, so no undo step either
+    kept = wanted.removed & wanted.own
+    moved = wanted.removed.intersection(wanted.placed)
+    typed = {chapter.id: chapter.title for chapter in start.chapters}
+    renames = tuple(
+        (chapter.title, typed[chapter.id])
+        for chapter in agenda.chapters
+        if typed.get(chapter.id, chapter.title) != chapter.title
+    )
+    after = _State(agenda, slides, drop=kept, moved=moved, renames=renames)
+    back = tuple((old, new) for new, old in renames)
+    undone = replace(before, fill=kept, moved=moved, renames=back)
+    _run(doc, "Edit LibreCharts agenda", undone, after, locale)
+    if not main:
+        controller.setCurrentPage(_find(doc)[MAIN][1])
+    return len(kept)
+
+
+def start_chapter_of(doc: Any, controller: Any, locale: str, chapter_id: str) -> int:
+    """Insert the divider of the chapter ``chapter_id`` before the current slide and show it."""
+    if MAIN not in _find(doc):
+        raise Refused("agenda_missing")
+    page = controller.getCurrentPage()
+    if role_of_page(page) is not None:
+        raise Refused("agenda_on_agenda_slide")
+    if _index(doc, page) < 1:
+        raise Refused("agenda_first_slide")
+    start = draft(doc, controller, locale)
+    if chapter_id not in (chapter.id for chapter in start.chapters):
+        return 0  # the sidebar was behind: the chapter is gone
+    kept = edit(doc, controller, locale, Edit(start.chapters, place=(chapter_id,)))
+    controller.setCurrentPage(_find(doc)[chapter_id][1])
+    return kept
+
+
+def chapters(doc: Any) -> tuple[tuple[str, str, str, int | None], ...]:
+    """(id, number, title, slide number of its divider) of every stored chapter; empty without a
+    readable agenda."""
+    try:
+        agenda = _read(doc)
+    except Refused:
+        return ()
+    if agenda is None:
+        return ()
+    pages = core.page_numbers(_slides(_find(doc)))
+    return tuple(
+        (chapter.id, number, chapter.title, pages.get(chapter.id))
+        for number, chapter in zip(core.numbers(agenda), agenda.chapters, strict=True)
+    )
+
+
+def _draft(doc: Any, controller: Any, locale: str) -> tuple[_State, Draft]:
+    """The state of the presentation before the dialog, and what the dialog starts from."""
+    found = _find(doc)
+    own = _with_own_content(found)
+    page = controller.getCurrentPage()
+    current: int | None = None
+    if MAIN in found:
+        before, entries = _edited(doc, found)
+        typed = core.reconcile(
+            before.agenda or Agenda(),
+            [entry.title for entry in entries],
+            levels=[entry.level for entry in entries],
+        )
+        if role_of_page(page) is None and _index(doc, page) > 0:
+            current = _index(doc, page)
+    else:
+        before = _State(_read(doc), _slides(found))
+        typed = before.agenda or Agenda()
+        if not typed.chapters:
+            typed = Agenda(
+                tuple(
+                    core.Chapter(core.new_id(), text("agenda_placeholder", locale, number=str(n)))
+                    for n in range(1, core.PLACEHOLDERS + 1)
+                )
+            )
+    start = Draft(typed.chapters, before.slides, current, own)
+    for chapter_id in sorted(_deleted(before, typed)):  # deleted by typing: the divider goes
+        start = agendadraft.unplace(start, chapter_id)
+    return before, start
 
 
 def _deleted(before: _State, after: Agenda) -> frozenset[str]:
@@ -306,16 +414,16 @@ def _apply(doc: Any, state: _State, locale: str) -> None:
         else:
             store.write_property(doc, store.AGENDA_PROPERTY, core.to_json(state.agenda))
         pages = doc.getDrawPages()
-        remove, insert = core.changes(_slides(_find(doc)), state.slides)
+        remove, insert = core.changes(_slides(_find(doc)), state.slides, state.moved)
         for index in remove:
             page = pages.getByIndex(index)
-            if role_of_page(page) in state.kept:
+            if role_of_page(page) in state.drop:
                 _drop_list(page)
             else:
                 pages.remove(page)
         new_roles: set[str] = set()
         for slide in insert:
-            if slide.role in state.kept:  # undo: the slide is still there, only its list is gone
+            if slide.role in state.fill:  # the slide is still there, only its list is gone
                 _new_list(doc, pages.getByIndex(slide.index), slide.role)
                 continue
             page = pages.insertNewByIndex(slide.index - 1)  # inserts after the given index
@@ -382,7 +490,7 @@ def _draw(doc: Any, state: _State, new_roles: set[str]) -> None:
     if state.main_text is None:
         written = core.lines(state.agenda, colours, pages=pages)
         texts = [line.text for line in written]
-        _write_main(doc, main_list, texts, [line.level for line in written])
+        _write_main(doc, main_list, texts, [line.level for line in written], state.renames)
     else:
         _write_main(doc, main_list, state.main_text, state.main_levels)
     font = _font(main_list)
@@ -405,7 +513,13 @@ def _draw(doc: Any, state: _State, new_roles: set[str]) -> None:
         _write_divider(doc, shape, core.lines(state.agenda, colours, chapter_id, pages), font)
 
 
-def _write_main(doc: Any, shape: Any, lines: Sequence[str], levels: Sequence[int]) -> None:
+def _write_main(
+    doc: Any,
+    shape: Any,
+    lines: Sequence[str],
+    levels: Sequence[int],
+    renames: Sequence[tuple[str, str]] = (),
+) -> None:
     """Write ``lines`` into the main list without losing what the user formatted.
 
     Where the titles stay the same paragraphs only what stands around them changes. Otherwise the
@@ -430,6 +544,7 @@ def _write_main(doc: Any, shape: Any, lines: Sequence[str], levels: Sequence[int
     else:
         looks = {parts[1]: _look(p) for p, parts in zip(paragraphs, old, strict=True) if parts[1]}
         plain = next(iter(looks.values()), None)
+        looks.update({new: looks[old] for new, old in renames if old in looks})
         if plain is None:  # a new list
             plain = {**(_look(paragraphs[0]) if paragraphs else {}), "ParaBottomMargin": SPACING}
         shape.String = "\n".join(lines)

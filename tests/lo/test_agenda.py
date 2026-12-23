@@ -8,9 +8,9 @@ import uno
 from helpers import close, dispatch, new_impress, save_and_reload, uno_command
 
 from librecharts.core import agenda as core
-from librecharts.core import style
+from librecharts.core import agendadraft, style
 from librecharts.core.messages import text
-from librecharts.lo import agenda, ui
+from librecharts.lo import agenda, agendadialog, ui
 
 INSERT = "org.librecharts:InsertAgenda"
 START = "org.librecharts:StartChapter"
@@ -412,6 +412,159 @@ def test_page_numbers_are_links_to_the_dividers_and_follow_on_save(ctx):
         doc.store()
         assert [number for number, _ in _links(_list(doc))] == ["5", "8"]
         assert not doc.isModified()  # the refresh is part of what was saved
+    finally:
+        close(ctx, doc)
+
+
+def _edit(ctx, doc, chapters, remove=(), place=()):
+    """What the dialog does on OK: ``chapters`` are (id, level, title)."""
+    edit = agendadraft.Edit(
+        tuple(core.Chapter(i, title, level) for i, level, title in chapters), remove, place
+    )
+    dispatch(ctx, doc, "org.librecharts:EditAgenda?" + agendadraft.to_query(edit))
+
+
+def _stored(doc):
+    return [(c[0], 1 if "." not in c[1] else 2, c[2]) for c in agenda.chapters(doc)]
+
+
+def test_the_dialog_inserts_an_agenda_in_one_undo_step(ctx):
+    doc = _deck(ctx, 3)
+    try:
+        _go(doc, "Slide 1")
+        depth = _undo_depth(doc)
+
+        _edit(ctx, doc, [("a" * 12, 1, "Market"), ("b" * 12, 2, "Rivals")])
+
+        assert _outline(doc) == ["Slide 1", "agenda", "Slide 2", "Slide 3"]
+        assert _list(doc).String == "1\tMarket\n1.1\tRivals"
+        assert _undo_depth(doc) == depth + 1
+        uno_command(ctx, doc, ".uno:Undo")
+        assert _outline(doc) == ["Slide 1", "Slide 2", "Slide 3"]
+    finally:
+        close(ctx, doc)
+
+
+def test_the_dialog_renames_reorders_and_places_dividers(ctx):
+    doc = _with_two_chapters(ctx)  # Slide 1, agenda, divider, 2, 3, divider, 4, 5
+    try:
+        first, second, third = _stored(doc)
+        characters = _list(doc).getText().createTextCursorByRange(_first_paragraph(_list(doc)))
+        characters.CharPosture = uno.Enum("com.sun.star.awt.FontSlant", "ITALIC")
+        _go(doc, "Slide 3")
+        before, listed, depth = _outline(doc), _list(doc).String, _undo_depth(doc)
+
+        # rename the first, swap the other two, a divider for the third before "Slide 3",
+        # none for the second any more
+        renamed = (first[0], 1, "Ausblick")
+        _edit(ctx, doc, [renamed, third, second], remove=(second[0],), place=(third[0],))
+
+        names = ["Ausblick", third[2], second[2]]
+        assert _titles(doc) == tuple(names)
+        assert _outline(doc) == [
+            "Slide 1",
+            "agenda",
+            "divider Ausblick",
+            "Slide 2",
+            f"divider {third[2]}",
+            "Slide 3",
+            "Slide 4",
+            "Slide 5",
+        ]
+        assert [number for number, _ in _links(_list(doc))] == ["3", "5"]
+        assert _first_paragraph(_list(doc)).createEnumeration().nextElement().CharPosture.value == (
+            "ITALIC"
+        )
+        assert _undo_depth(doc) == depth + 1
+        after = _outline(doc)
+
+        uno_command(ctx, doc, ".uno:Undo")
+        assert (_outline(doc), _list(doc).String) == (before, listed)
+        uno_command(ctx, doc, ".uno:Redo")
+        assert _outline(doc) == after
+    finally:
+        close(ctx, doc)
+
+
+def test_moving_a_divider_with_own_content_leaves_the_slide_and_undo_brings_it_back(ctx):
+    doc = _with_two_chapters(ctx)
+    try:
+        divider = doc.getDrawPages().getByIndex(2)
+        note = doc.createInstance("com.sun.star.drawing.TextShape")
+        divider.add(note)
+        note.String = "Mine"
+        first = _stored(doc)[0]
+        _go(doc, "Slide 3")
+        before = _outline(doc)
+
+        _edit(ctx, doc, _stored(doc), remove=(first[0],), place=(first[0],))
+
+        outline = _outline(doc)
+        assert outline[4:6] == [f"divider {first[2]}", "Slide 3"]
+        assert outline[2] == "?"  # a normal slide with the user's text
+        assert "Mine" in [s.String for s in _page_shapes(doc.getDrawPages().getByIndex(2))]
+
+        uno_command(ctx, doc, ".uno:Undo")
+        assert _outline(doc) == before
+        uno_command(ctx, doc, ".uno:Redo")
+        assert _outline(doc) == outline
+    finally:
+        close(ctx, doc)
+
+
+def test_a_chapter_without_a_divider_can_start_on_any_slide(ctx):
+    doc = _with_two_chapters(ctx)
+    try:
+        third = _stored(doc)[2]
+        _go(doc, "Slide 5")
+
+        dispatch(ctx, doc, f"{START}?id={third[0]}")
+
+        assert _outline(doc)[-2:] == [f"divider {third[2]}", "Slide 5"]
+        current = doc.getCurrentController().getCurrentPage()
+        assert agenda.role_of_page(current) == third[0]
+        assert [c[3] for c in agenda.chapters(doc)] == [3, 6, 8]
+    finally:
+        close(ctx, doc)
+
+
+def test_the_dialog_edits_a_draft_and_hands_over_what_changed(ctx):
+    doc = _with_two_chapters(ctx)
+    try:
+        controller = doc.getCurrentController()
+        _go(doc, "Slide 5")
+        start = agenda.draft(doc, controller, ui.ui_locale(ctx))
+        session = agendadialog.Session(ctx, controller.getFrame(), start)
+        try:
+            control = session.dialog.getControl
+            enabled = lambda name: session.dialog.getModel().getByName(name).Enabled  # noqa: E731
+            assert (enabled("place"), enabled("remove"), enabled("up")) == (True, True, False)
+
+            session.press("new")  # behind the first chapter
+            control("title").setText("Added")
+            session.textChanged(None)  # not sent for a text set by code
+            session.press("to_subchapter")
+            session.press("place")
+            assert [session.data.getCellData(1, row).strip() for row in range(4)][1] == "Added"
+            assert session.data.getCellData(2, 1) != "-"
+            assert session.data.getCellData(0, 1) == "1.1"
+            assert session.dialog.getModel().getByName("hint").Label  # out of order now
+
+            control("title").setText("")
+            session.textChanged(None)
+            session.press("ok")
+            unfinished = session.outcome  # a chapter needs a title, so the dialog stays open
+            assert unfinished is None
+            control("title").setText("Added")
+            session.textChanged(None)
+            session.press("ok")
+            change: agendadraft.Edit | None = getattr(session, "outcome", None)
+        finally:
+            session.dialog.dispose()
+        assert change is not None
+        assert [(c.title, c.level) for c in change.chapters][1] == ("Added", 2)
+        assert change.place == (change.chapters[1].id,)
+        assert change.remove == ()
     finally:
         close(ctx, doc)
 

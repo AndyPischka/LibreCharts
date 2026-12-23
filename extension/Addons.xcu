@@ -1249,6 +1249,19 @@
               <node oor:name="m09_02" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
+                  <value xml:lang="en-US">Edit agenda...</value>
+                  <value xml:lang="de">Agenda bearbeiten...</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:EditAgenda</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m09_03" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
                   <value xml:lang="en-US">Start chapter here</value>
                   <value xml:lang="de">Kapitel hier beginnen</value>
                 </prop>
@@ -1259,7 +1272,7 @@
                   <value>_self</value>
                 </prop>
               </node>
-              <node oor:name="m09_03" oor:op="replace">
+              <node oor:name="m09_04" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Update agenda</value>

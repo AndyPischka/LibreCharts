@@ -69,6 +69,7 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `elements.py` | Harvey ball and check mark names (state in the group name, ending in a letter), the cycle of states and the primitives of each (ADR 0021) |
 | `arrange.py` | Geometry of same width / height / size, grid and swap on rectangles |
 | `agenda.py` | The agenda: list shape names, chapters and their JSON, titles from the main slide's text, reconciling edits, what *Insert agenda*, *Start chapter here* and *Update agenda* change, the numbered and highlighted list lines (ADR 0022) |
+| `agendadraft.py` | What the agenda dialog changes before the presentation does: chapters and dividers added, moved, removed, and the arguments of *Edit agenda* (ADR 0022) |
 | `geometry.py` | Circle geometry: `polar` and `sector` (pie and doughnut segments as point lists; shared with the Harvey balls of M12) |
 | `gantt.py` | Gantt data sheet rules (one row per activity; label, start, end, remark, phase and further start/end pairs by column position) -> rows with bars and milestones, of type bar, milestone, phase or heading; Calc serial numbers <-> dates; sort by the earliest start (ADR 0019, M17) |
 | `gantt_import.py` | Import of Gantt data: CSV by header or position, MSPDI XML and ProjectLibre `.pod`, the base calendar, and the imported table as a data sheet (M17) |
@@ -137,7 +138,8 @@ so every released schema version must stay readable (`state_io.py`).
 | `undo.py` | One explicit undo action per chart operation; the actions of a closing document are kept until it is gone (ADR 0050) |
 | `elements.py` | Harvey balls and check marks: find, insert, change state (one undo step), re-lay out after a resize; the state is the group name (ADR 0021) |
 | `arrange.py` | The selected shapes and the undo action for same size, grid and swap; the geometry is `core/arrange.py` |
-| `agenda.py` | Finds the agenda slides by their list shapes, inserts and removes slides, writes the lists; every command is one undo action that re-applies the agenda before or after it (ADR 0022) |
+| `agenda.py` | Finds the agenda slides by their list shapes, inserts and removes slides, writes the lists; every command is one undo action that re-applies the agenda before or after it; refreshes the page numbers on save (ADR 0022) |
+| `agendadialog.py` | The *Edit agenda* dialog: a list of chapters over a `core/agendadraft.py` draft, handed to `agenda.py` on OK (ADR 0022) |
 | `chart.py` | Insert (with the UI locale for number formats), `redraw`, `add_annotation`, `apply_changes`, `set_scheme`, `fit_to_size`: chart operations on a presentation |
 | `datasheet.py` | Calc window as a transient view: write stored cells (Gantt date columns in a date format), sync every committed edit back; a protected read-only view for linked charts; sets off the headings and shows the guide, whole rows and columns only (ADR 0045) |
 | `placement.py` | Finds the empty content placeholders of the current slide and replaces one by a new chart, in one undo step (ADR 0045) |

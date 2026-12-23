@@ -53,6 +53,7 @@ LOCAL = "panel:"  # commands the panel carries out itself
 # the sections a new user sees closed
 DEFAULT_COLLAPSED = ("data", "axes", "labels")
 
+_CHAPTER_WIDTH = 28  # characters of a chapter title the sidebar shows; longer ones are cut
 _FONT_SIZES = (None, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0, 24.0)
 _LEGEND = get_args(LegendPosition)
 _ALIGNS = get_args(LegendAlign)
@@ -243,7 +244,8 @@ class Context:
 
     ``scheme_name`` and ``palette`` are the document's current colour scheme.
     ``element_selected`` is whether a Harvey ball or check mark is selected and ``shapes_selected``
-    how many shapes are. ``has_agenda`` is whether the presentation has an agenda. ``simulation``
+    how many shapes are. ``has_agenda`` is whether the presentation has an agenda and ``chapters``
+    its (id, number, title, slide number of the divider or ``None``). ``simulation``
     is the colour-blindness simulation the charts are drawn with. ``text_selected`` is whether a
     single text shape is selected and ``text_link`` its link to a cell, if it has one.
     ``open_data`` is the setting that a new chart opens its data sheet. ``series`` and
@@ -256,6 +258,7 @@ class Context:
     element_selected: bool = False
     shapes_selected: int = 0
     has_agenda: bool = False
+    chapters: tuple[tuple[str, str, str, int | None], ...] = ()
     templates: tuple[str, ...] = ()
     simulation: colorblind.Kind | None = None
     text_selected: bool = False
@@ -340,7 +343,7 @@ def content(
             Icons("elements", _elements(locale, context.element_selected)),
         ),
         section("arrange", "panel_arrange", Icons("arrange", _arrange(locale, context))),
-        section("agenda", "panel_agenda", Flow("agenda", _agenda(locale, context.has_agenda))),
+        section("agenda", "panel_agenda", *_agenda(locale, context)),
         section(
             "text_link",
             "panel_text_link",
@@ -870,10 +873,39 @@ def _arrange(locale: str, context: Context) -> tuple[Button, ...]:
     )
 
 
-def _agenda(locale: str, has_agenda: bool) -> tuple[Button, ...]:
+def _agenda(locale: str, context: Context) -> tuple[Control, ...]:
+    """The commands, the chapters with the slides of their dividers, and a button for every
+    chapter that has none."""
+    commands = Flow("agenda", _agenda_buttons(locale, context.has_agenda))
+    if not context.chapters:
+        return (commands,)
+    chapters = [
+        (i, n, t if len(t) <= _CHAPTER_WIDTH else t[: _CHAPTER_WIDTH - 1].rstrip() + "…", s)
+        for i, n, t, s in context.chapters
+    ]
+    lines = [
+        text("agenda_chapter_open", locale, number=number, title=title)
+        if slide is None
+        else text("agenda_chapter_line", locale, number=number, title=title, slide=str(slide))
+        for _, number, title, slide in chapters
+    ]
+    open_ = tuple(
+        Button(
+            text("agenda_start_here", locale, number=number, title=title),
+            f"{PROTOCOL}StartChapter?id={chapter_id}",
+        )
+        for chapter_id, number, title, slide in chapters
+        if slide is None
+    )
+    listed = Label("agenda_chapters", "\n".join(lines), len(lines))
+    return (commands, listed, *((Flow("agenda_open", open_),) if open_ else ()))
+
+
+def _agenda_buttons(locale: str, has_agenda: bool) -> tuple[Button, ...]:
     return (
         # always enabled: after its main slide was deleted, an agenda is inserted again
         _button("menu_insert_agenda", "InsertAgenda", "", locale),
+        _button("menu_edit_agenda", "EditAgenda", "", locale),
         # The panel learns of a slide change only from a selection or modify event; switching
         # slides fires neither, so the current slide here is stale. Enabled with an agenda;
         # the command refuses with a message on an agenda slide.

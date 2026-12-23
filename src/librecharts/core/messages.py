@@ -1376,6 +1376,104 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Update agenda",
         "de": "Agenda aktualisieren",
     },
+    "menu_edit_agenda": {
+        "en": "Edit agenda...",
+        "de": "Agenda bearbeiten...",
+    },
+    "agenda_dialog_title": {
+        "en": "Edit agenda",
+        "de": "Agenda bearbeiten",
+    },
+    "agenda_column_number": {
+        "en": "#",
+        "de": "#",
+    },
+    "agenda_column_title": {
+        "en": "Chapter",
+        "de": "Kapitel",
+    },
+    "agenda_column_divider": {
+        "en": "Divider",
+        "de": "Trennfolie",
+    },
+    "agenda_on_slide": {
+        "en": "slide {number}",
+        "de": "Folie {number}",
+    },
+    "agenda_new": {
+        "en": "New",
+        "de": "Neu",
+    },
+    "agenda_up": {
+        "en": "Move up",
+        "de": "Nach oben",
+    },
+    "agenda_down": {
+        "en": "Move down",
+        "de": "Nach unten",
+    },
+    "agenda_to_chapter": {
+        "en": "To chapter",
+        "de": "Zum Kapitel",
+    },
+    "agenda_to_subchapter": {
+        "en": "To subchapter",
+        "de": "Zum Unterkapitel",
+    },
+    "agenda_delete": {
+        "en": "Delete",
+        "de": "Löschen",
+    },
+    "agenda_title_label": {
+        "en": "Title:",
+        "de": "Titel:",
+    },
+    "agenda_place": {
+        "en": "Divider before current slide",
+        "de": "Trennfolie vor aktueller Folie",
+    },
+    "agenda_remove_divider": {
+        "en": "Remove divider",
+        "de": "Trennfolie entfernen",
+    },
+    "agenda_order_hint": {
+        "en": (
+            "!  The dividers stand in another order than the list. Move the slides in the "
+            "slide sorter."
+        ),
+        "de": (
+            "!  Die Trennfolien stehen in anderer Reihenfolge als die Liste. Folien im "
+            "Foliensortierer verschieben."
+        ),
+    },
+    "agenda_place_hint": {
+        "en": "To place a divider, open this dialog on the first slide of the chapter.",
+        "de": "Für eine Trennfolie den Dialog auf der ersten Folie des Kapitels öffnen.",
+    },
+    "agenda_empty_title": {
+        "en": "Every chapter needs a title.",
+        "de": "Jedes Kapitel braucht einen Titel.",
+    },
+    "agenda_bad_edit": {
+        "en": "The agenda was not changed: the arguments of the command are invalid.",
+        "de": "Die Agenda wurde nicht geändert: Die Argumente des Befehls sind ungültig.",
+    },
+    "agenda_start_here": {
+        "en": "Start here: {number} {title}",
+        "de": "Hier beginnen: {number} {title}",
+    },
+    "agenda_chapter_line": {
+        "en": "{number}  {title} · slide {slide}",
+        "de": "{number}  {title} · Folie {slide}",
+    },
+    "agenda_chapter_open": {
+        "en": "{number}  {title} · no divider",
+        "de": "{number}  {title} · ohne Trennfolie",
+    },
+    "agenda_place_later": {
+        "en": "Dividers can be placed once the agenda is inserted.",
+        "de": "Trennfolien lassen sich setzen, sobald die Agenda eingefügt ist.",
+    },
     "agenda_title": {
         "en": "Agenda",
         "de": "Agenda",
@@ -1418,14 +1516,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         ),
     },
     "agenda_slide_kept": {
-        "en": (
-            "Divider slides of deleted chapters that hold your own content stay as normal "
-            "slides: {count}."
-        ),
-        "de": (
-            "Trennfolien gelöschter Kapitel mit eigenem Inhalt bleiben als normale Folien "
-            "erhalten: {count}."
-        ),
+        "en": ("Divider slides that hold your own content stay as normal slides: {count}."),
+        "de": ("Trennfolien mit eigenem Inhalt bleiben als normale Folien stehen: {count}."),
     },
     "agenda_first_slide": {
         "en": "A chapter cannot start on the first slide.",
@@ -3334,6 +3426,7 @@ ADDON_KEYS: dict[str, str] = {
     "Arrange?op=size": "menu_arrange_size",
     "Arrange?op=swap": "menu_arrange_swap",
     "InsertAgenda": "menu_insert_agenda",
+    "EditAgenda": "menu_edit_agenda",
     "StartChapter": "menu_start_chapter",
     "UpdateAgenda": "menu_update_agenda",
     "ExportCsv": "menu_export_csv",

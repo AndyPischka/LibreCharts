@@ -31,6 +31,8 @@ from librecharts.core.panel import (
     DEFAULT_COLLAPSED,
     Choice,
     Context,
+    Flow,
+    Label,
     Swatches,
     Toggle,
     content,
@@ -339,16 +341,38 @@ def test_element_and_arrange_buttons_have_icons() -> None:
 def test_agenda_buttons_follow_the_agenda() -> None:
     assert [b.enabled for b in buttons(content(None, False, "en-US"), "agenda")] == [
         True,
+        True,
         False,
         False,
     ]
     german = buttons(content(None, False, "de-DE", Context(has_agenda=True)), "agenda")
     assert [b.title for b in german] == [
         "Agenda einfügen",
+        "Agenda bearbeiten...",
         "Kapitel hier beginnen",
         "Agenda aktualisieren",
     ]
     assert all(b.enabled for b in german)
+
+
+def test_the_agenda_section_lists_the_chapters_and_offers_the_missing_dividers() -> None:
+    chapters = (
+        ("a" * 12, "1", "Markt", 3),
+        ("b" * 12, "1.1", "Ein Wettbewerber mit einem sehr langen Namen", None),
+    )
+    panel = content(None, False, "de-DE", Context(has_agenda=True, chapters=chapters))
+
+    listed = panel.find("agenda_chapters")
+    assert isinstance(listed, Label)
+    assert listed.lines == 2
+    assert listed.text == ("1  Markt · Folie 3\n1.1  Ein Wettbewerber mit einem… · ohne Trennfolie")
+    offered = panel.find("agenda_open")
+    assert isinstance(offered, Flow)
+    assert [b.command for b in offered.buttons] == [f"org.librecharts:StartChapter?id={'b' * 12}"]
+    assert offered.buttons[0].title.startswith("Hier beginnen: 1.1 Ein")
+
+    complete = content(None, False, "de-DE", Context(has_agenda=True, chapters=chapters[:1]))
+    assert complete.find("agenda_open") is None
 
 
 def test_scheme_simulation_and_templates_are_lists() -> None:

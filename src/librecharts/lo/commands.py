@@ -14,6 +14,7 @@ import uno
 
 from librecharts import api
 from librecharts.core import (
+    agendadraft,
     annotations,
     colorblind,
     csvexport,
@@ -41,6 +42,7 @@ from librecharts.core import regions as core_regions
 from librecharts.core import samescale as core_samescale
 from librecharts.core import table as core_table
 from librecharts.core import templates as core_templates
+from librecharts.core.agenda import AgendaError
 from librecharts.core.datasheet import SAMPLES, VARIANT_SAMPLES
 from librecharts.core.deck import DeckError
 from librecharts.core.layout.chart import layout_chart
@@ -59,6 +61,7 @@ from librecharts.core.picking import PickSession, annotation_kind, supports
 from librecharts.core.state_io import StateError
 from librecharts.lo import agenda as lo_agenda
 from librecharts.lo import (
+    agendadialog,
     alttextall,
     auditdialog,
     axisdialog,
@@ -325,8 +328,36 @@ def insert_agenda(ctx: Any, frame: Any) -> None:
     _agenda(ctx, frame, lo_agenda.insert)
 
 
-def start_chapter(ctx: Any, frame: Any) -> None:
-    _agenda(ctx, frame, lo_agenda.start_chapter)
+def start_chapter(ctx: Any, frame: Any, query: str = "") -> None:
+    """Without arguments the next chapter; ``id=...`` one the agenda already has."""
+    chapter_id = parse_qs(query).get("id", [""])[0]
+    if chapter_id:
+        _agenda(
+            ctx,
+            frame,
+            lambda doc, controller, locale: lo_agenda.start_chapter_of(
+                doc, controller, locale, chapter_id
+            ),
+        )
+    else:
+        _agenda(ctx, frame, lo_agenda.start_chapter)
+
+
+def edit_agenda(ctx: Any, frame: Any, query: str = "") -> None:
+    """The agenda dialog; with arguments what a dialog handed over, applied without one."""
+
+    def command(doc: Any, controller: Any, locale: str) -> int:
+        if query:
+            try:
+                change: agendadraft.Edit | None = agendadraft.from_query(query)
+            except AgendaError:
+                raise lo_agenda.Refused("agenda_bad_edit") from None
+        else:
+            start = lo_agenda.draft(doc, controller, locale)
+            change = agendadialog.ask(ctx, frame, start)
+        return 0 if change is None else lo_agenda.edit(doc, controller, locale, change)
+
+    _agenda(ctx, frame, command)
 
 
 def update_agenda(ctx: Any, frame: Any) -> None:

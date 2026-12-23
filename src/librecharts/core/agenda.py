@@ -290,7 +290,7 @@ def insert_agenda(
         raise AgendaError("the presentation already has an agenda")
     if agenda is None or not agenda.chapters:
         agenda = Agenda(tuple(Chapter(make_id(), title) for title in placeholders))
-    return Outcome(agenda, _with(slides, Slide(index + 1, MAIN)))
+    return Outcome(agenda, with_slide(slides, Slide(index + 1, MAIN)))
 
 
 def update(
@@ -311,7 +311,7 @@ def update(
         raise AgendaError("an agenda needs at least one chapter")
     updated = reconcile(agenda, titles, make_id, levels)
     deleted = set(agenda.ids()) - set(updated.ids())
-    return Outcome(updated, _without(slides, deleted, keep))
+    return Outcome(updated, without_slides(slides, deleted, keep))
 
 
 def start_chapter(
@@ -351,18 +351,18 @@ def start_chapter(
     else:
         chapter_id = make_id()
         chapters.insert(position, Chapter(chapter_id, title))
-    outcome = Outcome(Agenda(tuple(chapters)), _with(updated.slides, Slide(at, chapter_id)))
+    outcome = Outcome(Agenda(tuple(chapters)), with_slide(updated.slides, Slide(at, chapter_id)))
     return outcome, chapter_id
 
 
 def changes(
-    current: Sequence[Slide], target: Sequence[Slide]
+    current: Sequence[Slide], target: Sequence[Slide], moved: Collection[str] = ()
 ) -> tuple[tuple[int, ...], tuple[Slide, ...]]:
     """What turns the agenda slides ``current`` into ``target``: the page indices to remove
     (descending, so each stays valid) and the slides to insert (ascending, each at its index).
-    A role in both keeps its slide where it is."""
-    wanted = {slide.role for slide in target}
-    present = {slide.role for slide in current}
+    A role in both keeps its slide where it is, unless it is in ``moved``."""
+    wanted = {slide.role for slide in target}.difference(moved)
+    present = {slide.role for slide in current}.difference(moved)
     remove = sorted((s.index for s in current if s.role not in wanted), reverse=True)
     insert = sorted((s for s in target if s.role not in present), key=lambda s: s.index)
     return tuple(remove), tuple(insert)
@@ -415,13 +415,15 @@ def _contrast(first: int, second: int) -> float:
     return (lighter + 0.05) / (darker + 0.05)
 
 
-def _with(slides: Sequence[Slide], new: Slide) -> tuple[Slide, ...]:
+def with_slide(slides: Sequence[Slide], new: Slide) -> tuple[Slide, ...]:
     """``slides`` after inserting ``new`` at its index: the slides from there on move down."""
     moved = [Slide(s.index + 1, s.role) if s.index >= new.index else s for s in slides]
     return tuple(sorted((*moved, new), key=lambda s: s.index))
 
 
-def _without(slides: Sequence[Slide], roles: set[str], keep: Collection[str]) -> tuple[Slide, ...]:
+def without_slides(
+    slides: Sequence[Slide], roles: set[str], keep: Collection[str]
+) -> tuple[Slide, ...]:
     """The agenda slides without those of ``roles``; the slides after a removed one move up,
     which the ones in ``keep`` are not."""
     removed = sorted(s.index for s in slides if s.role in roles and s.role not in keep)

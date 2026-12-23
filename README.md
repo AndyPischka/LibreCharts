@@ -33,7 +33,8 @@ Charts are drawn as native shapes and fed from a Calc data sheet.
 - **Gantt charts:** **several bars per row**, **working-day calendars** and **import from CSV or
   ProjectLibre**.
 - **Beyond charts:** **Harvey balls**, **check marks**, **arranging shapes** (same size, grid,
-  swap), an **agenda** with a highlighted divider slide before every chapter, **tables and 2x2
+  swap), an **agenda** with a highlighted divider slide before every chapter, subchapters, linked
+  page numbers and an editing dialog, **tables and 2x2
   matrices**, **process, chevron and pyramid graphics** and an **icon set**.
 - **Automation and quality:** decks can be **built from templates**, **checked against a corporate
   design** and fixed in one step, and **audited with jump-to-slide**; every element carries

@@ -1,0 +1,264 @@
+# pyright: reportMissingImports=false, reportMissingModuleSource=false
+"""The dialog that edits the agenda: its chapters, their levels and their dividers.
+
+It edits a ``core/agendadraft.py`` draft and changes nothing itself: *OK* hands over what
+``lo/agenda.py`` applies as one undo step.
+"""
+
+from __future__ import annotations
+
+import traceback
+from typing import Any
+
+import uno
+import unohelper
+from com.sun.star.awt import Selection, XActionListener, XTextListener
+from com.sun.star.awt.grid import XGridSelectionListener
+
+from librecharts.core import agendadraft
+from librecharts.core.agenda import MAIN, Agenda, numbers
+from librecharts.core.agendadraft import Draft, Edit
+from librecharts.core.messages import text
+from librecharts.lo import ui
+
+_PUSH_BUTTON_CANCEL = 2  # com.sun.star.awt.PushButtonType.CANCEL
+_SINGLE = uno.Enum("com.sun.star.view.SelectionType", "SINGLE")
+_INDENT = "      "  # in front of the title of a subchapter
+_WARNING = 0xB35900
+_VISIBLE_ROWS = 10  # the list gets a scrollbar beyond these
+# name, message, top of the buttons right of the list
+_SIDE = (
+    ("new", "agenda_new", 10),
+    ("up", "agenda_up", 30),
+    ("down", "agenda_down", 46),
+    ("to_chapter", "agenda_to_chapter", 66),
+    ("to_subchapter", "agenda_to_subchapter", 82),
+    ("delete", "agenda_delete", 102),
+)
+
+
+def ask(ctx: Any, frame: Any, start: Draft) -> Edit | None:
+    """What the user changed, or ``None`` if cancelled."""
+    session = Session(ctx, frame, start)
+    try:
+        session.dialog.execute()
+    finally:
+        session.dialog.dispose()
+    return session.outcome
+
+
+class Session(unohelper.Base, XActionListener, XTextListener, XGridSelectionListener):
+    """The open dialog and the draft it shows."""
+
+    def __init__(self, ctx: Any, frame: Any, start: Draft) -> None:
+        self.locale = ui.ui_locale(ctx)
+        self.draft = start
+        self.outcome: Edit | None = None
+        self.selected = 0
+        self.busy = False  # while the dialog writes its own controls
+        self.error = ""
+        self.dialog, self.data = _build(ctx, frame, self.locale)
+        for name, _, _ in _SIDE:
+            self.dialog.getControl(name).addActionListener(self)
+        for name in ("place", "remove", "ok"):
+            self.dialog.getControl(name).addActionListener(self)
+        self.dialog.getControl("rows").addSelectionListener(self)
+        self.dialog.getControl("title").addTextListener(self)
+        self.show()
+
+    # what the user does
+
+    def actionPerformed(self, event: Any) -> None:
+        try:
+            self.press(str(event.Source.getModel().Name))
+        except Exception:
+            traceback.print_exc()
+
+    def press(self, name: str) -> None:
+        draft, at = self.draft, self.selected
+        self.error = ""
+        if name == "ok":
+            self.finish()
+            return
+        if name == "new":
+            draft, at = agendadraft.add(draft, at, text("agenda_new_chapter", self.locale))
+        elif name in ("up", "down"):
+            draft, at = agendadraft.move(draft, at, -1 if name == "up" else 1)
+        elif name in ("to_chapter", "to_subchapter"):
+            draft = agendadraft.set_level(draft, at, 1 if name == "to_chapter" else 2)
+        elif name == "delete" and len(draft.chapters) > 1:
+            draft = agendadraft.delete(draft, at)
+        elif name == "place":
+            draft = agendadraft.place(draft, draft.chapters[at].id)
+        elif name == "remove":
+            draft = agendadraft.unplace(draft, draft.chapters[at].id)
+        self.draft, self.selected = draft, min(at, len(draft.chapters) - 1)
+        self.show()
+        if name == "new":  # ready to type the title over
+            field = self.dialog.getControl("title")
+            field.setFocus()
+            field.setSelection(Selection(0, len(field.getText())))
+
+    def selectionChanged(self, event: Any) -> None:
+        try:
+            rows = self.dialog.getControl("rows").getSelectedRows()
+            if not self.busy and rows:
+                self.selected = int(rows[0])
+                self.show(rows=False)
+        except Exception:
+            traceback.print_exc()
+
+    def textChanged(self, event: Any) -> None:
+        try:
+            if self.busy:
+                return
+            title = str(self.dialog.getControl("title").getText())
+            self.draft = agendadraft.rename(self.draft, self.selected, title)
+            self.error = ""
+            self.data.updateCellData(1, self.selected, self._title(self.selected))
+        except Exception:
+            traceback.print_exc()
+
+    def finish(self) -> None:
+        empty = next((i for i, c in enumerate(self.draft.chapters) if not c.title.strip()), None)
+        if empty is not None:  # keep the dialog open and say what is wrong
+            self.selected, self.error = empty, text("agenda_empty_title", self.locale)
+            self.show()
+            return
+        self.outcome = agendadraft.result(self.draft)
+        self.dialog.endExecute()
+
+    def disposing(self, event: Any) -> None:
+        pass
+
+    # what the dialog shows
+
+    def _title(self, index: int) -> str:
+        chapter = self.draft.chapters[index]
+        return (_INDENT if chapter.level > 1 else "") + chapter.title
+
+    def show(self, rows: bool = True) -> None:
+        draft, at = self.draft, self.selected
+        self.busy = True
+        try:
+            dividers = agendadraft.dividers(draft)
+            disordered = agendadraft.out_of_order(draft)
+            if rows:
+                scroll = len(draft.chapters) > _VISIBLE_ROWS
+                self.dialog.getModel().getByName("rows").VScroll = scroll
+                self.data.removeAllRows()
+                for i, number in enumerate(numbers(Agenda(draft.chapters))):
+                    slide = dividers.get(draft.chapters[i].id)
+                    where = "-"
+                    if slide is not None:
+                        where = text("agenda_on_slide", self.locale, number=str(slide))
+                        where += "  !" if draft.chapters[i].id in disordered else ""
+                    self.data.addRow("", (number, self._title(i), where))
+                self.dialog.getControl("rows").selectRow(at)
+            chapter = draft.chapters[at]
+            self.dialog.getControl("title").setText(chapter.title)
+            main = any(slide.role == MAIN for slide in draft.slides)
+            for name, enabled in (
+                ("up", at > 0),
+                ("down", at < len(draft.chapters) - 1),
+                ("to_chapter", chapter.level > 1),
+                ("to_subchapter", at > 0 and chapter.level == 1),
+                ("delete", len(draft.chapters) > 1),
+                ("place", draft.current is not None),
+                ("remove", chapter.id in dividers),
+            ):
+                self.dialog.getModel().getByName(name).Enabled = enabled
+            hint = self.error
+            if not hint and disordered:
+                hint = text("agenda_order_hint", self.locale)
+            if not hint and draft.current is None:
+                key = "agenda_place_hint" if main else "agenda_place_later"
+                hint = text(key, self.locale)
+            label = self.dialog.getModel().getByName("hint")
+            label.Label = hint
+            label.TextColor = _WARNING
+        finally:
+            self.busy = False
+
+
+def _build(ctx: Any, frame: Any, locale: str) -> tuple[Any, Any]:
+    """The dialog control, not yet shown, and the data of its list. Sizes are in "Map AppFont"
+    units."""
+    smgr = ctx.ServiceManager
+    model = smgr.createInstanceWithContext("com.sun.star.awt.UnoControlDialogModel", ctx)
+    model.Title = text("agenda_dialog_title", locale)
+    model.Width, model.Height = 280, 226
+
+    def add(kind: str, name: str, x: int, y: int, width: int, height: int, **props: Any) -> Any:
+        control = model.createInstance(f"com.sun.star.awt.{kind}Model")
+        model.insertByName(name, control)
+        control.PositionX, control.PositionY = x, y
+        control.Width, control.Height = width, height
+        for prop, value in props.items():
+            setattr(control, prop, value)
+        return control
+
+    columns = smgr.createInstanceWithContext("com.sun.star.awt.grid.DefaultGridColumnModel", ctx)
+    for key, width in (
+        ("agenda_column_number", 24),
+        ("agenda_column_title", 112),
+        ("agenda_column_divider", 46),
+    ):
+        column = columns.createColumn()
+        column.Title, column.ColumnWidth, column.Flexibility = text(key, locale), width, 0
+        columns.addColumn(column)
+    data = smgr.createInstanceWithContext("com.sun.star.awt.grid.DefaultGridDataModel", ctx)
+    add(
+        "grid.UnoControlGrid",
+        "rows",
+        10,
+        10,
+        194,
+        130,
+        ColumnModel=columns,
+        GridDataModel=data,
+        ShowColumnHeader=True,
+        SelectionModel=_SINGLE,
+        HScroll=False,
+        VScroll=False,
+    )
+    for name, key, top in _SIDE:
+        add("UnoControlButton", name, 210, top, 60, 14, Label=text(key, locale))
+    add(
+        "UnoControlFixedText",
+        "title_label",
+        10,
+        148,
+        30,
+        10,
+        Label=text("agenda_title_label", locale),
+    )
+    add("UnoControlEdit", "title", 42, 146, 162, 12, MaxTextLen=120)
+    add("UnoControlButton", "place", 42, 164, 100, 14, Label=text("agenda_place", locale))
+    add("UnoControlButton", "remove", 146, 164, 76, 14, Label=text("agenda_remove_divider", locale))
+    add("UnoControlFixedText", "hint", 10, 184, 260, 18, Label="", MultiLine=True)
+    add(
+        "UnoControlButton",
+        "ok",
+        166,
+        206,
+        50,
+        14,
+        Label=text("button_ok", locale),
+        DefaultButton=True,
+    )
+    add(
+        "UnoControlButton",
+        "cancel",
+        220,
+        206,
+        50,
+        14,
+        Label=text("button_cancel", locale),
+        PushButtonType=_PUSH_BUTTON_CANCEL,
+    )
+    dialog = smgr.createInstanceWithContext("com.sun.star.awt.UnoControlDialog", ctx)
+    dialog.setModel(model)
+    toolkit = smgr.createInstanceWithContext("com.sun.star.awt.Toolkit", ctx)
+    dialog.createPeer(toolkit, frame.getContainerWindow())
+    return dialog, data
