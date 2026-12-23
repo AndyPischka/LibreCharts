@@ -19,9 +19,11 @@ from typing import Any
 
 import uno
 
+from librecharts.core import agenda as core_agenda
 from librecharts.core import deck as core_deck
 from librecharts.core import links as core_links
-from librecharts.core.deck import Deck, DeckError
+from librecharts.core.deck import AgendaSpec, Deck, DeckError
+from librecharts.lo import agenda as lo_agenda
 from librecharts.lo import chart, closing, links, ui
 
 _NEVER_EXECUTE = 0  # com.sun.star.document.MacroExecMode.NEVER_EXECUTE
@@ -75,9 +77,14 @@ def build(ctx: Any, template_url: str, spec: Deck, out_url: str, locale: str = "
         duplicated = sorted(key for key, shapes in found.items() if len(shapes) > 1)
         if duplicated:
             raise DeckError("deck_duplicate_placeholders", ", ".join(duplicated))
+        if spec.agenda is not None:
+            _check_agenda(document, spec.agenda)
         for entry in spec.charts:
             (placeholder,) = found[entry.placeholder]  # one only, checked above
             _replace(document, placeholder, entry.state)
+        if spec.agenda is not None:  # last: it inserts slides between those of the template
+            slides = core_agenda.planned_slides(spec.agenda.after, spec.agenda.dividers)
+            lo_agenda.build(document, core_agenda.Agenda(spec.agenda.chapters), slides, locale)
         _save(document, target)
     finally:
         with contextlib.suppress(Exception):
@@ -86,6 +93,18 @@ def build(ctx: Any, template_url: str, spec: Deck, out_url: str, locale: str = "
     report = core_deck.built_report(len(spec.charts), core_links.file_name(target), locale)
     unused = core_deck.unused_report([key for key in found if key not in used], locale)
     return f"{report}\n{unused}" if unused else report
+
+
+def _check_agenda(doc: Any, agenda: AgendaSpec) -> None:
+    """Raise if the template cannot take the agenda, before anything is drawn."""
+    pages = doc.getDrawPages()
+    if lo_agenda.stored(doc) or any(
+        lo_agenda.role_of_page(pages.getByIndex(i)) is not None for i in range(pages.getCount())
+    ):
+        raise DeckError("deck_has_agenda")
+    last = max((agenda.after, *(number for _, number in agenda.dividers)))
+    if last > pages.getCount():
+        raise DeckError("deck_bad_agenda", f"slide: {last} > {pages.getCount()}")
 
 
 def read_spec(location: str) -> str:

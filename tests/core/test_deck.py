@@ -274,3 +274,53 @@ def test_the_deck_export_round_trips_the_other_threshold() -> None:
     restored = deck.parse(text({"version": 1, "charts": [entry]})).charts[0].state
     assert restored.other_threshold == 5.0
     assert restored.kind == "mekko"
+
+
+def _with_agenda(value: object) -> str:
+    return json.dumps({"agenda": value})
+
+
+def test_a_deck_can_be_an_agenda_alone() -> None:
+    found = deck.parse(
+        _with_agenda(
+            {
+                "after_slide": 2,
+                "chapters": [
+                    {"title": "1. Market", "level": 2, "slide": 3},
+                    {"title": "Rivals", "level": 2, "slide": 3},
+                    {"title": "Outlook"},
+                ],
+            }
+        )
+    )
+
+    assert found.charts == ()
+    assert found.agenda is not None
+    assert [(c.title, c.level) for c in found.agenda.chapters] == [
+        ("Market", 1),
+        ("Rivals", 2),
+        ("Outlook", 1),
+    ]
+    first, second, _ = (c.id for c in found.agenda.chapters)
+    assert found.agenda.dividers == ((first, 3), (second, 3))
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        [],
+        {"chapters": []},
+        {"chapters": ["Market"]},
+        {"chapters": [{"title": " "}]},
+        {"chapters": [{"title": "a\nb"}]},
+        {"chapters": [{"title": "a", "level": 3}]},
+        {"chapters": [{"title": "a", "slide": 1}]},
+        {"chapters": [{"title": "a", "slide": 4}, {"title": "b", "slide": 3}]},
+        {"after_slide": 0, "chapters": [{"title": "a"}]},
+        {"after_slide": True, "chapters": [{"title": "a"}]},
+    ],
+)
+def test_an_unusable_agenda_is_refused(value: object) -> None:
+    with pytest.raises(deck.DeckError) as error:
+        deck.parse(_with_agenda(value))
+    assert error.value.key == "deck_bad_agenda"

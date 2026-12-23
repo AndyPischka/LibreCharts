@@ -368,6 +368,18 @@ def changes(
     return tuple(remove), tuple(insert)
 
 
+def planned_slides(after: int, dividers: Sequence[tuple[str, int]]) -> tuple[Slide, ...]:
+    """The agenda slides of a presentation that gets its agenda at once: the main slide behind
+    slide ``after`` (from 1) and, for every (chapter id, slide number) of ``dividers``, a divider
+    before that slide. Both count the slides as they are without the agenda; the numbers must not
+    decrease and lie behind ``after``."""
+    found = [Slide(after, MAIN)]
+    found += [
+        Slide(number + behind, chapter_id) for behind, (chapter_id, number) in enumerate(dividers)
+    ]
+    return tuple(found)
+
+
 def page_numbers(slides: Sequence[Slide]) -> dict[str, int]:
     """The slide number (counted from 1) of every divider by its chapter id."""
     return {slide.role: slide.index + 1 for slide in slides if slide.role != MAIN}

@@ -2071,6 +2071,14 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "The deck specification contains no charts.",
         "de": "Die Deck-Beschreibung enthält keine Diagramme.",
     },
+    "deck_bad_agenda": {
+        "en": "The agenda in the deck specification is invalid: {detail}",
+        "de": "Die Agenda in der Deck-Beschreibung ist ungültig: {detail}",
+    },
+    "deck_has_agenda": {
+        "en": "The template already has an agenda.",
+        "de": "Die Vorlage hat schon eine Agenda.",
+    },
     "deck_bad_chart": {
         "en": "An entry of the deck specification is not a JSON object.",
         "de": "Ein Eintrag der Deck-Beschreibung ist kein JSON-Objekt.",

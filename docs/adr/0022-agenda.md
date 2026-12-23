@@ -1,6 +1,6 @@
 # 0022. Agenda
 
-- Status: accepted
+- Status: accepted, amended by [0054](0054-agenda-editing.md)
 - Date: 2026-10-29
 
 ## Context

@@ -33,6 +33,8 @@ from typing import Any, cast, get_args
 
 from librecharts.core import format as formats
 from librecharts.core import links
+from librecharts.core.agenda import Chapter, new_id
+from librecharts.core.agenda import entry as agenda_entry
 from librecharts.core.datasheet import Cell, state_from_table
 from librecharts.core.messages import text
 from librecharts.core.model import Calendar, ChartKind, ChartState, Grouping, Region
@@ -41,7 +43,9 @@ VERSION = 1
 MAX_CELLS = links.MAX_CELLS  # a larger grid is almost certainly a mistake
 PLACEHOLDER_PREFIX = "librecharts-placeholder:"
 
-_DECK_KEYS = frozenset({"version", "charts"})
+_DECK_KEYS = frozenset({"version", "charts", "agenda"})
+_AGENDA_KEYS = frozenset({"after_slide", "chapters"})
+_CHAPTER_KEYS = frozenset({"title", "level", "slide"})
 _CHART_KEYS = frozenset(
     {
         "placeholder",
@@ -111,10 +115,21 @@ class ChartSpec:
 
 
 @dataclass(frozen=True, slots=True)
+class AgendaSpec:
+    """The agenda of a deck: the main slide goes behind template slide ``after``, and
+    ``dividers`` are (chapter id, template slide) for the chapters that have one."""
+
+    after: int
+    chapters: tuple[Chapter, ...]
+    dividers: tuple[tuple[str, int], ...]
+
+
+@dataclass(frozen=True, slots=True)
 class Deck:
-    """A parsed deck specification: one chart per placeholder, in file order."""
+    """A parsed deck specification: one chart per placeholder, in file order, and the agenda."""
 
     charts: tuple[ChartSpec, ...]
+    agenda: AgendaSpec | None = None
 
 
 def parse(text_: str, locale: str = "", loader: Callable[[str], ChartState] | None = None) -> Deck:
@@ -130,8 +145,9 @@ def parse(text_: str, locale: str = "", loader: Callable[[str], ChartState] | No
     version = deck.get("version", VERSION)
     if version != VERSION:
         raise DeckError("deck_bad_version", _shown(version))
-    entries = deck.get("charts")
-    if not isinstance(entries, list) or not entries:
+    agenda = _agenda(deck["agenda"]) if "agenda" in deck else None
+    entries = deck.get("charts", [] if agenda else None)
+    if not isinstance(entries, list) or not (entries or agenda):
         raise DeckError("deck_no_charts")
     charts: list[ChartSpec] = []
     seen: set[str] = set()
@@ -143,7 +159,44 @@ def parse(text_: str, locale: str = "", loader: Callable[[str], ChartState] | No
             raise DeckError("deck_duplicate_placeholder", chart.placeholder)
         seen.add(chart.placeholder)
         charts.append(chart)
-    return Deck(tuple(charts))
+    return Deck(tuple(charts), agenda)
+
+
+def _agenda(value: object) -> AgendaSpec:
+    """``{"after_slide": 1, "chapters": [{"title": "Market", "slide": 3}, ...]}``; a chapter may
+    have ``"level": 2`` (a subchapter) and needs no ``slide`` (no divider yet)."""
+    if not isinstance(value, dict):
+        raise DeckError("deck_bad_agenda", _shown(value))
+    raw = cast("dict[str, Any]", value)
+    _unknown(raw, _AGENDA_KEYS)
+    after = _number(raw.get("after_slide", 1), "after_slide", 1)
+    items = _list(raw.get("chapters"), "deck_bad_agenda")
+    chapters: list[Chapter] = []
+    dividers: list[tuple[str, int]] = []
+    for item in items:
+        if not isinstance(item, dict):
+            raise DeckError("deck_bad_agenda", _shown(item))
+        fields = cast("dict[str, Any]", item)
+        _unknown(fields, _CHAPTER_KEYS)
+        title = fields.get("title")
+        read = agenda_entry(title) if isinstance(title, str) and "\n" not in title else None
+        if read is None:
+            raise DeckError("deck_bad_agenda", f"title: {_shown(title)}")
+        level = _number(fields.get("level", 1), "level", 1, 2)
+        chapters.append(Chapter(new_id(), read.title, level if chapters else 1))
+        if "slide" in fields:
+            behind = dividers[-1][1] if dividers else after + 1
+            dividers.append((chapters[-1].id, _number(fields["slide"], "slide", behind)))
+    if not chapters:
+        raise DeckError("deck_bad_agenda", "chapters: []")
+    return AgendaSpec(after, tuple(chapters), tuple(dividers))
+
+
+def _number(value: object, key: str, least: int, most: int | None = None) -> int:
+    fits = isinstance(value, int) and not isinstance(value, bool) and value >= least
+    if not fits or (most is not None and cast("int", value) > most):
+        raise DeckError("deck_bad_agenda", f"{key}: {_shown(value)}")
+    return cast("int", value)
 
 
 def parse_chart(

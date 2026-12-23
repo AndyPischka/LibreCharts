@@ -366,3 +366,8 @@ def test_only_lines_that_still_name_their_chapter_are_renumbered() -> None:
     ]
     pages = {"a".ljust(12, "0"): 5, "d".ljust(12, "0"): 8}
     assert agenda.chapter_pages(TWO_LEVELS, lines, pages) == {0: 5, 1: None, 3: 8}
+
+
+def test_the_slides_of_an_agenda_that_comes_at_once() -> None:
+    slides = agenda.planned_slides(1, [("a" * 12, 2), ("b" * 12, 2), ("c" * 12, 4)])
+    assert [s.index for s in slides] == [1, 2, 3, 6]

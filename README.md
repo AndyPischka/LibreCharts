@@ -186,6 +186,18 @@ A corporate design file is a colour-scheme file with an optional `check` object:
 }
 ```
 
+An optional `agenda` adds the agenda to the deck (and may be all the file holds): the main slide goes
+behind template slide `after_slide` (default 1), and each chapter with a `slide` gets its divider
+before that template slide, in ascending order. `"level": 2` makes a subchapter.
+
+```json
+"agenda": {"after_slide": 1, "chapters": [
+  {"title": "Market", "slide": 2},
+  {"title": "Competitors", "level": 2, "slide": 3},
+  {"title": "Outlook"}
+]}
+```
+
 Every chart option works as a field: `grouping`, `percent`, `sort`, `doughnut`, `range`, `errors`,
 `horizontal`, `stacked`, `lines`, `secondary`, `colors`, `format`, `calendar`, `interpolate`, `pareto`,
 `gauge`, `concentric`, `exploded`, `candlestick` and `regions`, e.g.

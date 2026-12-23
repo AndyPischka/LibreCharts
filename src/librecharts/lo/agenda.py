@@ -301,6 +301,11 @@ def start_chapter_of(doc: Any, controller: Any, locale: str, chapter_id: str) ->
     return kept
 
 
+def build(doc: Any, agenda: Agenda, slides: tuple[Slide, ...], locale: str) -> None:
+    """Give a presentation without an agenda the one of a deck specification (no undo step)."""
+    _apply(doc, _State(agenda, slides), locale)
+
+
 def chapters(doc: Any) -> tuple[tuple[str, str, str, int | None], ...]:
     """(id, number, title, slide number of its divider) of every stored chapter; empty without a
     readable agenda."""

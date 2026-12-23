@@ -28,7 +28,7 @@ from helpers import (
 from librecharts import api
 from librecharts.core import deck as core_deck
 from librecharts.core.deck import DeckError
-from librecharts.lo import chart, deck, links, render, store
+from librecharts.lo import agenda, chart, deck, links, render, store
 
 DATA = [[None, "2023", "2024"], ["Product A", 10, 12], ["Product B", 20, 22]]
 CALC_FILTERS = {"ods": "calc8"}
@@ -136,6 +136,38 @@ def test_the_template_keeps_its_slides_and_the_chart_lands_on_the_right_one(ctx)
         assert doc.getDrawPages().getCount() == 2
         assert store.find_charts(doc.getDrawPages().getByIndex(0)) == []
         assert len(store.find_charts(doc.getDrawPages().getByIndex(1))) == 1
+    finally:
+        close(ctx, doc)
+
+
+def test_a_build_gives_the_deck_its_agenda(ctx):
+    template = deck_template(ctx, ["revenue"], pages=3)
+    spec = core_deck.parse(
+        json.dumps(
+            {
+                "charts": [_chart("revenue")],
+                "agenda": {
+                    "chapters": [
+                        {"title": "Market", "slide": 2},
+                        {"title": "Outlook", "slide": 3},
+                    ]
+                },
+            }
+        ),
+        "en",
+    )
+    out = _folder() / "deck.odp"
+
+    deck.build(ctx, str(template), spec, str(out), "en")
+
+    doc = _load(ctx, out)
+    try:
+        pages = doc.getDrawPages()
+        assert pages.getCount() == 6
+        roles = [agenda.role_of_page(pages.getByIndex(i)) for i in range(6)]
+        assert [role is not None for role in roles] == [False, True, True, False, True, False]
+        assert [(c[2], c[3]) for c in agenda.chapters(doc)] == [("Market", 3), ("Outlook", 5)]
+        assert len(store.find_charts(pages.getByIndex(5))) == 1  # the last template slide
     finally:
         close(ctx, doc)
 
