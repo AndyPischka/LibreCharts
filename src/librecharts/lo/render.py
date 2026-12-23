@@ -45,6 +45,7 @@ BUBBLE_TRANSPARENCY = 30  # percent; overlapping bubbles stay visible
 ELEMENT_LINE_WIDTH = 60  # 1/100 mm, tick and cross of check marks
 TICK_COLOR = 0x2E7D32
 CROSS_COLOR = 0xC62828
+_BOTTOM_TO_TOP = 5  # com.sun.star.text.WritingMode2.BT_LR
 BOLD = 150.0  # com.sun.star.awt.FontWeight.BOLD
 NORMAL = 100.0  # com.sun.star.awt.FontWeight.NORMAL
 
@@ -327,7 +328,9 @@ def _specs(
                 )
             )
         else:
-            specs.append(_spec("TextShape", p, x + p.x, y + p.y, p.width, p.height))
+            # A text shape cannot turn its text and keep its box; a custom shape can.
+            kind = "CustomShape" if p.rotation else "TextShape"
+            specs.append(_spec(kind, p, x + p.x, y + p.y, p.width, p.height))
     return specs
 
 
@@ -411,6 +414,10 @@ def _text_color(label: Text, look: Look) -> int:
 def _create(doc: Any, group: Any, spec: _Spec, look: Look) -> None:
     shape = doc.createInstance(f"com.sun.star.drawing.{spec.kind}")
     group.add(shape)
+    if spec.kind == "CustomShape":  # a rotated label: a rectangle without fill and outline
+        geometry = uno.createUnoStruct("com.sun.star.beans.PropertyValue")
+        geometry.Name, geometry.Value = "Type", "rectangle"
+        shape.CustomShapeGeometry = (geometry,)
     _style(shape, spec, look)
 
 
@@ -583,6 +590,10 @@ def _style(shape: Any, spec: _Spec, look: Look, *, update: bool = False) -> None
             style.set("Name", label_name(label.key))
         elif label.name:
             style.set("Name", label.name)
+        if label.rotation:  # custom shapes are filled and outlined by default
+            style.set("FillStyle", _FILL_NONE)
+            style.set("LineStyle", _LINE_NONE)
+            style.set("WritingMode", _BOTTOM_TO_TOP)
         style.set("TextAutoGrowHeight", False)
         style.set("TextAutoGrowWidth", False)
         style.set("TextVerticalAdjust", _V_CENTER)
@@ -601,6 +612,4 @@ def _style(shape: Any, spec: _Spec, look: Look, *, update: bool = False) -> None
         style.set("CharColor", _text_color(label, look))
         style.set("ParaAdjust", _PARA_ADJUST[label.align])
         style.set_float("CharWeight", BOLD if label.role == "heading" else NORMAL)
-        if hasattr(shape, "TextRotation"):
-            style.set("TextRotation", label.rotation * 100)
     style.apply()
