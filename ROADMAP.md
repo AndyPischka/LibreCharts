@@ -119,7 +119,7 @@ The full think-cell feature list with per-feature status and complexity estimate
 
 | | Topic | Content | Status |
 |---|---|---|---|
-| M31 | Flow, hierarchy and motion | Sankey and treemap charts; map (choropleth) charts, which need bundled geodata of a suitable licence and size; small multiples; a series-by-series build on a slide; diagnostics for large decks | open |
+| M31 | Flow, hierarchy and motion | Sankey and treemap charts; map (choropleth) charts, which need bundled geodata of a suitable licence and size; small multiples; a series-by-series build on a slide; diagnostics for large decks | Sankey charts done (ADR 0052); the other topics open |
 
 Plan: [M31](docs/plans/research-flow-hierarchy-motion.md).
 

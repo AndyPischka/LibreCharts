@@ -2,7 +2,8 @@
 
 - Status: accepted
 - Date: 2026-12-23
-- Amended: 2026-12-23 (label spike and annotation decisions during implementation)
+- Amended: 2026-12-23 (label spike and annotation decisions during implementation; error
+  surfacing and same-scale exclusion agreed with the maintainer)
 - Builds on: [0003](0003-calc-datasheet.md), [0007](0007-relayout-on-resize.md), [0048](0048-double-click-elements.md)
 
 ## Context
@@ -42,6 +43,11 @@ fills polygons opaquely and the default scheme uses 10 pt.
   cross the middle-layer labels. Picking hits the node bars only; the level style and CAGR arrows
   are not offered (a Sankey matrix has no stacked series), and a stored level arrow still draws
   as a bracket.
+- **Validation errors surface as an info bar** (milestone plan, 2026-12-23): a malformed matrix
+  edit stays stored raw for correction, the chart keeps its last valid drawing, and
+  `lo/samescale.py` shows the reason instead of swallowing it. Same-scale groups exclude Sankey
+  in version 1: a matrix has no comparable value axis, so `core/samescale.py` refuses it like a
+  percent chart.
 - **Colour:** a ribbon takes the colour of its source node in version 1; revisitable.
 - **Static layout only in version 1**; interactive node dragging stays out (open question of the
   research plan).
