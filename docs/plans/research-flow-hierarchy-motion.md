@@ -32,7 +32,7 @@ and diagnostics follow. The section order below is the reading order, not the wo
 ### 1. Sankey
 
 **Finding:** [sankey-spike-finding.md](sankey-spike-finding.md) — spike on branch `spike/sankey`,
-gate passed, go recommended with conditions.
+reviewed; gate partly met (legibility with the real renderer is open), go recommended with conditions.
 
 **Question:** can a useful flow diagram be laid out and edited with the existing primitive set?
 
