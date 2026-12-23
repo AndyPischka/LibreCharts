@@ -1,6 +1,6 @@
 # 0052. A Sankey chart draws flows as ribbons between layered nodes
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-23
 - Builds on: [0003](0003-calc-datasheet.md), [0007](0007-relayout-on-resize.md), [0048](0048-double-click-elements.md)
 
