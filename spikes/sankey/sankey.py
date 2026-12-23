@@ -7,8 +7,9 @@ so the layout emits ``Rect`` (nodes), ``Polygon`` (link ribbons) and ``Text`` (l
 
 The layout is a pure, deterministic function of the links and the size: longest-path layering,
 value-weighted barycentre ordering that keeps the sweep with the fewest crossings, node heights
-by flow, ribbons as sampled bezier bands. The primitive structure depends only on the data,
-never on the size (ADR 0007).
+by flow, ribbons as sampled bezier bands. A link that skips layers gets a lane (an invisible
+node) in every layer it passes, so its ribbon runs between the nodes and never behind them. The
+primitive structure and every order depend only on the data, never on the size (ADR 0007).
 
 Labels: beside the nodes of the first and last layer (in reserved side bands), above the nodes
 of the middle layers. Known limitation, recorded in the finding: a very long name in a middle
@@ -20,13 +21,16 @@ Units are 1/100 mm like the rest of core/, origin top-left, y downwards.
 from __future__ import annotations
 
 import itertools
-from collections.abc import Iterator
+import math
+from bisect import bisect_right, insort
 from dataclasses import dataclass
 
+from librecharts.core.layout.common import format_value
 from librecharts.core.primitives import BACKGROUND, Polygon, Primitive, Rect, Text
 
 NODE_WIDTH = 500.0  # 5 mm wide node bars
 NODE_PADDING = 500.0  # vertical gap between two nodes of one layer; fits one label line
+LANE_PADDING = 150.0  # vertical gap above a lane, which has no label
 MIN_NODE_HEIGHT = 120.0  # thinner nodes are clamped (documented fallback)
 MIN_RIBBON = 30.0  # thinner flows are clamped to this thickness (documented fallback)
 LABEL_HEIGHT = 320.0  # about 9 pt
@@ -38,12 +42,13 @@ MIN_PLOT_WIDTH = 4000.0  # below this the side labels leave no room for the flow
 CURVE_STEPS = 8  # fixed sample count per ribbon side: structure independent of size
 MAX_NODES = 50  # beyond this the diagram is "too complex" for a slide
 MAX_LINKS = 200
+SCALE_STEPS = 50  # bisection steps for the scale
 ORDER_SWEEPS = 6  # barycentre down/up sweeps for crossing reduction
 CHAR_WIDTH = 170.0  # estimated average character width at LABEL_HEIGHT, for label boxes
 
 
 class SankeyError(ValueError):
-    """The data cannot be laid out: negative flows, self links, too many nodes or links."""
+    """The data cannot be laid out: invalid flows, cycles, too many nodes or links for the size."""
 
 
 @dataclass(frozen=True)
@@ -64,14 +69,15 @@ class Node:
     x: float = 0.0
     y: float = 0.0
     height: float = 0.0
+    lane: bool = False  # invisible: keeps room for a link that skips this layer
 
 
 @dataclass
 class Placed:
     """The layout result: placed nodes, ribbons and the primitives a renderer would draw."""
 
-    nodes: list[Node]
-    links: list[Link]  # after cycle breaking; a reversed link keeps its data meaning
+    nodes: list[Node]  # without the lanes
+    links: list[Link]
     ribbons: list[tuple[int, tuple[tuple[float, float], ...], float]]  # (link, points, thickness)
     primitives: list[Primitive]
     scale: float  # 1/100 mm per flow unit, shared by all layers so ribbons stay comparable
@@ -96,6 +102,11 @@ def example_links() -> list[Link]:
         Link("Transport", "Losses", 8),
         Link("Households", "Losses", 10),
     ]
+
+
+def example_links_with_skips() -> list[Link]:
+    """The gate example plus two links that skip layers."""
+    return [*example_links(), Link("Coal", "Losses", 12), Link("Gas", "Services", 8)]
 
 
 def parse_matrix(columns: list[str], rows: list[tuple[str, list[float]]]) -> list[Link]:
@@ -127,47 +138,22 @@ def _nodes_of(links: list[Link]) -> list[Node]:
     return [Node(name, index) for index, name in enumerate(names)]
 
 
-def _break_cycles(nodes: list[Node], links: list[Link]) -> list[Link]:
-    """Reverse DFS back edges so the graph becomes acyclic, deterministically in input order.
-
-    Limitation recorded in the finding: a reversed link is laid out and drawn in its reversed
-    direction, so the drawing misrepresents that one flow direction. A real implementation
-    would draw backward ribbons or refuse cyclic data.
-    """
-    index = {node.name: node.index for node in nodes}
-    out_edges: list[list[int]] = [[] for _ in nodes]
-    for i, link in enumerate(links):
-        out_edges[index[link.source]].append(i)
-    state = [0] * len(nodes)  # 0 = unvisited, 1 = on the stack, 2 = done
-    reversed_edges: set[int] = set()
-    for start in range(len(nodes)):
-        if state[start] != 0:
-            continue
-        state[start] = 1
-        stack: list[tuple[int, Iterator[int]]] = [(start, iter(out_edges[start]))]
-        while stack:
-            node, edges = stack[-1]
-            descended = False
-            for edge in edges:
-                target = index[links[edge].target]
-                if state[target] == 1:
-                    reversed_edges.add(edge)
-                elif state[target] == 0:
-                    state[target] = 1
-                    stack.append((target, iter(out_edges[target])))
-                    descended = True
-                    break
-            if not descended:
-                state[node] = 2
-                stack.pop()
-    return [
-        Link(link.target, link.source, link.value) if i in reversed_edges else link
-        for i, link in enumerate(links)
-    ]
+def _cycle(nodes: list[Node], preds: list[set[int]], remaining: set[int]) -> list[str]:
+    """The node names of one cycle among ``remaining``, each of which has a predecessor there."""
+    path = [min(remaining)]
+    while True:
+        previous = min(preds[path[-1]] & remaining)
+        if previous in path:
+            cycle = path[path.index(previous) :][::-1]  # walked against the flow: turn it round
+            start = cycle.index(min(cycle))
+            cycle = cycle[start:] + cycle[: start + 1]
+            return [nodes[i].name for i in cycle]
+        path.append(previous)
 
 
 def _layers(nodes: list[Node], links: list[Link]) -> None:
-    """Longest-path layering: every link runs to a strictly higher layer."""
+    """Longest-path layering: every link runs to a strictly higher layer. Cycles are refused:
+    reversing a link would misstate its direction and the totals of its nodes."""
     index = {node.name: node.index for node in nodes}
     preds: list[set[int]] = [set() for _ in nodes]
     succs: list[set[int]] = [set() for _ in nodes]
@@ -186,7 +172,8 @@ def _layers(nodes: list[Node], links: list[Link]) -> None:
                 queue.append(target)
                 queue.sort()
     if len(order) != len(nodes):
-        raise SankeyError("the graph is cyclic and the cycle could not be broken")
+        cycle = _cycle(nodes, preds, set(range(len(nodes))) - set(order))
+        raise SankeyError(f"the flows form a cycle: {' -> '.join(cycle)}")
     for node in order:
         nodes[node].layer = 0 if not preds[node] else 1 + max(nodes[p].layer for p in preds[node])
 
@@ -209,18 +196,45 @@ def _by_layer(nodes: list[Node]) -> list[list[Node]]:
     return [by_layer[key] for key in sorted(by_layer)]
 
 
-def _order(nodes: list[Node], links: list[Link]) -> None:
-    """Order the nodes within each layer by value-weighted barycentre sweeps and keep the
-    ordering with the fewest link crossings. Rewrites ``nodes`` grouped by layer, so the
-    placement follows the ordering. Deterministic: ties break by node index."""
-    layers = _by_layer(nodes)
-    by_name = {node.name: node for node in nodes}
+def _chains(nodes: list[Node], links: list[Link]) -> list[list[int]]:
+    """The node indices each link runs through, one per layer. Appends a lane to ``nodes`` for
+    every layer a link skips."""
     index = {node.name: node.index for node in nodes}
+    chains = []
+    for link in links:
+        source, target = nodes[index[link.source]], nodes[index[link.target]]
+        chain = [source.index]
+        for layer in range(source.layer + 1, target.layer):
+            lane = Node("", len(nodes), layer, link.value, lane=True)
+            nodes.append(lane)
+            chain.append(lane.index)
+        chains.append([*chain, target.index])
+    return chains
+
+
+def _inversions(edges: list[tuple[int, int]]) -> int:
+    """How many pairs of edges between two layers cross; edges sharing an end do not."""
+    total = 0
+    seen: list[int] = []
+    for _, end in sorted(edges):
+        total += len(seen) - bisect_right(seen, end)
+        insort(seen, end)
+    return total
+
+
+def _order(nodes: list[Node], links: list[Link], chains: list[list[int]]) -> list[list[Node]]:
+    """Order the nodes and lanes within each layer by value-weighted barycentre sweeps and return
+    the layers of the ordering with the fewest link crossings. Deterministic: ties break by node
+    index."""
+    layers = _by_layer(nodes)
     out_neighbours: list[list[tuple[int, float]]] = [[] for _ in nodes]
     in_neighbours: list[list[tuple[int, float]]] = [[] for _ in nodes]
-    for link in links:
-        out_neighbours[index[link.source]].append((index[link.target], link.value))
-        in_neighbours[index[link.target]].append((index[link.source], link.value))
+    segments: list[list[tuple[int, int]]] = [[] for _ in layers]  # by the layer they start in
+    for link, chain in zip(links, chains, strict=True):
+        for start, end in itertools.pairwise(chain):
+            out_neighbours[start].append((end, link.value))
+            in_neighbours[end].append((start, link.value))
+            segments[nodes[start].layer].append((start, end))
     pos = {node.index: rank for layer in layers for rank, node in enumerate(layer)}
 
     def barycentre(node: Node, neighbours: list[list[tuple[int, float]]]) -> float:
@@ -235,21 +249,7 @@ def _order(nodes: list[Node], links: list[Link]) -> None:
             pos[node.index] = rank
 
     def crossings() -> int:
-        """Link crossings between adjacent layers; links that skip a layer are not counted."""
-        total = 0
-        for upper, lower in itertools.pairwise(layers):
-            upper_layer, lower_layer = upper[0].layer, lower[0].layer
-            edges = [
-                (pos[index[link.source]], pos[index[link.target]])
-                for link in links
-                if by_name[link.source].layer == upper_layer
-                and by_name[link.target].layer == lower_layer
-            ]
-            for i, (a, b) in enumerate(edges):
-                for c, d in edges[i + 1 :]:
-                    if (a - c) * (b - d) < 0:
-                        total += 1
-        return total
+        return sum(_inversions([(pos[a], pos[b]) for a, b in pairs]) for pairs in segments)
 
     best = [list(layer) for layer in layers]
     best_crossings = crossings()
@@ -260,9 +260,6 @@ def _order(nodes: list[Node], links: list[Link]) -> None:
         if found < best_crossings:
             best, best_crossings = [list(layer) for layer in layers], found
 
-    for layer in layers[1:]:
-        sort_layer(layer, in_neighbours)
-    keep_if_better()
     for _ in range(ORDER_SWEEPS):
         for layer in layers[1:]:
             sort_layer(layer, in_neighbours)
@@ -270,55 +267,67 @@ def _order(nodes: list[Node], links: list[Link]) -> None:
         for layer in reversed(layers[:-1]):
             sort_layer(layer, out_neighbours)
         keep_if_better()
-    nodes[:] = [node for layer in best for node in layer]
+    return best
+
+
+def _gaps(layer: list[Node]) -> list[float]:
+    """The gap above each node of a layer: room for a label above a node, less above a lane."""
+    return [
+        0.0 if rank == 0 else LANE_PADDING if node.lane else NODE_PADDING
+        for rank, node in enumerate(layer)
+    ]
 
 
 def _place(
-    nodes: list[Node], links: list[Link], left: float, top: float, width: float, height: float
+    layers: list[list[Node]],
+    links: list[Link],
+    chains: list[list[int]],
+    left: float,
+    top: float,
+    width: float,
+    height: float,
 ) -> float:
-    """Set x, y and height of every node inside the plot area; returns the shared scale."""
-    layers = _by_layer(nodes)
-    index = {node.name: node.index for node in nodes}
-    out_sum = [0.0] * len(nodes)
-    in_sum = [0.0] * len(nodes)
+    """Set x, y and height of every node inside the plot area; returns the shared scale: the
+    largest at which every layer fits, minimum heights included."""
+    count = sum(len(layer) for layer in layers)
+    padding = [sum(_gaps(layer)) for layer in layers]
 
-    def side_sums(scale: float) -> None:
-        for sums in (out_sum, in_sum):
-            for i in range(len(nodes)):
-                sums[i] = 0.0
-        for link in links:
+    def set_heights(scale: float) -> bool:
+        """Size the nodes for ``scale``; whether every layer fits into the plot."""
+        out_sum, in_sum = [0.0] * count, [0.0] * count
+        for link, chain in zip(links, chains, strict=True):
             thickness = max(link.value * scale, MIN_RIBBON)
-            out_sum[index[link.source]] += thickness
-            in_sum[index[link.target]] += thickness
-
-    scale = min(
-        (height - NODE_PADDING * (len(layer) - 1)) / sum(node.value for node in layer)
-        for layer in layers
-    )
-    for _ in range(10):  # clamping can overflow a layer: shrink the scale and retry
-        side_sums(scale)
-        for node in nodes:
-            node.height = max(
-                node.value * scale, MIN_NODE_HEIGHT, out_sum[node.index], in_sum[node.index]
-            )
-        worst = max(
-            sum(node.height for node in layer) + NODE_PADDING * (len(layer) - 1) for layer in layers
+            for start, end in itertools.pairwise(chain):
+                out_sum[start] += thickness
+                in_sum[end] += thickness
+        for node in itertools.chain.from_iterable(layers):
+            flow = max(out_sum[node.index], in_sum[node.index])
+            node.height = flow if node.lane else max(flow, MIN_NODE_HEIGHT)
+        return all(
+            sum(node.height for node in layer) + gaps <= height
+            for layer, gaps in zip(layers, padding, strict=True)
         )
-        if worst <= height:
-            break
-        scale *= height / worst
-    layer_count = len(layers)
-    for layer in layers:
-        total = sum(node.height for node in layer) + NODE_PADDING * (len(layer) - 1)
+
+    if not set_heights(0.0):
+        raise SankeyError("too many nodes or flows in one layer for this height")
+    scale, too_large = 0.0, height / max(sum(node.value for node in layer) for layer in layers)
+    if set_heights(too_large):  # one node per layer: it fills the plot exactly
+        scale = too_large
+    else:
+        for _ in range(SCALE_STEPS):
+            middle = (scale + too_large) / 2
+            if set_heights(middle):
+                scale = middle
+            else:
+                too_large = middle
+        set_heights(scale)
+    for layer, gaps in zip(layers, padding, strict=True):
+        total = sum(node.height for node in layer) + gaps
         cursor = top + max(0.0, (height - total) / 2)  # centre the layer vertically
-        for node in layer:
-            node.y = cursor
-            cursor += node.height + NODE_PADDING
-            node.x = (
-                left + node.layer * (width - NODE_WIDTH) / (layer_count - 1)
-                if layer_count > 1
-                else left + (width - NODE_WIDTH) / 2
-            )
+        for node, gap in zip(layer, _gaps(layer), strict=True):
+            node.y = cursor + gap
+            cursor = node.y + node.height
+            node.x = left + node.layer * (width - NODE_WIDTH) / (len(layers) - 1)
     return scale
 
 
@@ -336,48 +345,50 @@ def _curve(x1: float, y1: float, x2: float, y2: float) -> list[tuple[float, floa
 
 
 def _ribbons(
-    nodes: list[Node], links: list[Link], scale: float
+    layers: list[list[Node]], links: list[Link], chains: list[list[int]], scale: float
 ) -> list[tuple[int, tuple[tuple[float, float], ...], float]]:
-    """Stack the ribbons at each node and sample them; ribbons at a node follow the vertical
-    order of the nodes on the other side, which keeps crossings minimal."""
-    by_name = {node.name: node for node in nodes}
-    out_links: dict[str, list[int]] = {node.name: [] for node in nodes}
-    in_links: dict[str, list[int]] = {node.name: [] for node in nodes}
-    for i, link in enumerate(links):
-        out_links[link.source].append(i)
-        in_links[link.target].append(i)
-    out_top = [0.0] * len(links)
-    in_top = [0.0] * len(links)
+    """Stack the ribbons at each node and sample them along their lanes. Ribbons at a node follow
+    the rank of the nodes they run to in the neighbouring layer: that keeps crossings minimal and,
+    unlike a comparison of positions, does not depend on the size."""
+    by_index = {node.index: node for layer in layers for node in layer}
+    rank = {node.index: r for layer in layers for r, node in enumerate(layer)}
+    outgoing: dict[int, list[tuple[int, int]]] = {index: [] for index in by_index}
+    incoming: dict[int, list[tuple[int, int]]] = {index: [] for index in by_index}
+    for i, chain in enumerate(chains):
+        for start, end in itertools.pairwise(chain):
+            outgoing[start].append((rank[end], i))
+            incoming[end].append((rank[start], i))
     thickness = [max(link.value * scale, MIN_RIBBON) for link in links]
-    for node in nodes:
-        out_links[node.name].sort(
-            key=lambda i: (by_name[links[i].target].y, by_name[links[i].target].index)
-        )
-        in_links[node.name].sort(
-            key=lambda i: (by_name[links[i].source].y, by_name[links[i].source].index)
-        )
-        cursor = node.y
-        for i in out_links[node.name]:
-            out_top[i] = cursor
-            cursor += thickness[i]
-        cursor = node.y
-        for i in in_links[node.name]:
-            in_top[i] = cursor
-            cursor += thickness[i]
+
+    def tops(sides: dict[int, list[tuple[int, int]]]) -> dict[tuple[int, int], float]:
+        """The upper edge of each ribbon at each node, by (node, link)."""
+        found = {}
+        for index, stacked in sides.items():
+            cursor = by_index[index].y
+            for _, i in sorted(stacked):
+                found[index, i] = cursor
+                cursor += thickness[i]
+        return found
+
+    out_top, in_top = tops(outgoing), tops(incoming)
     ribbons = []
-    for i, link in enumerate(links):
-        source, target = by_name[link.source], by_name[link.target]
-        x1, x2 = source.x + NODE_WIDTH, target.x
-        upper = _curve(x1, out_top[i], x2, in_top[i])
-        lower = _curve(x1, out_top[i] + thickness[i], x2, in_top[i] + thickness[i])
-        ribbons.append((i, tuple(upper) + tuple(reversed(lower)), thickness[i]))
+    for i, chain in enumerate(chains):
+        upper: list[tuple[float, float]] = []
+        for start, end in itertools.pairwise(chain):
+            x1, x2 = by_index[start].x + NODE_WIDTH, by_index[end].x
+            upper += _curve(x1, out_top[start, i], x2, in_top[end, i])
+        lower = [(x, y + thickness[i]) for x, y in reversed(upper)]
+        ribbons.append((i, (*upper, *lower), thickness[i]))
     return ribbons
 
 
 def layout(links: list[Link], width: float, height: float, show_values: bool = True) -> Placed:
     """Lay out the flows into ``width`` x ``height`` (1/100 mm) and return nodes, ribbons and
-    the primitives. Zero-value links are dropped; negative values, self links and diagrams
-    beyond ``MAX_NODES``/``MAX_LINKS`` raise :class:`SankeyError`."""
+    the primitives. Zero-value links are dropped; negative or non-finite values, self links,
+    cycles, diagrams beyond ``MAX_NODES``/``MAX_LINKS`` and sizes without room for the nodes raise
+    :class:`SankeyError`."""
+    if not all(math.isfinite(link.value) for link in links):
+        raise SankeyError("a flow must be a finite number")
     if any(link.value < 0 for link in links):
         raise SankeyError("negative flows cannot be drawn")
     links = [link for link in links if link.value > 0]
@@ -388,23 +399,25 @@ def layout(links: list[Link], width: float, height: float, show_values: bool = T
     nodes = _nodes_of(links)
     if len(nodes) > MAX_NODES or len(links) > MAX_LINKS:
         raise SankeyError(f"too complex for a slide: {len(nodes)} nodes, {len(links)} links")
-    links = _break_cycles(nodes, links)
     _layers(nodes, links)
     _values(nodes, links)
-    _order(nodes, links)
-    layers = _by_layer(nodes)
-    last_layer = layers[-1][0].layer
+    all_nodes = list(nodes)
+    chains = _chains(all_nodes, links)
+    layers = _order(all_nodes, links, chains)
+    nodes = [node for layer in layers for node in layer if not node.lane]
+    last_layer = len(layers) - 1
 
     def label(node: Node) -> str:
-        return f"{node.name} {node.value:g}" if show_values else node.name
+        return f"{node.name} {format_value(node.value)}" if show_values else node.name
 
     left_band = max(len(label(node)) for node in layers[0]) * CHAR_WIDTH + LABEL_GAP + MARGIN
     right_band = max(len(label(node)) for node in layers[-1]) * CHAR_WIDTH + LABEL_GAP + MARGIN
     plot_left, plot_width = left_band, width - left_band - right_band
     if plot_width < MIN_PLOT_WIDTH:
         raise SankeyError("the node names leave no room for the flows")
-    scale = _place(nodes, links, plot_left, TOP_BAND, plot_width, height - TOP_BAND - BOTTOM_BAND)
-    ribbons = _ribbons(nodes, links, scale)
+    plot_height = height - TOP_BAND - BOTTOM_BAND
+    scale = _place(layers, links, chains, plot_left, TOP_BAND, plot_width, plot_height)
+    ribbons = _ribbons(layers, links, chains, scale)
     index = {node.name: node.index for node in nodes}
     primitives: list[Primitive] = [
         Polygon(points, series=index[links[i].source]) for i, points, _ in ribbons
