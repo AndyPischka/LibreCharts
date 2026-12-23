@@ -375,6 +375,11 @@ def test_page_numbers_are_links_to_the_dividers_and_follow_on_save(ctx):
     doc = _with_two_chapters(ctx)
     try:
         assert _links(_list(doc)) == [("3", _target(doc, 3)), ("6", _target(doc, 6))]
+        shape = _list(doc)  # the numbers end at the right edge of the content, without an inset
+        first_line = _first_paragraph(shape)
+        end = first_line.ParaLeftMargin + first_line.ParaTabStops[-1].Position
+        assert abs(shape.TextLeftDistance + end - shape.Size.Width) <= 2
+        assert shape.TextRightDistance == 0
         dispatch(ctx, doc, UPDATE)  # writing again must not eat into the titles
         dispatch(ctx, doc, UPDATE)
         first, second, third = _titles(doc)

@@ -529,9 +529,10 @@ def _unlink(body: Any, paragraph: Any) -> None:
 def _lay_out(shape: Any, levels: Sequence[int]) -> None:
     """The hanging numbers, the page numbers flush right, and shrinking on overflow."""
     shape.TextFitToSize = _AUTOFIT
+    shape.TextRightDistance = 0  # the page numbers end where the slide's content ends
     # Tab positions count from the paragraph's left margin: the title at the margin, the page
     # number flush right. Without the first stop the title jumps to the next default tab.
-    width = shape.Size.Width - shape.TextLeftDistance - shape.TextRightDistance
+    width = shape.Size.Width - shape.TextLeftDistance
     for paragraph, level in zip(_paragraphs(shape), levels, strict=False):
         margin, number = (INDENT, INDENT) if level == 1 else (INDENT + SUB_NUMBER, SUB_NUMBER)
         paragraph.ParaLeftMargin = margin
