@@ -47,6 +47,15 @@ LEVEL_ARROW_INSET = 300.0  # from a level lane's left edge to its arrow
 LEVEL_LABEL_GAP = 150.0  # between a level arrow or value line and its label
 
 
+def text_width(fmt: Format, value: str) -> float:
+    """The estimated width of ``value`` on one line at the chart's font size (core/hit.py).
+
+    Two characters to spare: a short name of wide letters ("Women") must not wrap.
+    """
+    size = fmt.font_size or 10.0  # pt, the default scheme (core/style.py)
+    return (len(value) + 2) * 0.6 * size * 35.28
+
+
 def format_value(value: float, fmt: Format | None = None) -> str:
     """The label text for ``value`` under ``fmt`` (decimals, magnitude, unit, separator)."""
     fmt = fmt or Format()

@@ -17,6 +17,7 @@ from librecharts.core.candlestick import names as candle_names
 from librecharts.core.datasheet import errored, parse, ranged
 from librecharts.core.format import NOTHING_TO_EXPLAIN
 from librecharts.core.gantt import parse_gantt
+from librecharts.core.layout.common import text_width
 from librecharts.core.layout.mekko import fill_tag
 from librecharts.core.layout.waterfall import SERIES_DECREASE, SERIES_INCREASE, SERIES_TOTAL
 from librecharts.core.matrix import parse as parse_matrix
@@ -51,7 +52,6 @@ SPACE = 100.0  # between a column beside the plot and the plot
 CORNER = 100.0  # between a legend inside the plot and the plot's edges
 MAX_COLUMN_SHARE = 0.4  # of the chart width, for a legend in a column
 PT = 35.28  # 1/100 mm per point (core/hit.py)
-CHAR_FACTOR = 0.6  # average character width per point of font size (core/hit.py)
 LINE_FACTOR = 1.25  # line height per point of font size (core/hit.py)
 SCHEME_FONT_SIZE = 10.0  # the default scheme (core/style.py); Format.font_size overrides it
 
@@ -336,11 +336,6 @@ def _line_height(fmt: Format) -> float:
     return LINE_FACTOR * (fmt.font_size or SCHEME_FONT_SIZE) * PT
 
 
-def _text_width(fmt: Format, value: str) -> float:
-    # two characters to spare: a short name of wide letters ("Women") must not wrap
-    return (len(value) + 2) * CHAR_FACTOR * (fmt.font_size or SCHEME_FONT_SIZE) * PT
-
-
 def _symbol_width(fmt: Format, entry: Entry) -> float:
     return LINE_SYMBOL if entry.line or fmt.legend_symbol == "line" else SWATCH
 
@@ -363,7 +358,7 @@ def _rows(fmt: Format, found: Sequence[Entry], width: float, row: float) -> _Blo
     used = 0.0
     for entry in found:
         symbol = _symbol_width(fmt, entry) + SWATCH_GAP
-        size = min(symbol + _text_width(fmt, entry.name), room)
+        size = min(symbol + text_width(fmt, entry.name), room)
         if lines[-1] and used + ENTRY_GAP + size > room:
             lines.append([])
             used = 0.0
@@ -372,7 +367,7 @@ def _rows(fmt: Format, found: Sequence[Entry], width: float, row: float) -> _Blo
     title = None
     top = PAD
     if fmt.legend_title:
-        title_width = min(_text_width(fmt, fmt.legend_title), room)
+        title_width = min(text_width(fmt, fmt.legend_title), room)
         title = (PAD + _aligned(fmt, room - title_width), top, title_width)
         top += row
     cells: list[_Cell] = []
@@ -389,8 +384,8 @@ def _rows(fmt: Format, found: Sequence[Entry], width: float, row: float) -> _Blo
 def _column(fmt: Format, found: Sequence[Entry], width: float, height: float, row: float) -> _Block:
     """One entry below the other, as wide as the longest name."""
     symbols = max(_symbol_width(fmt, entry) for entry in found) + SWATCH_GAP
-    longest = max(symbols + _text_width(fmt, entry.name) for entry in found)
-    title_width = _text_width(fmt, fmt.legend_title) if fmt.legend_title else 0.0
+    longest = max(symbols + text_width(fmt, entry.name) for entry in found)
+    title_width = text_width(fmt, fmt.legend_title) if fmt.legend_title else 0.0
     content = min(max(longest, title_width), width * MAX_COLUMN_SHARE - 2 * PAD)
     top = PAD
     title = None

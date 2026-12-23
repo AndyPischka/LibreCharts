@@ -9,6 +9,7 @@ from librecharts.core.layout.common import (
     axis_title,
     category_title,
     format_value,
+    text_width,
     visible_ticks,
 )
 from librecharts.core.model import Format
@@ -18,6 +19,8 @@ from librecharts.core.scale import nice_axis
 TOP_BAND = 800.0
 CATEGORY_BAND = 1000.0
 LABEL_WIDTH = 1800.0
+LABEL_GAP = 100.0  # between a KPI name and its bar
+MAX_NAME_SHARE = 0.4  # of the chart width; longer KPI names wrap
 BAR_HEIGHT = 1400.0
 
 
@@ -32,7 +35,10 @@ def layout_bullet(
     axis = nice_axis(0.0, maximum)
     title_band = AXIS_BAND if fmt.axis_title else 0.0
     category_band = AXIS_BAND if fmt.category_axis_title else 0.0
-    plot_left = title_band + (AXIS_BAND if fmt.axis else 0.0)
+    # The KPI names stand left of the bars whether the value axis (below them) is on or not.
+    longest = max((text_width(fmt, row.label) for row in data.rows if row.label), default=0.0)
+    name_band = min(longest + LABEL_GAP, width * MAX_NAME_SHARE) if longest else 0.0
+    plot_left = title_band + name_band
     plot_top = TOP_BAND
     plot_width = width - plot_left
     plot_height = height - plot_top - CATEGORY_BAND - category_band
@@ -63,9 +69,9 @@ def layout_bullet(
         thickness = min(BAR_HEIGHT, slot * 0.5)
         out.append(
             Text(
-                0,
+                title_band,
                 centre - LABEL_HEIGHT / 2,
-                plot_left - 100,
+                max(name_band - LABEL_GAP, 0.0),
                 LABEL_HEIGHT,
                 row.label,
                 "right",

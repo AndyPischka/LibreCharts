@@ -30,6 +30,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - A trendline of a series on the secondary axis follows that axis; it was drawn on the left scale.
 - Value-axis titles (and the y title of a matrix) read bottom to top. They were never turned and
   broke into short pieces.
+- The KPI names of a bullet chart show again with the value axis off (the default), and long names
+  no longer wrap into the narrow axis band.
 
 ## [9.0.0] - 2026-12-21
 

@@ -22,7 +22,7 @@ from librecharts.core.layout.chart import layout_chart
 from librecharts.core.layout.dumbbell import layout_dumbbell
 from librecharts.core.layout.funnel import layout_funnel
 from librecharts.core.layout.pareto import layout_pareto
-from librecharts.core.model import ChartState
+from librecharts.core.model import ChartState, Format
 from librecharts.core.options import changed as option
 from librecharts.core.primitives import Line, Marker, Polygon, Rect, Text
 from librecharts.core.state_io import from_json, to_json
@@ -94,6 +94,28 @@ def test_a_bullet_chart_has_a_bar_and_a_target_tick_per_row() -> None:
     primitives = layout_bullet(data, 8000, 6000)
     assert len([p for p in primitives if isinstance(p, Rect)]) == 3
     assert len([p for p in primitives if isinstance(p, Line) and p.role == "annotation"]) == 3
+
+
+@pytest.mark.parametrize("axis", [False, True])
+def test_the_kpi_names_of_a_bullet_chart_have_room_left_of_the_bars(axis: bool) -> None:
+    data = bullet.parse(sample_bullet_state())
+    primitives = layout_bullet(data, 16000, 6000, Format(axis=axis))
+    names = [p for p in primitives if isinstance(p, Text) and p.role == "category"]
+    bars = [p for p in primitives if isinstance(p, Rect)]
+    assert [p.text for p in names] == [row.label for row in data.rows]
+    longest = max(len(p.text) for p in names)
+    assert all(p.x >= 0 and p.width >= longest * 200 for p in names)  # one line at 10 pt
+    assert all(p.x + p.width <= min(bar.x for bar in bars) for p in names)
+
+
+def test_long_kpi_names_leave_most_of_a_bullet_chart_to_the_bars() -> None:
+    state = state_from_table(
+        "bullet",
+        "stacked",
+        [["KPI", "Actual", "Target", "Max"], ["A very long indicator name " * 4, 5, 6, 10]],
+    )
+    primitives = layout_bullet(bullet.parse(state), 10000, 6000)
+    assert next(p for p in primitives if isinstance(p, Rect)).x == 4000
 
 
 def test_a_funnel_bar_width_follows_the_value() -> None:
