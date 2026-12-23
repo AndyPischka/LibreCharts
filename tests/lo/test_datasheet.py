@@ -267,3 +267,30 @@ def test_a_new_chart_opens_its_data_with_a_hint_until_that_is_closed(ctx):
     finally:
         close_datasheets(ctx)
         close(ctx, doc)
+
+
+def _window(doc):
+    return doc.getCurrentController().getFrame().getContainerWindow()
+
+
+def test_a_new_data_sheet_goes_below_the_presentation_until_it_is_closed(ctx):
+    skip_on_headless_linux("window positions need a visible document")
+    doc = new_impress(ctx, hidden=False)
+    try:
+        _window(doc).setPosSize(0, 0, 1000, 740, 12)  # headless: a 1024x768 screen
+        _window(doc).setPosSize(0, 0, 1000, 740, 3)
+        time.sleep(0.5)
+        before = _window(doc).getPosSize()
+        dispatch(ctx, doc, INSERT)
+        dispatch(ctx, doc, EDIT)
+        calc = datasheets(ctx)[0]
+        above, below = _window(doc).getPosSize(), _window(calc).getPosSize()
+        assert above.Height < before.Height, (before, above)
+        assert above.Y + above.Height - 8 <= below.Y, (above, below)  # no overlap
+        assert abs(below.Width - above.Width) < 16, (above, below)
+        close_from_menu(ctx, calc)
+        _wait_for(lambda: not datasheets(ctx))
+        _wait_for(lambda: abs(_window(doc).getPosSize().Height - before.Height) <= 8)
+    finally:
+        close_datasheets(ctx)
+        close(ctx, doc)

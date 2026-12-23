@@ -80,7 +80,7 @@ does not read or write their files.
 3. In Impress, choose *Insert chart...* in the **LibreCharts** menu, toolbar or sidebar. The gallery
    shows every chart and your templates with a preview and finds them by name or purpose ("bridge",
    "project"). A new chart takes the place of an empty
-   content placeholder, if the slide has one, and its data sheet opens in Calc; an info bar there
+   content placeholder, if the slide has one, and its data sheet opens in Calc below the presentation; an info bar there
    says what the rows and columns mean. Later, double-click a bar, which also selects its number in the data sheet (or select the chart and choose
    *Edit chart data*) to change its data. A double-click on a total, value line, axis, trendline,
    note or source line edits that element instead. *Open the data after inserting* in the sidebar switches the

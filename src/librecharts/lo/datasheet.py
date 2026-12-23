@@ -33,7 +33,7 @@ from librecharts.core.gantt import pairs
 from librecharts.core.messages import text
 from librecharts.core.model import ChartState
 from librecharts.core.sheetguide import guide
-from librecharts.lo import chart, settings, store, ui
+from librecharts.lo import chart, settings, sheetwindow, store, ui
 
 _DATE = 2  # com.sun.star.util.NumberFormat.DATE
 _CONTENTS = 1 | 2 | 4 | 16  # com.sun.star.sheet.CellFlags VALUE, DATETIME, STRING, FORMULA
@@ -74,6 +74,8 @@ def open_datasheet(
         raise OrphanedChartError(chart_id)
     calc = desktop.loadComponentFromURL("private:factory/scalc", "_blank", 0, load_args)
     _sessions[key] = _Session(key, doc, group, calc, state, locale)
+    if not load_args:  # a hidden sheet has no place on the desktop
+        sheetwindow.arrange(calc, doc, chart_id)
     return calc
 
 
@@ -335,6 +337,7 @@ class _Session:
             return
         self._disposed = True
         self.group = None
+        sheetwindow.closing_sheet(*self.key)  # a close by the API sends no event before it
         _sessions.pop(self.key, None)
         with contextlib.suppress(Exception):  # the presentation may already be gone
             self.doc.removeDocumentEventListener(self._doc_listener)
@@ -400,6 +403,7 @@ class _CalcListener(unohelper.Base, XModifyListener, XDocumentEventListener):
     def documentEventOccured(self, event: Any) -> None:  # sic, UNO spelling
         if event.EventName in _CLOSING:
             try:
+                sheetwindow.closing_sheet(*self.session.key)
                 self.session.note_closed_guide()
             except Exception:
                 traceback.print_exc()
@@ -415,7 +419,10 @@ class _DocListener(unohelper.Base, XDocumentEventListener):
         self.session = session
 
     def documentEventOccured(self, event: Any) -> None:  # sic, UNO spelling
-        if event.EventName == "OnUnload":
+        if event.EventName in _CLOSING:  # before LibreOffice remembers the window's place
+            with contextlib.suppress(Exception):
+                sheetwindow.release(str(self.session.doc.RuntimeUID))
+        elif event.EventName == "OnUnload":
             self.session.close()
 
     def disposing(self, event: Any) -> None:

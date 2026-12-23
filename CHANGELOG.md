@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Added
+- A new data sheet opens **below the presentation**, which makes room for it, so the chart stays in
+  sight while you edit its numbers. Both windows go back to where they were when the sheet closes.
 - A **double-click on a bar** (segment, point, value) opens the data sheet with the matching cell
   selected.
 - **Subchapters** in the agenda: a line that starts with a tab, or is numbered `1.1`, is one. A

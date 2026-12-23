@@ -98,6 +98,7 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `hit.py` | Which primitive is at a chart point, texts before lines before areas; the scale of a view (ADR 0048) |
 | `parts.py` | The command a double-click on a primitive runs, from its `Part` tag, label key or role (ADR 0048) |
 | `datacell.py` | Which data sheet cell belongs to what was double-clicked, selected when the sheet opens |
+| `sheetwindow.py` | How the presentation window and the data sheet's window share the screen |
 | `notes.py` | Chart source line and free callouts (ADR 0032) |
 | `trend.py` | Least-squares linear and exponential fits, R² and forecast labels (ADR 0033) |
 | `table.py`, `matrix.py` | Typed table cells and 2x2 matrix points (ADR 0035) |
@@ -143,6 +144,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `agendadialog.py` | The *Edit agenda* dialog: a list of chapters over a `core/agendadraft.py` draft, handed to `agenda.py` on OK (ADR 0022) |
 | `chart.py` | Insert (with the UI locale for number formats), `redraw`, `add_annotation`, `apply_changes`, `set_scheme`, `fit_to_size`: chart operations on a presentation |
 | `datasheet.py` | Calc window as a transient view: write stored cells (Gantt date columns in a date format), sync every committed edit back; a protected read-only view for linked charts; sets off the headings and shows the guide, whole rows and columns only (ADR 0045) |
+| `sheetwindow.py` | Moves the presentation window up and the data sheet below it, and back before either closes, so LibreOffice does not remember the strips |
 | `placement.py` | Finds the empty content placeholders of the current slide and replaces one by a new chart, in one undo step (ADR 0045) |
 | `settings.py` | Reads and writes the user's settings (`extension/Config.xcs`): default scheme, opening the data after inserting, closed guides, closed sidebar sections |
 | `links.py` | Data links: find, open (without a frame, read-only, no macros) and read the sources of linked charts, each once per update; the info bar when sources changed (ADR 0020) |
