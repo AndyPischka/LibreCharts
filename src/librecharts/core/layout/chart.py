@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from librecharts.core import focus, labels, sorting
 from librecharts.core.boxplot import parse as parse_boxplot
 from librecharts.core.bullet import parse as parse_bullet
@@ -18,7 +20,7 @@ from librecharts.core.layout.column import layout_column
 from librecharts.core.layout.common import SOURCE_BAND, decorations
 from librecharts.core.layout.dumbbell import layout_dumbbell
 from librecharts.core.layout.funnel import layout_funnel
-from librecharts.core.layout.gantt import layout_gantt
+from librecharts.core.layout.gantt import TimeAxis, layout_gantt, time_axis
 from librecharts.core.layout.line import layout_line
 from librecharts.core.layout.matrix import layout_matrix
 from librecharts.core.layout.mekko import layout_mekko
@@ -64,6 +66,14 @@ def layout_chart(
     primitives += tuple(legend.draw(state, width, body, primitives))
     primitives = focus.apply(primitives, state.focus)
     return primitives + tuple(decorations(state, width, height, source_band))
+
+
+def gantt_time_axis(state: ChartState, width: float, height: float) -> TimeAxis | None:
+    """The time axis of a Gantt chart as :func:`layout_chart` places it; ``None`` without dates."""
+    plot = legend.box(state, width, body_height(state, height))
+    data = parse_gantt(state, state.sort)
+    axis = time_axis(data, plot.width, state.annotations, state.calendar)
+    return None if axis is None else replace(axis, left=axis.left + plot.x)
 
 
 def body_height(state: ChartState, height: float) -> float:

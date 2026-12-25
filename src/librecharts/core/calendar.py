@@ -45,6 +45,24 @@ def working_between(calendar: Calendar, start: date, end: date) -> int:
     return count
 
 
+def working_day(calendar: Calendar, day: date, direction: int) -> date:
+    """``day`` if it is a working day, else the next one after (``direction`` 1) or before (-1)."""
+    while not is_working(calendar, day):
+        day += timedelta(days=direction)
+    return day
+
+
+def add_working_days(calendar: Calendar, day: date, count: int) -> date:
+    """The ``count``-th working day after ``day`` (before it if negative); ``day`` itself for 0."""
+    step = timedelta(days=1 if count >= 0 else -1)
+    left = abs(count)
+    while left:
+        day += step
+        if is_working(calendar, day):
+            left -= 1
+    return day
+
+
 def active(calendar: Calendar) -> bool:
     """Whether ``calendar`` hides any day: fewer than seven working weekdays or a holiday."""
     return len(calendar.working_days) < 7 or bool(calendar.holidays)

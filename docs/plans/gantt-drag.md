@@ -1,6 +1,6 @@
 # Plan: drag Gantt bars to change dates
 
-Status: agreed; spike done, approach confirmed. Not yet implemented.
+Status: agreed; spike done, `core/` implemented (step 2). Next: `lo/` (step 3).
 
 ## Goal
 
@@ -57,7 +57,7 @@ dates.
 | `core/ganttdrag.py` (new) | Boxes to date changes; refusals. Pure |
 | `core/gantt.py` | `Row` keeps its data sheet row, `Mark` its column pair |
 | `core/primitives.py`, `core/layout/gantt.py` | `Rect` and `Polygon` of a mark carry that identity (not compared, not a `Part`). Same primitive structure (ADR 0007) |
-| `core/timescale.py` | Inverse of `fraction`, also beyond both ends of the scale |
+| `core/layout/chart.py`, `core/calendar.py` | `gantt_time_axis` (pixels per day); snapping and counting in working days. No inverse of the time scale is needed |
 | `lo/labels.py`, `lo/resize.py` | Gantt branch of `check`; tell fresh drags from undo and redo |
 | `lo/datasheet.py` | Reuse `refresh` |
 | `lo/commands.py`, `extension/`, `core/menu.py`, `core/panel.py`, `core/messages.py` | Command, hint and refusal texts (then `uv run poe locales`) |
@@ -69,7 +69,7 @@ Docs: ADR, CHANGELOG, README, ARCHITECTURE, glossary if a new term appears.
 1. **Spike** (decides the approach): from the watcher's callback, with the group entered, dispatch
    `.uno:Undo` and redraw, including a redraw that replaces the children (changed scale). No crash,
    the group stays usable, exactly one undo step. On 25.8.7 and a current version.
-2. `core/`: identity, inverse scale, `ganttdrag`, with unit tests.
+2. `core/`: identity, time axis, `ganttdrag`, with unit tests. Done.
 3. `lo/`: watcher branch, data sheet refresh, command.
 4. Docs, then hand tests.
 
