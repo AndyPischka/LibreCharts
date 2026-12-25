@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+- The buttons of **Edit agenda...** work: a click on *New chapter*, *To subchapter*, *OK* and the
+  others did nothing.
+- The **page number of a subchapter** in the agenda ends flush with those of the chapters.
+
 ## [10.0.0] - 2026-12-25
 
 LibreCharts 10.0 adds Sankey charts, a legend section and secondary axis options, Gantt dates you

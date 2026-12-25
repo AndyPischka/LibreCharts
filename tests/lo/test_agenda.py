@@ -416,6 +416,22 @@ def test_page_numbers_are_links_to_the_dividers_and_follow_on_save(ctx):
         close(ctx, doc)
 
 
+def test_the_page_number_of_a_subchapter_ends_where_those_of_the_chapters_do(ctx):
+    doc = _with_two_chapters(ctx)
+    try:
+        (a, _, one), (b, _, two), (c, _, three) = _stored(doc)
+        for level in (2, 1):
+            _edit(ctx, doc, [(a, 1, one), (b, level, two), (c, 1, three)])
+            paragraphs = _list(doc).getText().createEnumeration()
+            paragraphs.nextElement()
+            second = paragraphs.nextElement()
+            # LibreOffice shortens the tab by the first line's indent unless the margin makes up
+            indent = second.ParaLeftMargin + second.ParaFirstLineIndent
+            assert second.ParaRightMargin == (-indent if level == 2 else 0)
+    finally:
+        close(ctx, doc)
+
+
 def _edit(ctx, doc, chapters, remove=(), place=()):
     """What the dialog does on OK: ``chapters`` are (id, level, title)."""
     edit = agendadraft.Edit(
@@ -528,6 +544,13 @@ def test_a_chapter_without_a_divider_can_start_on_any_slide(ctx):
         close(ctx, doc)
 
 
+def _click(session, name):
+    """The event a click on the button ``name`` sends; ``press`` would skip how it is told apart."""
+    event = uno.createUnoStruct("com.sun.star.awt.ActionEvent")
+    event.Source = session.dialog.getControl(name)
+    session.actionPerformed(event)
+
+
 def test_the_dialog_places_dividers_before_any_slide(ctx):
     doc = _with_two_chapters(ctx)  # Slide 1, agenda, divider, 2, 3, divider, 4, 5
     try:
@@ -543,14 +566,14 @@ def test_the_dialog_places_dividers_before_any_slide(ctx):
             enabled = lambda name: session.dialog.getModel().getByName(name).Enabled  # noqa: E731
             assert (enabled("place"), enabled("remove"), enabled("up")) == (True, True, False)
 
-            session.press("new")  # behind the first chapter
+            _click(session, "new")  # behind the first chapter
             control("title").setText("Added")
             session.textChanged(None)  # not sent for a text set by code
-            session.press("to_subchapter")
+            _click(session, "to_subchapter")
             assert control("slide").getSelectedItem().endswith("Slide 3")  # the current slide
             control("slide").selectItemPos(3, True)  # "Slide 5"
             session.itemStateChanged(None)
-            session.press("place")
+            _click(session, "place")
             assert [session.data.getCellData(1, row).strip() for row in range(4)][1] == "Added"
             assert session.data.getCellData(0, 1) == "1.1"
             assert session.data.getCellData(2, 1) != "-"
@@ -558,7 +581,7 @@ def test_the_dialog_places_dividers_before_any_slide(ctx):
 
             control("title").setText("")
             session.textChanged(None)
-            session.press("ok")
+            _click(session, "ok")
             unfinished = session.outcome  # a chapter needs a title, so the dialog stays open
             assert unfinished is None
             control("title").setText("Added")

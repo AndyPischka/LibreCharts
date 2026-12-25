@@ -685,6 +685,9 @@ def _lay_out(shape: Any, levels: Sequence[int]) -> None:
         margin, number = (INDENT, INDENT) if level == 1 else (INDENT + SUB_NUMBER, SUB_NUMBER)
         paragraph.ParaLeftMargin = margin
         paragraph.ParaFirstLineIndent = -number
+        # LibreOffice cuts a right tab stop short by the indent of the first line, which would
+        # pull the page number of a subchapter to the left; the right margin gives that back.
+        paragraph.ParaRightMargin = number - margin if level > 1 else 0
         paragraph.ParaTabStops = (
             _tab_stop(0, _LEFT),
             _tab_stop(max(width - margin, 0), _RIGHT),

@@ -291,6 +291,7 @@ def _build(ctx: Any, frame: Any, locale: str) -> tuple[Any, Any]:
     def add(kind: str, name: str, x: int, y: int, width: int, height: int, **props: Any) -> Any:
         control = model.createInstance(f"com.sun.star.awt.{kind}Model")
         model.insertByName(name, control)
+        control.Name = name  # actionPerformed tells the buttons apart by it
         control.PositionX, control.PositionY = x, y
         control.Width, control.Height = width, height
         for prop, value in props.items():
