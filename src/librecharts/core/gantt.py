@@ -42,6 +42,7 @@ class Mark:
     start: date
     end: date  # inclusive
     kind: Literal["bar", "milestone"]
+    column: int = START  # the start column of its pair in the data sheet
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +54,7 @@ class Row:
     remark: str
     color: int  # palette index: the number of the phase the row belongs to
     marks: tuple[Mark, ...] = ()  # the bars and milestones, in data sheet order
+    line: int = 0  # the row of the data sheet it comes from, which sorting does not change
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,7 +113,8 @@ def parse_gantt(state: ChartState, sort: SortOrder = "none") -> GanttData:
         if not marks:
             if not label and not remark:
                 continue
-            rows.append(Row(label, "heading", None, None, remark, max(len(phases) - 1, 0)))
+            color = max(len(phases) - 1, 0)
+            rows.append(Row(label, "heading", None, None, remark, color, line=r))
             continue
         kind: RowKind
         if marker:
@@ -130,6 +133,7 @@ def parse_gantt(state: ChartState, sort: SortOrder = "none") -> GanttData:
                 remark,
                 max(len(phases) - 1, 0),
                 marks,
+                r,
             )
         )
     if sort == "ascending":
@@ -153,7 +157,7 @@ def _marks(
         start, end = _pair(values, start_column, end_column)
         if start is None or end is None:  # a further pair is a bar: it needs both dates
             continue
-        marks.append(Mark(start, end, "bar"))
+        marks.append(Mark(start, end, "bar", start_column))
     return tuple(marks)
 
 

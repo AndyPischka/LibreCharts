@@ -15,18 +15,20 @@ The kinds and order of the primitives depend on the data only, never on the size
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import cast
 
 from librecharts.core import annotations as notes
 from librecharts.core import value_line
 from librecharts.core.datasheet import ChartData
-from librecharts.core.gantt import GanttData, Row, starts, to_date
+from librecharts.core.gantt import START, GanttData, Row, starts, to_date
 from librecharts.core.layout.common import LABEL_HEIGHT, TICK_GAP
 from librecharts.core.model import Annotation, Calendar, Format
 from librecharts.core.primitives import (
     SHADE,
     Line,
+    MarkKey,
     Part,
     Polygon,
     Primitive,
@@ -58,6 +60,46 @@ MIN_BAR = 60.0  # a bar without a working day stays visible, 1/100 mm
 _X = Callable[[date], float]
 
 
+@dataclass(frozen=True, slots=True)
+class TimeAxis:
+    """Where the layout puts the days: ``scale`` runs from ``left`` over ``width``."""
+
+    left: float
+    width: float
+    scale: TimeScale
+
+
+def time_axis(
+    data: GanttData,
+    width: float,
+    annotations: tuple[Annotation, ...] = (),
+    calendar: Calendar | None = None,
+) -> TimeAxis | None:
+    """The time axis of :func:`layout_gantt` in a ``width`` wide box; ``None`` without any date.
+
+    Date lines outside the rows widen the scale.
+    """
+    measured = starts(data)
+    days = [day for row in data.dated for day in (row.start, row.end) if day is not None]
+    for annotation in notes.value_lines(annotations, measured, "gantt"):
+        marked = _line_day(annotation, measured)
+        if marked is not None:
+            days.append(marked)
+    if not days:
+        return None
+    left, time_width = _columns(data, width)
+    return TimeAxis(left, time_width, time_scale(min(days), max(days), calendar or Calendar()))
+
+
+def _columns(data: GanttData, width: float) -> tuple[float, float]:
+    """The left edge and the width of the time area, right of the row labels."""
+    longest = max((len(row.label) for row in data.rows), default=0)
+    label_width = min(
+        max(MIN_LABEL_WIDTH, longest * CHAR_WIDTH + LABEL_PADDING), width * MAX_LABEL_SHARE
+    )
+    return label_width, width - label_width - RIGHT_PADDING
+
+
 def layout_gantt(
     data: GanttData,
     width: float,
@@ -75,24 +117,18 @@ def layout_gantt(
     calendar = calendar or Calendar()
     measured = starts(data)
     lines = notes.value_lines(annotations, measured, "gantt")
-    longest = max((len(row.label) for row in data.rows), default=0)
-    label_width = min(
-        max(MIN_LABEL_WIDTH, longest * CHAR_WIDTH + LABEL_PADDING), width * MAX_LABEL_SHARE
-    )
-    time_left = label_width
-    time_width = width - time_left - RIGHT_PADDING
+    label_width, time_width = _columns(data, width)
     header_bottom = 2 * HEADER_ROW
     rows_top = header_bottom + HEADER_GAP
     rows_bottom = height - (DATE_BAND if lines else 0.0)
     if time_width <= 0 or rows_bottom <= rows_top:
         raise ValueError("chart area too small")
 
-    marked = [_line_day(annotation, measured) for annotation in lines]
-    days = [day for row in data.dated for day in (row.start, row.end) if day is not None]
-    days += [day for day in marked if day is not None]
-    if not days:
+    axis = time_axis(data, width, annotations, calendar)
+    if axis is None:
         return ()
-    scale = time_scale(min(days), max(days), calendar)
+    scale, time_left = axis.scale, axis.left
+    marked = [_line_day(annotation, measured) for annotation in lines]
     with_year = scale.years > 1
 
     def x(day: date) -> float:
@@ -176,7 +212,10 @@ def _row(
         start, end = cast("date", row.start), cast("date", row.end)
         left, right = _extent(start, end, x)
         thickness = slot * PHASE_RATIO
-        out.append(Rect(left, centre_y - thickness / 2, right - left, thickness, row.color))
+        key = MarkKey(row.line, START)
+        out.append(
+            Rect(left, centre_y - thickness / 2, right - left, thickness, row.color, mark=key)
+        )
         out.append(Line(left, centre_y, left, top + slot, "connector"))
         out.append(Line(right, centre_y, right, top + slot, "connector"))
         if row.remark:
@@ -198,6 +237,7 @@ def _row(
             )
         return out
     for mark in row.marks:
+        key = MarkKey(row.line, mark.column)
         if mark.kind == "milestone":
             half = min(DIAMOND, slot * BAR_RATIO) / 2
             centre = x(mark.start) + scale.day_width(mark.start) * time_width / 2
@@ -210,12 +250,15 @@ def _row(
                         (centre - half, centre_y),
                     ),
                     row.color,
+                    mark=key,
                 )
             )
         else:
             left, right = _extent(mark.start, mark.end, x)
             thickness = slot * BAR_RATIO
-            out.append(Rect(left, centre_y - thickness / 2, right - left, thickness, row.color))
+            out.append(
+                Rect(left, centre_y - thickness / 2, right - left, thickness, row.color, mark=key)
+            )
     if row.kind == "milestone":
         start = cast("date", row.start)
         side = format_date(start, fmt.language, with_year=with_year)

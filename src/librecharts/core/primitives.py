@@ -42,6 +42,14 @@ class Part:
 
 
 @dataclass(frozen=True, slots=True)
+class MarkKey:
+    """The bar, milestone or phase of a Gantt chart a primitive draws (``core/ganttdrag.py``)."""
+
+    line: int  # data sheet row
+    column: int  # start column of its date pair
+
+
+@dataclass(frozen=True, slots=True)
 class Rect:
     x: float
     y: float
@@ -53,6 +61,7 @@ class Rect:
     tint: bool = False  # a region: ``series`` is a palette entry, drawn light and never muted
     round: bool = False  # drawn as an ellipse: the round symbol of a legend
     part: Part | None = field(default=None, compare=False)
+    mark: MarkKey | None = field(default=None, compare=False)
 
 
 BACKGROUND = -1  # Rect.series of gaps cut into other shapes (axis breaks): slide background
@@ -150,6 +159,7 @@ class Polygon:
     muted: bool = False
     transparency: int = 0
     part: Part | None = field(default=None, compare=False)
+    mark: MarkKey | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True, slots=True)

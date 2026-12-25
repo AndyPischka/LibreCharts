@@ -2,7 +2,15 @@ from datetime import date, timedelta
 
 import pytest
 
-from librecharts.core.calendar import active, changed, check_holidays, is_working, working_between
+from librecharts.core.calendar import (
+    active,
+    add_working_days,
+    changed,
+    check_holidays,
+    is_working,
+    working_between,
+    working_day,
+)
 from librecharts.core.model import Calendar
 
 MONDAY = date(2026, 3, 2)  # a Monday
@@ -78,3 +86,19 @@ def test_a_missing_query_field_keeps_the_current_value() -> None:
 def test_an_invalid_query_raises(query: str) -> None:
     with pytest.raises(ValueError, match=r"."):
         changed(Calendar(), query, "en")
+
+
+def test_working_day_snaps_in_the_given_direction() -> None:
+    weekdays = Calendar((0, 1, 2, 3, 4))
+    saturday = date(2026, 1, 10)
+    assert working_day(weekdays, saturday, 1) == date(2026, 1, 12)
+    assert working_day(weekdays, saturday, -1) == date(2026, 1, 9)
+    assert working_day(weekdays, date(2026, 1, 9), 1) == date(2026, 1, 9)
+
+
+def test_add_working_days_skips_weekends_and_holidays_in_both_directions() -> None:
+    calendar = Calendar((0, 1, 2, 3, 4), (date(2026, 1, 12),))
+    friday = date(2026, 1, 9)
+    assert add_working_days(calendar, friday, 1) == date(2026, 1, 13)
+    assert add_working_days(calendar, date(2026, 1, 13), -2) == date(2026, 1, 8)
+    assert add_working_days(calendar, friday, 0) == friday
