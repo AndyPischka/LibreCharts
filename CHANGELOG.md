@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+### Added
+- **Change dates with the mouse** (Gantt charts: menu, sidebar, context menu): drag a bar or
+  milestone to move it, or a handle to move one end. The data sheet follows and one `Ctrl+Z` takes
+  the drag back. Linked charts and data sheets with formulas are left alone.
+
 ## [10.0.0] - 2026-12-23
 
 LibreCharts 10.0 adds Sankey charts, a legend section and secondary axis options, a much more

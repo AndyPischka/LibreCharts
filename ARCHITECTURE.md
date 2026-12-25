@@ -72,7 +72,7 @@ only names the functions and delegates to `lo/`. `cli.py` and `lo/worker.py` are
 | `agendadraft.py` | What the agenda dialog changes before the presentation does: chapters and dividers added, moved, removed, and the arguments of *Edit agenda* (ADR 0022) |
 | `geometry.py` | Circle geometry: `polar` and `sector` (pie and doughnut segments as point lists; shared with the Harvey balls of M12) |
 | `gantt.py` | Gantt data sheet rules (one row per activity; label, start, end, remark, phase and further start/end pairs by column position) -> rows with bars and milestones, of type bar, milestone, phase or heading; Calc serial numbers <-> dates; sort by the earliest start (ADR 0019, M17) |
-| `ganttdrag.py` | What dragging the marks of a Gantt chart means for its dates: moving and resizing bars, milestones and phases in whole (working) days, and why a drag is refused (not yet wired to LibreOffice) |
+| `ganttdrag.py` | What dragging the marks of a Gantt chart means for its dates: moving and resizing bars, milestones and phases in whole (working) days, and why a drag is refused |
 | `gantt_import.py` | Import of Gantt data: CSV by header or position, MSPDI XML and ProjectLibre `.pod`, the base calendar, and the imported table as a data sheet (M17) |
 | `timescale.py` | The Gantt date scale: unit pair from the date range, periods, header labels and date texts per language; working days take the width, non-working days none (M17) |
 | `calendar.py` | Working-day calendars: working days and holidays, counting working days in a range, parsing the dialog's holidays and the `WorkingDays` query (M17) |
@@ -158,6 +158,7 @@ so every released schema version must stay readable (`state_io.py`).
 | `linkdialog.py` | The link dialog (modal, built in code) for charts and texts: file, sheet, range or name; reads the range before it links |
 | `commands.py` | Menu commands (selection handling, messages, same scale, copy format, scheme files, data links, Gantt import, `BuildDeck`, `CheckDesign`, `ExportCsv`); called by `extension/entry.py` |
 | `resize.py` | One watcher per presentation: after a resize, re-lays charts out in place, including their scale group (ADRs 0007, 0017); looks for moved labels where one can have moved (ADR 0023) |
+| `ganttdrag.py` | Writes the dates of a dragged Gantt mark: replaces LibreOffice's undo step for the drag with one of its own, refreshes an open data sheet, else puts the shapes back (ADR 0056) |
 | `labels.py` | Moved labels: reads the shapes' boxes, stores the offsets `core/labels.moved` finds (no undo action) and puts other dragged shapes back; the *Move labels* session (ADR 0023) |
 | `doubleclick.py` | One mouse click handler per presentation: double-click on a chart edits the element under the mouse or opens its data sheet (ADR 0048) |
 | `graphics.py` | Process, chevron, pyramid and icon groups: insert, change, fit (ADR 0036) |

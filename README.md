@@ -125,6 +125,8 @@ does not read or write their files.
    weekends and holidays from the time scale. *Import* fills the data sheet from a CSV file or a
    ProjectLibre `.pod` / MS Project XML file.
    *Add date line...* and *Add today line* mark a date; the rows can be sorted by start date.
+   *Change dates with the mouse* (or `F3`, which enters the chart) lets you drag bars and
+   milestones to new dates, or one end of a bar by its handle; `Esc` ends it.
    *Link data...* takes a chart's data from a range (or named range) of a Calc, Excel or CSV
    file instead of its data sheet; *Update link* or *Update all links* reads the file again,
    *Open source* opens it. A presentation whose linked files changed says so in an info bar
