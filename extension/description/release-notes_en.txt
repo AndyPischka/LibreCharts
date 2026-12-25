@@ -4,6 +4,7 @@ Charts
 - Sankey charts
 - A legend section for every chart whose colours mean something
 - Secondary axis: limits, title and its own number format
+- Gantt: drag bars and milestones with the mouse to change dates
 
 Agenda
 - Subchapters, linked page numbers and an editing dialog

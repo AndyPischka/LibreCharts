@@ -4,6 +4,7 @@ Diagramme
 - Sankey-Diagramme
 - Legendenbereich für jedes Diagramm, dessen Farben etwas bedeuten
 - Sekundärachse: Grenzen, Titel und eigenes Zahlenformat
+- Gantt: Termine durch Ziehen von Balken und Meilensteinen ändern
 
 Agenda
 - Unterkapitel, verlinkte Seitenzahlen und ein Bearbeiten-Dialog
