@@ -123,6 +123,8 @@ def chart_menu(
         ]
         working.append(_command("menu_working_custom", "WorkingDays", locale))
         items.append(MenuItem(text("menu_working_days", locale), children=tuple(working)))
+        if state.link is None:
+            items.append(_command("menu_move_dates", "MoveDates", locale))
     formats_menu = _format_menu(state, locale)
     if formats_menu.children:
         items.append(formats_menu)

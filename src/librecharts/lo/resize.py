@@ -148,14 +148,14 @@ class _Watcher(unohelper.Base, XModifyListener, XUndoManagerListener, XCallback)
             return
         self._busy = True
         try:
-            inspect = self._charts_to_inspect()
+            inspect, fresh = self._charts_to_inspect()
             for group, _ in store.all_charts(doc):
                 size = render.layout_box(group)[2:]
                 if self._sizes.get(group.Name) != size:
                     chart.fit_to_size(doc, group)
                     self._sizes[group.Name] = render.layout_box(group)[2:]
                 elif group.Name in inspect:
-                    labels.check(doc, group)
+                    labels.check(doc, group, fresh=group.Name in fresh)
             # Elements share their names, so their sizes are not tracked; the check is idempotent.
             for group, _ in slide_elements.all_elements(doc):
                 slide_elements.fit_to_size(group)
@@ -168,33 +168,41 @@ class _Watcher(unohelper.Base, XModifyListener, XUndoManagerListener, XCallback)
             # Never let an exception escape into the event handling of LibreOffice.
             traceback.print_exc()
         finally:
+            # An undo heard while we were busy was our own (a dragged date, lo/ganttdrag.py).
+            self._undone = False
             self._busy = False
 
-    def _charts_to_inspect(self) -> set[str]:
-        """The names of the charts a label may have moved in (see the module docstring)."""
+    def _charts_to_inspect(self) -> tuple[set[str], set[str]]:
+        """The names of the charts a label may have moved in (see the module docstring), and of
+        those among them the user has just changed by hand: a child is selected and no undo or
+        redo brought us here."""
         names: set[str] = set()
+        fresh: set[str] = set()
         if self._disposed:
-            return names
+            return names, fresh
         controller = self.doc.getCurrentController()
         if controller is None:
-            return names
-        if self._undone:
+            return names, fresh
+        undone = self._undone
+        if undone:
             self._undone = False
             page = controller.getCurrentPage()
             if page is not None:
                 names.update(str(group.Name) for group, _ in store.find_charts(page))
         selection = controller.getSelection()
         if selection is None or _is_chart(selection):  # the whole chart, not a child of it
-            return names
+            return names, fresh
         count = selection.getCount() if hasattr(selection, "getCount") else 0
         for index in range(count):
             try:
                 parent = selection.getByIndex(index).getParent()
                 if store.chart_id_of(parent) is not None:
                     names.add(str(parent.Name))
+                    if not undone:
+                        fresh.add(str(parent.Name))
             except AttributeError:  # not a shape inside a group
                 continue
-        return names
+        return names, fresh
 
 
 def _is_chart(shape: Any) -> bool:

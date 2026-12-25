@@ -18,6 +18,7 @@ import traceback
 from dataclasses import replace
 from typing import Any
 
+import uno
 import unohelper
 from com.sun.star.awt import XCallback, XKeyHandler
 from com.sun.star.view import XSelectionChangeListener
@@ -28,7 +29,7 @@ from librecharts.core.messages import text
 from librecharts.core.model import ChartState
 from librecharts.core.primitives import Text
 from librecharts.core.state_io import StateError
-from librecharts.lo import render, samescale, scheme, store, ui
+from librecharts.lo import ganttdrag, render, samescale, scheme, store, ui
 
 INFOBAR = "org.librecharts.labels"
 _INFOBAR_INFO = 1  # com.sun.star.frame.InfobarType.INFO
@@ -102,8 +103,11 @@ def _dragged_notes(
     return tuple(adjusted), tuple(notes)
 
 
-def check(doc: Any, group: Any) -> bool:
+def check(doc: Any, group: Any, *, fresh: bool = False) -> bool:
     """Store the labels the user moved in the chart of ``group``; ``True`` if offsets changed.
+
+    On a Gantt chart the user drags dates instead (``lo/ganttdrag.py``): ``fresh`` says that a
+    child of the chart is selected and that no undo or redo brought us here.
 
     Anything else that differs from the layout (a series name, an axis label or a bar dragged by
     hand) is put back at once: the chart always matches its layout. Charts without readable state
@@ -121,6 +125,16 @@ def check(doc: Any, group: Any) -> bool:
         primitives = layout_chart(state, width, height, length)
         children = read_named_boxes(group)
         boxes = [box for _, box in children]
+        if state.kind == "gantt":
+            notes = _dragged_notes(primitives, children, state, width, height)[1]
+            if notes == state.notes:  # else a note was dragged: the common path stores it
+                look = scheme.look(doc, state)
+                changed, message = ganttdrag.check(
+                    doc, group, chart_id, state, primitives, boxes, look, fresh=fresh
+                )
+                if message:
+                    _say(doc, message)
+                return changed
         adjusted, notes = _dragged_notes(primitives, children, state, width, height)
         found = labels.moved(adjusted, boxes, state.labels)
         look = scheme.look(doc, state)
@@ -137,12 +151,26 @@ def check(doc: Any, group: Any) -> bool:
     return True
 
 
-def start(ctx: Any, frame: Any, group: Any) -> None:
-    """Enter the chart in ``group`` so that its labels can be dragged; an info bar says how."""
+def start(ctx: Any, frame: Any, group: Any, hint: str = "move_labels_hint") -> None:
+    """Enter the chart in ``group`` so that its parts can be dragged; an info bar says how."""
     key = str(frame.getController().getModel().RuntimeUID)
     if key in _sessions:
         _sessions[key].finish()
-    _sessions[key] = _Session(key, ctx, frame, group)
+    _sessions[key] = _Session(key, ctx, frame, group, hint)
+
+
+def _say(doc: Any, message: str) -> None:
+    """Tell the user ``message``: in the bar of the running session, else in the message bar.
+
+    Replacing that bar keeps the slide where it is; a second bar would push it down and, gone
+    again, up, right under the mouse of someone who drags.
+    """
+    session = _sessions.get(str(doc.RuntimeUID))
+    if session is not None:
+        session.say(message)
+    else:
+        frame = doc.getCurrentController().getFrame()
+        ui.show_info(uno.getComponentContext(), frame, message)
 
 
 def active(doc: Any) -> bool:
@@ -151,7 +179,7 @@ def active(doc: Any) -> bool:
 
 
 class _Session(unohelper.Base, XSelectionChangeListener, XKeyHandler, XCallback):
-    def __init__(self, key: str, ctx: Any, frame: Any, group: Any) -> None:
+    def __init__(self, key: str, ctx: Any, frame: Any, group: Any, hint: str) -> None:
         self.key, self.ctx, self.frame, self.group = key, ctx, frame, group
         self.controller = frame.getController()
         self.chart_id = store.chart_id_of(group)
@@ -164,7 +192,14 @@ class _Session(unohelper.Base, XSelectionChangeListener, XKeyHandler, XCallback)
         ui.uno_command(ctx, frame, ".uno:EnterGroup")  # before listening: entering deselects
         self.controller.addSelectionChangeListener(self)
         self.controller.addKeyHandler(self)
-        self._show_hint(text("move_labels_hint", ui.ui_locale(ctx)))
+        self._show_hint(text(hint, ui.ui_locale(ctx)))
+
+    def say(self, message: str) -> None:
+        """Replace the hint of the session with ``message``."""
+        with contextlib.suppress(Exception):
+            if self.controller.hasInfobar(INFOBAR):
+                self.controller.removeInfobar(INFOBAR)
+        self._show_hint(message)
 
     def finish(self) -> None:
         """End the session; leaving the group happens outside the current notification."""

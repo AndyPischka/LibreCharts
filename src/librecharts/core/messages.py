@@ -1879,6 +1879,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Move labels",
         "de": "Beschriftungen verschieben",
     },
+    "menu_move_dates": {
+        "en": "Change dates with the mouse",
+        "de": "Termine mit der Maus ändern",
+    },
     "menu_reset_labels": {
         "en": "Reset label positions",
         "de": "Beschriftungen zurücksetzen",
@@ -2110,6 +2114,33 @@ MESSAGES: dict[str, dict[str, str]] = {
     "move_labels_hint": {
         "en": "Drag values and totals to move them. Esc ends.",
         "de": "Werte und Summen ziehen, um sie zu verschieben. Esc beendet.",
+    },
+    "move_dates_hint": {
+        "en": "Drag bars and milestones to change their dates, a handle for one end. Esc ends.",
+        "de": "Balken und Meilensteine ziehen ändert die Termine, ein Griff nur ein Ende. "
+        "Esc beendet.",
+    },
+    "gantt_dragged": {
+        "en": "{label}: {start} to {end}",
+        "de": "{label}: {start} bis {end}",
+    },
+    "gantt_dragged_day": {
+        "en": "{label}: {day}",
+        "de": "{label}: {day}",
+    },
+    "gantt_drag_linked": {
+        "en": "The dates of a linked chart come from its source and cannot be dragged.",
+        "de": "Die Termine eines verknüpften Diagramms kommen aus der Quelle und lassen sich "
+        "nicht ziehen.",
+    },
+    "gantt_drag_formula": {
+        "en": "The data sheet holds formulas, so dates cannot be dragged. Change them there.",
+        "de": "Das Datenblatt enthält Formeln, darum lassen sich Termine nicht ziehen. "
+        "Ändern Sie sie dort.",
+    },
+    "gantt_drag_rotated": {
+        "en": "The chart is rotated, so its dates cannot be dragged.",
+        "de": "Das Diagramm ist gedreht, darum lassen sich seine Termine nicht ziehen.",
     },
     "deck_bad_json": {
         "en": "The deck specification is not valid JSON: {detail}",
@@ -3414,6 +3445,7 @@ ADDON_KEYS: dict[str, str] = {
     "ApplyChartFormat": "menu_apply_format",
     "MoveLabels": "menu_move_labels",
     "ResetLabels": "menu_reset_labels",
+    "MoveDates": "menu_move_dates",
     "PickAnnotation?kind=difference": "menu_add_difference",
     "PickAnnotation?kind=difference&style=level": "menu_add_level",
     "PickAnnotation?kind=cagr": "menu_add_cagr",

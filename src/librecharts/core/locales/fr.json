@@ -797,5 +797,12 @@
   "gallery_hint_sankey": "Shows flows between nodes as ribbons, wide by value.",
   "gallery_keywords_sankey": "flow, energy, budget, transfer, sankey",
   "guide_sankey": "A square matrix: row headers are the sources, column headers the targets, a cell the flow from its row node to its column node. Empty cells carry no flow.",
-  "alt_sankey": "{kind} with {nodes} nodes and {flows} flows."
+  "alt_sankey": "{kind} with {nodes} nodes and {flows} flows.",
+  "menu_move_dates": "Modifier les dates à la souris",
+  "move_dates_hint": "Faites glisser les barres et les jalons pour changer leurs dates, une poignée pour une seule extrémité. Échap pour terminer.",
+  "gantt_dragged": "{label} : du {start} au {end}",
+  "gantt_dragged_day": "{label} : {day}",
+  "gantt_drag_linked": "Les dates d'un graphique lié viennent de sa source et ne peuvent pas être déplacées à la souris.",
+  "gantt_drag_formula": "La feuille de données contient des formules, les dates ne peuvent donc pas être déplacées à la souris. Modifiez-les dans la feuille.",
+  "gantt_drag_rotated": "Le graphique est pivoté, ses dates ne peuvent donc pas être déplacées à la souris."
 }
