@@ -9,7 +9,7 @@ step would then move a shape to a place that means another date. Everything else
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import uno
@@ -36,10 +36,12 @@ def check(
     look: render.Look,
     *,
     fresh: bool,
-) -> tuple[bool, str]:
-    """Take over the dates of a mark the user dragged, else put the shapes back.
+    say: Callable[[str], None],
+) -> bool:
+    """Take over the dates of a mark the user dragged, else put the shapes back; ``True`` if the
+    dates changed.
 
-    Returns whether the dates changed, and what to tell the user (empty: nothing).
+    ``say`` tells the user something; an empty message takes back what was said.
 
     ``fresh`` says that a child of this chart is selected and no undo or redo brought us here. A
     drag counts only then, if LibreOffice has just recorded it and if nothing but selected marks
@@ -47,7 +49,9 @@ def check(
     """
     selected = _selected(doc, group)
     if _turned(group.getByIndex(0)):  # the whole chart was rotated, frame and all
-        return False, _refusal("rotated") if fresh and selected else ""
+        if fresh and selected:
+            say(_message("gantt_drag_rotated"))
+        return False
     turned = [shape for shape in selected if _turned(shape)]
     for shape in turned:  # the layout never turns a mark
         shape.RotateAngle = 0
@@ -59,22 +63,36 @@ def check(
         if result is not None and not _only_selected(group, primitives, boxes, selected):
             result = None
     if isinstance(result, ganttdrag.Dragged):
-        _apply(doc, chart_id, state, result)
-        return True, _told(result)
+        _apply(doc, chart_id, state, result, say)
+        return True
     render.sync_geometry(group, primitives, look)
-    return False, _refusal(result.reason) if isinstance(result, ganttdrag.Refused) else ""
+    if isinstance(result, ganttdrag.Refused):
+        say(_message(f"gantt_drag_{result.reason}"))
+    elif turned and fresh:  # a second click switches Impress to rotate mode
+        say(_message("gantt_drag_turned"))
+    return False
 
 
-def _apply(doc: Any, chart_id: str, previous: ChartState, result: ganttdrag.Dragged) -> None:
+def _apply(
+    doc: Any,
+    chart_id: str,
+    previous: ChartState,
+    result: ganttdrag.Dragged,
+    say: Callable[[str], None],
+) -> None:
     _undo_drag(doc)
+    told = _told(result)
 
-    def draw(state: ChartState) -> None:
+    def draw(state: ChartState, message: str) -> None:
         samescale.apply_states(doc, {chart_id: state})
         # an open data sheet would write its old dates back with the next edit
         datasheet.refresh(doc, chart_id)
+        say(message)
 
-    draw(result.state)
-    undo.add_action(doc, _TITLE, undo=lambda: draw(previous), redo=lambda: draw(result.state))
+    draw(result.state, told)
+    undo.add_action(
+        doc, _TITLE, undo=lambda: draw(previous, ""), redo=lambda: draw(result.state, told)
+    )
 
 
 def _told(result: ganttdrag.Dragged) -> str:
@@ -158,5 +176,5 @@ def _only_selected(
     return True
 
 
-def _refusal(reason: str) -> str:
-    return text(f"gantt_drag_{reason}", ui.ui_locale(uno.getComponentContext()))
+def _message(key: str) -> str:
+    return text(key, ui.ui_locale(uno.getComponentContext()))

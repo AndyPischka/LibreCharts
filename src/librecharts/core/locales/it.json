@@ -804,5 +804,6 @@
   "gantt_dragged_day": "{label}: {day}",
   "gantt_drag_linked": "Le date di un grafico collegato provengono dalla sorgente e non si possono trascinare.",
   "gantt_drag_formula": "Il foglio dati contiene formule, quindi le date non si possono trascinare. Modificarle lì.",
-  "gantt_drag_rotated": "Il grafico è ruotato, quindi le sue date non si possono trascinare."
+  "gantt_drag_rotated": "Il grafico è ruotato, quindi le sue date non si possono trascinare.",
+  "gantt_drag_turned": "Era la modalità di rotazione. Un altro clic sulla barra ripristina le maniglie delle estremità."
 }
