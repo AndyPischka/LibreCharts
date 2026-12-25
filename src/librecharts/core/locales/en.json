@@ -257,6 +257,7 @@
   "gantt_drag_formula": "The data sheet holds formulas, so dates cannot be dragged. Change them there.",
   "gantt_drag_linked": "The dates of a linked chart come from its source and cannot be dragged.",
   "gantt_drag_rotated": "The chart is rotated, so its dates cannot be dragged.",
+  "gantt_drag_turned": "That was rotate mode. Click the bar once more to get the handles for its ends.",
   "gantt_dragged": "{label}: {start} to {end}",
   "gantt_dragged_day": "{label}: {day}",
   "gantt_months": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",

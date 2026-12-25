@@ -129,12 +129,17 @@ def check(doc: Any, group: Any, *, fresh: bool = False) -> bool:
             notes = _dragged_notes(primitives, children, state, width, height)[1]
             if notes == state.notes:  # else a note was dragged: the common path stores it
                 look = scheme.look(doc, state)
-                changed, message = ganttdrag.check(
-                    doc, group, chart_id, state, primitives, boxes, look, fresh=fresh
+                return ganttdrag.check(
+                    doc,
+                    group,
+                    chart_id,
+                    state,
+                    primitives,
+                    boxes,
+                    look,
+                    fresh=fresh,
+                    say=lambda message: _say(doc, message),
                 )
-                if message:
-                    _say(doc, message)
-                return changed
         adjusted, notes = _dragged_notes(primitives, children, state, width, height)
         found = labels.moved(adjusted, boxes, state.labels)
         look = scheme.look(doc, state)
@@ -161,6 +166,7 @@ def start(ctx: Any, frame: Any, group: Any, hint: str = "move_labels_hint") -> N
 
 def _say(doc: Any, message: str) -> None:
     """Tell the user ``message``: in the bar of the running session, else in the message bar.
+    An empty message brings the hint of the session back.
 
     Replacing that bar keeps the slide where it is; a second bar would push it down and, gone
     again, up, right under the mouse of someone who drags.
@@ -168,7 +174,7 @@ def _say(doc: Any, message: str) -> None:
     session = _sessions.get(str(doc.RuntimeUID))
     if session is not None:
         session.say(message)
-    else:
+    elif message:
         frame = doc.getCurrentController().getFrame()
         ui.show_info(uno.getComponentContext(), frame, message)
 
@@ -181,6 +187,7 @@ def active(doc: Any) -> bool:
 class _Session(unohelper.Base, XSelectionChangeListener, XKeyHandler, XCallback):
     def __init__(self, key: str, ctx: Any, frame: Any, group: Any, hint: str) -> None:
         self.key, self.ctx, self.frame, self.group = key, ctx, frame, group
+        self.hint = text(hint, ui.ui_locale(ctx))
         self.controller = frame.getController()
         self.chart_id = store.chart_id_of(group)
         self._done = False
@@ -192,14 +199,14 @@ class _Session(unohelper.Base, XSelectionChangeListener, XKeyHandler, XCallback)
         ui.uno_command(ctx, frame, ".uno:EnterGroup")  # before listening: entering deselects
         self.controller.addSelectionChangeListener(self)
         self.controller.addKeyHandler(self)
-        self._show_hint(text(hint, ui.ui_locale(ctx)))
+        self._show_hint(self.hint)
 
     def say(self, message: str) -> None:
-        """Replace the hint of the session with ``message``."""
+        """Replace the hint of the session with ``message``; an empty one brings it back."""
         with contextlib.suppress(Exception):
             if self.controller.hasInfobar(INFOBAR):
                 self.controller.removeInfobar(INFOBAR)
-        self._show_hint(message)
+        self._show_hint(message or self.hint)
 
     def finish(self) -> None:
         """End the session; leaving the group happens outside the current notification."""

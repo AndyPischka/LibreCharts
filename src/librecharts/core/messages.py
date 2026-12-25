@@ -2138,6 +2138,11 @@ MESSAGES: dict[str, dict[str, str]] = {
         "de": "Das Datenblatt enthält Formeln, darum lassen sich Termine nicht ziehen. "
         "Ändern Sie sie dort.",
     },
+    "gantt_drag_turned": {
+        "en": "That was rotate mode. Click the bar once more to get the handles for its ends.",
+        "de": "Das war der Drehmodus. Ein weiterer Klick auf den Balken bringt die Griffe für "
+        "seine Enden zurück.",
+    },
     "gantt_drag_rotated": {
         "en": "The chart is rotated, so its dates cannot be dragged.",
         "de": "Das Diagramm ist gedreht, darum lassen sich seine Termine nicht ziehen.",

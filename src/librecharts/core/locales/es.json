@@ -804,5 +804,6 @@
   "gantt_dragged_day": "{label}: {day}",
   "gantt_drag_linked": "Las fechas de un gráfico vinculado proceden de su origen y no se pueden arrastrar.",
   "gantt_drag_formula": "La hoja de datos contiene fórmulas, por lo que no se pueden arrastrar las fechas. Cámbielas allí.",
-  "gantt_drag_rotated": "El gráfico está girado, por lo que no se pueden arrastrar sus fechas."
+  "gantt_drag_rotated": "El gráfico está girado, por lo que no se pueden arrastrar sus fechas.",
+  "gantt_drag_turned": "Era el modo de rotación. Otro clic en la barra recupera los tiradores de sus extremos."
 }

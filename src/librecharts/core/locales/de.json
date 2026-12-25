@@ -257,6 +257,7 @@
   "gantt_drag_formula": "Das Datenblatt enthält Formeln, darum lassen sich Termine nicht ziehen. Ändern Sie sie dort.",
   "gantt_drag_linked": "Die Termine eines verknüpften Diagramms kommen aus der Quelle und lassen sich nicht ziehen.",
   "gantt_drag_rotated": "Das Diagramm ist gedreht, darum lassen sich seine Termine nicht ziehen.",
+  "gantt_drag_turned": "Das war der Drehmodus. Ein weiterer Klick auf den Balken bringt die Griffe für seine Enden zurück.",
   "gantt_dragged": "{label}: {start} bis {end}",
   "gantt_dragged_day": "{label}: {day}",
   "gantt_months": "Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez",

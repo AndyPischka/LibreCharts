@@ -804,5 +804,6 @@
   "gantt_dragged_day": "{label} : {day}",
   "gantt_drag_linked": "Les dates d'un graphique lié viennent de sa source et ne peuvent pas être déplacées à la souris.",
   "gantt_drag_formula": "La feuille de données contient des formules, les dates ne peuvent donc pas être déplacées à la souris. Modifiez-les dans la feuille.",
-  "gantt_drag_rotated": "Le graphique est pivoté, ses dates ne peuvent donc pas être déplacées à la souris."
+  "gantt_drag_rotated": "Le graphique est pivoté, ses dates ne peuvent donc pas être déplacées à la souris.",
+  "gantt_drag_turned": "C'était le mode rotation. Un autre clic sur la barre rétablit les poignées de ses extrémités."
 }
