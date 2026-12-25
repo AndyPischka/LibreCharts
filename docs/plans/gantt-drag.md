@@ -1,6 +1,6 @@
 # Plan: drag Gantt bars to change dates
 
-Status: draft, not yet agreed.
+Status: agreed; spike done, approach confirmed. Not yet implemented.
 
 ## Goal
 
@@ -27,6 +27,7 @@ One drag is one undo step.
 - The drag is refused, with the reason in an info bar, if the chart is linked (the source owns the
   data), if the data sheet holds any formula (without Calc, dependent values would go stale) or if
   the chart is rotated.
+- A rotated or sheared mark is put back.
 
 As with labels, the chart must be entered first: a new command *Change dates with the mouse*
 (context menu, sidebar, menu), or `F3`. A double-click keeps opening the data sheet (ADR 0048).
@@ -72,8 +73,29 @@ Docs: ADR, CHANGELOG, README, ARCHITECTURE, glossary if a new term appears.
 3. `lo/`: watcher branch, data sheet refresh, command.
 4. Docs, then hand tests.
 
-If the spike fails: keep LibreOffice's step, as for labels, and keep the time scale frozen and
-sorting off during a drag session. That needs its own decision before going on.
+## Spike results
+
+LibreOffice 25.8.7 and 26.2 on Linux, with the position dialog (headless) and with a virtual mouse
+and keyboard (Xvfb, gtk3).
+
+- `.uno:Undo` from the watcher's callback followed by `chart.redraw` works: one undo step, empty
+  redo list, the group stays entered, also when a new time scale replaces the children. No crash in
+  repeated runs.
+- A mouse move keeps the duration; the right handle changes only the end date; Ctrl+Z and Ctrl+Y
+  work inside the group.
+- At the scale of the sample chart one arrow key press is one day.
+
+To handle in the implementation:
+
+- A second click on a mark switches Impress to rotate mode, where a corner drag rotates the bar.
+  Position and size do not show it, so `check` must read `RotateAngle` and `ShearAngle`.
+- Our own `.uno:Undo` reaches the watcher as a foreign undo (`_undone`, seen in the code). It must
+  clear the flag, or the next drag counts as "after undo" and writes nothing.
+- *Move labels* refuses Gantt charts. The new command enters the group itself.
+- The position dialog resizes about the centre: `tests/lo` can test a move with it, a one-sided
+  resize needs another way.
+
+Not tested: Windows, macOS, a real desktop, an open data sheet.
 
 ## Tests
 
@@ -89,11 +111,9 @@ sorting off during a drag session. That needs its own decision before going on.
 - On coarse scales one pixel is several days; exact dates are typed into the data sheet.
 - An arrow-key nudge below half a day is put back, so nudging may not move a bar at all.
 
-## Open questions
+## Decisions
 
-1. Should dragging a phase also move its activities? Proposal: not in the first version.
-2. Refuse sheets with formulas, or recalculate them in a hidden Calc document? Proposal: refuse
-   first. This excludes plans that chain activities with `=C2+1`.
-3. Should an arrow key always move by one day? Proposal: decide after the hand tests.
-4. Is an explicit command enough, or should a single click on a bar enter the chart? Proposal:
-   command only; a single click selects the chart.
+1. Dragging a phase does not move its activities (first version).
+2. Sheets with formulas refuse the drag. This excludes plans that chain activities with `=C2+1`.
+3. Whether an arrow key always moves by one day is decided after the hand tests.
+4. An explicit command (or `F3`) enters the chart; a single click only selects it.
