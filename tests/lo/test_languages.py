@@ -7,7 +7,7 @@ from librecharts.core.messages import ADDON_GROUPS, text
 
 MENU = "/org.openoffice.Office.Addons/AddonUI/OfficeMenuBar/org.librecharts.menu/Submenu"
 EDIT_DATA = "m01"
-EXPORT_CSV = "m05/Submenu/m05_10"
+EXPORT_CSV = "m05/Submenu/m05_11"
 
 
 def _title(ctx, node, locale):
