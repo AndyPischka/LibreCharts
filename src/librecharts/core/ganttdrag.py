@@ -51,6 +51,16 @@ class Refused:
     reason: Refusal
 
 
+def refusal(state: ChartState) -> Refusal | None:
+    """Why the dates of the chart cannot be written, if they cannot: they belong to a linked
+    source, or formulas would keep their old results without Calc."""
+    if state.link is not None:
+        return "linked"
+    if any(cell.startswith("=") for row in state.cells for cell in row):
+        return "formula"
+    return None
+
+
 def drag(
     state: ChartState,
     primitives: tuple[Primitive, ...],
@@ -89,10 +99,9 @@ def drag(
             changes.append(change)
     if not changes:
         return None
-    if state.link is not None:
-        return Refused("linked")
-    if any(cell.startswith("=") for row in state.cells for cell in row):
-        return Refused("formula")
+    reason = refusal(state)
+    if reason is not None:
+        return Refused(reason)
     cells = tuple(
         tuple(
             cell if new is None or new == old else _number(new)

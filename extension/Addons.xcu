@@ -315,11 +315,24 @@
                 </prop>
               </node>
               <node oor:name="m05_09" oor:op="replace">
+                <prop oor:name="Title" oor:type="xs:string">
+                  <value/>
+                  <value xml:lang="en-US">Change dates with the mouse</value>
+                  <value xml:lang="de">Termine mit der Maus ändern</value>
+                </prop>
+                <prop oor:name="URL" oor:type="xs:string">
+                  <value>org.librecharts:MoveDates</value>
+                </prop>
+                <prop oor:name="Target" oor:type="xs:string">
+                  <value>_self</value>
+                </prop>
+              </node>
+              <node oor:name="m05_10" oor:op="replace">
                 <prop oor:name="URL" oor:type="xs:string">
                   <value>private:separator</value>
                 </prop>
               </node>
-              <node oor:name="m05_10" oor:op="replace">
+              <node oor:name="m05_11" oor:op="replace">
                 <prop oor:name="Title" oor:type="xs:string">
                   <value/>
                   <value xml:lang="en-US">Export chart data as CSV...</value>

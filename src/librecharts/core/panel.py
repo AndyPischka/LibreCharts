@@ -478,6 +478,7 @@ def _kind_controls(state: ChartState, locale: str) -> tuple[Control, ...]:
                 _current(quick),
             )
         )
+        found.append(_button("menu_move_dates", "MoveDates", "", locale, state.link is None))
     return tuple(found)
 
 

@@ -185,6 +185,8 @@ class ProtocolHandler(unohelper.Base, XInitialization, XDispatchProvider, XDispa
                 commands.change_format(self.ctx, self.frame, _query(url))
             elif url.Path.startswith("CombineOther"):
                 commands.combine_other(self.ctx, self.frame, _query(url))
+            elif url.Path == "MoveDates":
+                commands.move_dates(self.ctx, self.frame)
             elif url.Path == "MoveLabels":
                 commands.move_labels(self.ctx, self.frame)
             elif url.Path == "NumberFormat":

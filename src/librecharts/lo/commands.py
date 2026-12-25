@@ -33,6 +33,7 @@ from librecharts.core import audit as core_audit
 from librecharts.core import calendar as working_calendar
 from librecharts.core import designcheck as core_design
 from librecharts.core import format as formats
+from librecharts.core import ganttdrag as core_ganttdrag
 from librecharts.core import graphics as core_graphics
 from librecharts.core import importdata as core_import
 from librecharts.core import labels as core_labels
@@ -1016,6 +1017,23 @@ def move_labels(ctx: Any, frame: Any) -> None:
         ui.show_info(ctx, frame, text("option_unsupported", ui.ui_locale(ctx)))
         return
     labels.start(ctx, frame, group)
+
+
+def move_dates(ctx: Any, frame: Any) -> None:
+    """Enter the selected Gantt chart so that its bars can be dragged to new dates (ADR 0056)."""
+    found = _annotatable_chart(ctx, frame, None)
+    if found is None:
+        return
+    group, state = found
+    locale = ui.ui_locale(ctx)
+    if state.kind != "gantt":
+        ui.show_info(ctx, frame, text("option_unsupported", locale))
+        return
+    refusal = core_ganttdrag.refusal(state)
+    if refusal is not None:  # say so before the user drags in vain
+        ui.show_info(ctx, frame, text(f"gantt_drag_{refusal}", locale))
+        return
+    labels.start(ctx, frame, group, "move_dates_hint")
 
 
 def reset_labels(ctx: Any, frame: Any) -> None:
