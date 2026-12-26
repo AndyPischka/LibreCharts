@@ -164,7 +164,7 @@ The rules above are mirrored as permissions in `.claude/settings.json` and `open
 - `test-lo` starts LibreOffice with `--headless`: a modal dialog's `execute()` returns at once
   there, so dialogs (`lo/axisdialog.py`) cannot be driven by tests; test the logic behind them in
   `core/` and the dialog by hand. `tests/lo/test_dialogs.py` builds every dialog in every
-  language and checks that no label is cut off: add a new dialog there.
+  language and, on Windows only, checks that no label is cut off: add a new dialog there.
 - `insertByName` does not set the `Name` of a dialog control's model: set it if a listener tells
   the controls apart by `event.Source.getModel().Name`.
 - PPTX import turns text boxes and rectangles into custom shapes; do not filter by `ShapeType` when
