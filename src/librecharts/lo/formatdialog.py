@@ -14,6 +14,7 @@ import traceback
 from dataclasses import replace
 from typing import Any
 
+import uno
 import unohelper
 from com.sun.star.awt import XActionListener, XCallback, XItemListener
 
@@ -530,13 +531,14 @@ class _Builder:
 
     def _add(
         self, kind: str, name: str, x: int, y: int, width: int, height: int, **props: Any
-    ) -> None:
+    ) -> Any:
         control = self.model.createInstance(f"com.sun.star.awt.UnoControl{kind}Model")
         self.model.insertByName(name, control)
         control.PositionX, control.PositionY = x, y
         control.Width, control.Height = width, height
         for prop, value in props.items():
             setattr(control, prop, value)
+        return control
 
     def label(self, key: str, x: int, y: int, width: int, height: int) -> None:
         self._add("FixedText", key, x, y, width, height, Label=text(key, self.locale))
@@ -554,17 +556,11 @@ class _Builder:
         entries: list[str],
         selected: int,
     ) -> None:
-        self._add(
-            "ListBox",
-            name,
-            x,
-            y,
-            width,
-            height,
-            StringItemList=tuple(entries),
-            Dropdown=True,
-            SelectedItemPos=selected,
+        model = self._add(
+            "ListBox", name, x, y, width, height, StringItemList=tuple(entries), Dropdown=True
         )
+        # The model has no "SelectedItemPos"; a sequence needs its exact type.
+        uno.invoke(model, "setPropertyValue", ("SelectedItems", uno.Any("[]short", (selected,))))
 
     def checkbox(self, name: str, x: int, y: int, width: int, height: int, state: bool) -> None:
         self._add(
