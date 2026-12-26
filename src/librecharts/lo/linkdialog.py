@@ -292,13 +292,13 @@ def _build(ctx: Any, frame: Any, locale: str, purpose: _Purpose) -> Any:
             setattr(control, prop, value)
 
     add("FixedText", "file_label", 10, 8, 210, 10, Label=text("link_file", locale), TabIndex=0)
-    add("Edit", "file", 10, 20, 158, 12, ReadOnly=True, TabIndex=1)
+    add("Edit", "file", 10, 20, 144, 12, ReadOnly=True, TabIndex=1)
     add(
         "Button",
         "browse",
-        172,
+        158,
         19,
-        48,
+        62,
         14,
         Label=text("link_browse", locale),
         TabIndex=2,

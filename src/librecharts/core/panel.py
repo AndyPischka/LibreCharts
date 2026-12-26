@@ -319,6 +319,14 @@ def _shape(control: Control) -> tuple[object, ...]:
 _Section = Callable[..., Section]
 
 
+def flow_columns(widest: int, count: int, available: int, gap: int) -> int:
+    """How many of ``count`` buttons of equal width go side by side if each needs ``widest``.
+
+    At least one: a button that is wider than ``available`` gets a row of its own.
+    """
+    return max(1, min(count, (available + gap) // (widest + gap)))
+
+
 def content(
     state: ChartState | None,
     selected: bool,

@@ -52,6 +52,7 @@ from librecharts.core.panel import (
     Swatches,
     Toggle,
     content,
+    flow_columns,
     structure,
     toggled,
 )
@@ -76,6 +77,7 @@ CHARTS, PRESENTATION = "Panel", "Presentation"  # the last part of the resource 
 MARGIN, GAP, BUTTON_HEIGHT, LABEL_HEIGHT, HEADING_HEIGHT = 8, 4, 26, 18, 26
 ROW_HEIGHT = 18  # one entry of a list that does not drop down
 ICON_SIZE, SWATCH_SIZE, FLOW_MIN_WIDTH = 30, 24, 100
+WRAP_HEIGHT = 16  # added for the second line of a label that does not fit in one
 ACTION_WIDTH = 24
 REMOVE_LABEL = chr(0xD7)  # multiplication sign
 CHANGE_LABEL = chr(0x2026)  # ellipsis
@@ -373,6 +375,15 @@ class _Panel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
         control.setModel(model)
         return control
 
+    def wanted_width(self, kind: str, **props: Any) -> int:
+        """The width a control with ``props`` needs to show its label in one line."""
+        control = self._create(kind, **props)
+        self.container.addControl("measure", control)  # only with a peer it knows its size
+        width = int(control.getPreferredSize().Width)
+        self.container.removeControl(control)
+        control.dispose()
+        return width
+
     def add_control(self, kind: str, rect: Rect, key: str, **props: Any) -> Any:
         control = self._create(kind, **props)
         self.container.addControl(f"c{len(self.controls)}", control)
@@ -494,13 +505,15 @@ class _Layout:
         self.y += GAP
         mark = CLOSED_MARK if section.collapsed else OPEN_MARK
         key = f"section:{section.key}"
+        props: dict[str, Any] = {"Label": f"{mark} {section.title}", "FontWeight": 150.0}
+        height, wraps = self._wrapped("Button", HEADING_HEIGHT, **props)
         control = self.panel.add_control(
             "Button",
-            self._rect(HEADING_HEIGHT),
+            self._rect(height),
             key,
-            Label=f"{mark} {section.title}",
             Align=0,  # left
-            FontWeight=150.0,
+            MultiLine=wraps,
+            **props,
         )
         control.addActionListener(_Click(self.panel, key, 0))
         if section.collapsed:
@@ -538,27 +551,40 @@ class _Layout:
         self.y += height + GAP
         return rect
 
+    def _wrapped(self, kind: str, height: int, **props: Any) -> tuple[int, bool]:
+        """The height of a control as wide as the panel, and whether its label needs a second
+        line there."""
+        wraps = self.panel.wanted_width(kind, **props) > max(self.width - 2 * MARGIN, 20)
+        return height + WRAP_HEIGHT * wraps, wraps
+
     def button(self, button: Button) -> None:
+        props: dict[str, Any] = {
+            "Label": button.title,
+            "ImageURL": self.panel.image(button.icon),
+            "ImageAlign": 0,  # left
+        }
+        height, wraps = self._wrapped("Button", BUTTON_HEIGHT, **props)
         control = self.panel.add_control(
             "Button",
-            self._rect(BUTTON_HEIGHT),
+            self._rect(height),
             button.key,
-            Label=button.title,
             Enabled=button.enabled,
-            ImageURL=self.panel.image(button.icon),
-            ImageAlign=0,  # left
             HelpText=button.shortcut,
+            MultiLine=wraps,
+            **props,
         )
         control.addActionListener(_Click(self.panel, button.key, 0))
 
     def toggle(self, toggle: Toggle) -> None:
+        height, wraps = self._wrapped("CheckBox", LABEL_HEIGHT, Label=toggle.title)
         control = self.panel.add_control(
             "CheckBox",
-            self._rect(LABEL_HEIGHT),
+            self._rect(height),
             toggle.key,
             Label=toggle.title,
             State=int(toggle.on),
             Enabled=toggle.enabled,
+            MultiLine=wraps,
         )
         control.addItemListener(_Switched(self.panel, toggle.key))
 
@@ -632,21 +658,25 @@ class _Layout:
     def flow(self, flow: Flow) -> None:
         """Text buttons side by side, as many per row as fit."""
         width = max(self.width - 2 * MARGIN, FLOW_MIN_WIDTH)
-        columns = max((width + GAP) // (FLOW_MIN_WIDTH + GAP), 1)
+        wanted = [self.panel.wanted_width("Button", Label=b.title) for b in flow.buttons]
+        columns = flow_columns(max(FLOW_MIN_WIDTH, *wanted), len(wanted), width, GAP)
         cell = (width - (columns - 1) * GAP) // columns
         for start in range(0, len(flow.buttons), columns):
             top = self.y
+            wraps = max(wanted[start : start + columns]) > cell
+            height = BUTTON_HEIGHT + WRAP_HEIGHT * wraps
             for column, button in enumerate(flow.buttons[start : start + columns]):
                 control = self.panel.add_control(
                     "Button",
-                    (MARGIN + column * (cell + GAP), top, cell, BUTTON_HEIGHT),
+                    (MARGIN + column * (cell + GAP), top, cell, height),
                     flow.key,
                     Label=button.title,
                     Enabled=button.enabled,
                     HelpText=button.title,
+                    MultiLine=wraps,
                 )
                 control.addActionListener(_Click(self.panel, flow.key, start + column))
-            self.y = top + BUTTON_HEIGHT + GAP
+            self.y = top + height + GAP
 
     def entry(self, entry: Entry) -> None:
         """An annotation or note: its title, and the buttons that change or remove it."""

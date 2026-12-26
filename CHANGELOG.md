@@ -5,7 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+### Changed
+- **Edit agenda...** can be made larger; the list of chapters grows with it.
+
 ### Fixed
+- **Number format...** and **Secondary axis...** open again; both dialogs failed while being built.
+- Long labels in the **sidebar** are no longer cut off: buttons and checkboxes wrap, and buttons
+  side by side take as many rows as they need. Two dialogs got wider for the same reason.
 - The buttons of **Edit agenda...** work: a click on *New chapter*, *To subchapter*, *OK* and the
   others did nothing.
 - The **page number of a subchapter** in the agenda ends flush with those of the chapters.

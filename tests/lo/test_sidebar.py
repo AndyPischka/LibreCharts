@@ -22,7 +22,7 @@ from helpers import (
 
 from librecharts.core.gantt import serial
 from librecharts.core.messages import text
-from librecharts.lo import settings, store, ui
+from librecharts.lo import settings, sidebar, store, ui
 
 PANEL_URL = "private:resource/toolpanel/org.librecharts/Panel"
 PRESENTATION_URL = "private:resource/toolpanel/org.librecharts/Presentation"
@@ -212,6 +212,44 @@ def _wait_for(condition, timeout_s=5.0):
     while not condition():
         assert time.monotonic() < deadline, "condition not met in time"
         time.sleep(0.05)
+
+
+def test_no_label_of_the_panel_is_cut_off(ctx):
+    doc = new_impress(ctx)
+    original = ui.ui_locale
+    try:
+        _open_all(ctx)
+        dispatch(ctx, doc, "org.librecharts:InsertColumnChart")  # selects the new chart
+        dispatch(ctx, doc, "org.librecharts:InsertAgenda")
+        group, _ = store.find_charts(first_page(doc))[0]
+        doc.getCurrentController().setCurrentPage(first_page(doc))
+        doc.getCurrentController().select(group)
+        frame = doc.getCurrentController().getFrame()
+        args = (prop("Frame", frame), prop("ParentWindow", frame.getContainerWindow()))
+        for locale in ("de", "fr"):  # long words; the panel is built here, in the test process
+            ui.ui_locale = lambda _ctx, locale=locale: locale
+            for url in (PANEL_URL, PRESENTATION_URL):
+                element = sidebar.create(ctx, url, args)
+                try:
+                    wraps, cut = 0, []
+                    for control in element.getRealInterface().getControls():
+                        model = control.getModel()
+                        if not getattr(model, "Label", "") or not hasattr(model, "MultiLine"):
+                            continue
+                        if model.supportsService("com.sun.star.awt.UnoControlFixedTextModel"):
+                            continue
+                        if model.MultiLine:
+                            wraps += 1
+                        elif control.getPreferredSize().Width > control.getPosSize().Width:
+                            cut.append(model.Label)
+                    assert not cut, ascii(cut)  # the console cannot print every label
+                    assert wraps, "no label needed a second line: is the measure still right?"
+                finally:
+                    element.dispose()
+                    element.getRealInterface().dispose()
+    finally:
+        ui.ui_locale = original
+        close(ctx, doc)
 
 
 def test_start_chapter_is_pressable_without_updating_the_agenda_first(ctx):

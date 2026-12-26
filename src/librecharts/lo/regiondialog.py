@@ -98,7 +98,7 @@ def _build(
     """The dialog control, not yet shown. Sizes are in "Map AppFont" units."""
     smgr = ctx.ServiceManager
     model = smgr.createInstanceWithContext("com.sun.star.awt.UnoControlDialogModel", ctx)
-    model.Title, model.Width = text("region_title", locale), 214
+    model.Title, model.Width = text("region_title", locale), 220
 
     def add(kind: str, name: str, x: int, y: int, width: int, height: int, **props: Any) -> None:
         control = model.createInstance(f"com.sun.star.awt.UnoControl{kind}Model")
@@ -110,9 +110,9 @@ def _build(
 
     def row(key: str, top: int, *fields: tuple[str, str]) -> None:
         """A label and two short edit fields."""
-        add("FixedText", key, 10, top + 2, 70, 10, Label=text(key, locale))
+        add("FixedText", key, 10, top + 2, 76, 10, Label=text(key, locale))
         for position, (name, value) in enumerate(fields):
-            add("Edit", name, 82 + position * 64, top, 58, 12, Text=value)
+            add("Edit", name, 88 + position * 64, top, 58, 12, Text=value)
 
     separator = state.format.separator
     edges = {name: regions.edge_text(getattr(region, name), separator) for name in regions.EDGES}
@@ -121,7 +121,7 @@ def _build(
     add(
         "FixedText",
         "open_hint",
-        82,
+        88,
         44,
         122,
         18,
@@ -129,29 +129,29 @@ def _build(
         MultiLine=True,
     )
     entry = region.color % len(look.palette)
-    add("FixedText", "color_label", 10, 68, 70, 10, Label=text("panel_color", locale))
+    add("FixedText", "color_label", 10, 68, 76, 10, Label=text("panel_color", locale))
     titles = tuple(text("menu_color", locale, index=str(i + 1)) for i in range(len(look.palette)))
-    add("ListBox", "color", 82, 66, 96, 12, Dropdown=True)
+    add("ListBox", "color", 88, 66, 96, 12, Dropdown=True)
     colours = model.getByName("color")
     for prop, kind, value in (
         ("StringItemList", "[]string", titles),
         ("SelectedItems", "[]short", (entry,)),
     ):
         uno.invoke(colours, "setPropertyValue", (prop, uno.Any(kind, value)))
-    add("FixedText", "sample", 184, 66, 20, 12, Label="", BackgroundColor=look.tint(entry))
-    add("FixedText", "text_label", 10, 86, 70, 10, Label=text("region_text", locale))
-    add("Edit", "text", 82, 84, 122, 12, Text=region.text, MaxTextLen=80)
+    add("FixedText", "sample", 190, 66, 20, 12, Label="", BackgroundColor=look.tint(entry))
+    add("FixedText", "text_label", 10, 86, 76, 10, Label=text("region_text", locale))
+    add("Edit", "text", 88, 84, 122, 12, Text=region.text, MaxTextLen=80)
     bottom = 102
     if grid:
         row("region_grid", bottom, ("columns", "1"), ("rows", "1"))
         bottom += 18
-    add("FixedText", "error", 10, bottom, 194, 20, Label="", TextColor=_RED, MultiLine=True)
+    add("FixedText", "error", 10, bottom, 200, 20, Label="", TextColor=_RED, MultiLine=True)
     buttons = bottom + 24
-    add("Button", "ok", 100, buttons, 50, 14, Label=text("button_ok", locale), DefaultButton=True)
+    add("Button", "ok", 106, buttons, 50, 14, Label=text("button_ok", locale), DefaultButton=True)
     add(
         "Button",
         "cancel",
-        154,
+        160,
         buttons,
         50,
         14,

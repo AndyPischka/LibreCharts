@@ -35,6 +35,7 @@ from librecharts.core.panel import (
     Swatches,
     Toggle,
     content,
+    flow_columns,
     is_collapsed,
     structure,
     toggled,
@@ -463,3 +464,10 @@ def test_the_chapter_of_the_current_slide_is_marked() -> None:
     assert marked(3) == [True, False, False]
     assert marked(6) == [True, False, False]
     assert marked(9) == [False, True, False]
+
+
+def test_flow_buttons_share_a_row_only_if_every_label_fits():
+    assert flow_columns(100, 4, 448, 4) == 4
+    assert flow_columns(140, 4, 448, 4) == 3
+    assert flow_columns(140, 2, 448, 4) == 2  # no more columns than buttons
+    assert flow_columns(500, 4, 448, 4) == 1  # too wide for any row: one per row
