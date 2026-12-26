@@ -1,4 +1,13 @@
-LibreCharts 10.0
+LibreCharts 10.0.1
+
+Behoben
+- Die Schaltflächen im Dialog „Agenda bearbeiten“ funktionieren
+- „Zahlenformat“ und „Sekundärachse“ öffnen sich wieder
+- Texte in Seitenleiste und Dialogen werden nicht mehr abgeschnitten
+- Die Seitenzahlen der Unterkapitel stehen bündig
+- Der Agenda-Dialog lässt sich größer ziehen
+
+Neu in 10.0
 
 Diagramme
 - Sankey-Diagramme

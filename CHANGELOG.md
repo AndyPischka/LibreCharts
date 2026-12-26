@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+## [10.0.1] - 2026-12-26
+
+LibreCharts 10.0.1 repairs dialogs that did nothing or did not open in 10.0.0, and texts that were
+cut off.
+
 ### Changed
 - **Edit agenda...** can be made larger; the list of chapters grows with it.
 

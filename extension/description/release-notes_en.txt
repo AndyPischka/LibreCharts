@@ -1,4 +1,13 @@
-LibreCharts 10.0
+LibreCharts 10.0.1
+
+Fixed
+- The buttons of the “Edit agenda” dialog work
+- “Number format” and “Secondary axis” open again
+- Texts in the sidebar and in dialogs are no longer cut off
+- The page numbers of subchapters end flush
+- The agenda dialog can be made larger
+
+New in 10.0
 
 Charts
 - Sankey charts
