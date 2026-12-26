@@ -605,6 +605,45 @@ def test_the_dialog_places_dividers_before_any_slide(ctx):
         close(ctx, doc)
 
 
+def test_the_dialog_lays_its_controls_out_for_its_size(ctx):
+    doc = _with_two_chapters(ctx)
+    try:
+        controller = doc.getCurrentController()
+        start = agenda.draft(doc, controller, ui.ui_locale(ctx))
+        session = agendadialog.Session(ctx, controller.getFrame(), start, {})
+        try:
+            model = session.dialog.getModel()
+            assert model.Sizeable
+
+            def layout():
+                names = ("rows", "new", "title", "ok")
+                found = (model.getByName(name) for name in names)
+                return [(c.PositionX, c.PositionY, c.Width, c.Height) for c in found]
+
+            def resize(wider, higher):
+                size = session.dialog.getPosSize()
+                event = uno.createUnoStruct("com.sun.star.awt.WindowEvent")
+                event.Width, event.Height = size.Width + wider, size.Height + higher
+                session.windowResized(event)
+
+            smallest = layout()
+            resize(200, 100)
+            rows, new, title, ok = layout()
+            wider = rows[2] - smallest[0][2]
+            higher = rows[3] - smallest[0][3]
+            assert wider > higher > 0
+            assert new == (smallest[1][0] + wider, *smallest[1][1:])
+            assert title[1:3] == (smallest[2][1] + higher, smallest[2][2] + wider)
+            assert ok[:2] == (smallest[3][0] + wider, smallest[3][1] + higher)
+
+            resize(-100, -100)  # smaller than the smallest: nothing moves over anything
+            assert layout() == smallest
+        finally:
+            session.dialog.dispose()
+    finally:
+        close(ctx, doc)
+
+
 def test_a_new_agenda_takes_dividers_for_the_slides_behind_it(ctx):
     doc = _deck(ctx, 4)
     try:

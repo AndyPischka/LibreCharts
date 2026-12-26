@@ -3,7 +3,8 @@
 
 It edits a ``core/agendadraft.py`` draft and changes nothing itself: *OK* hands over what
 ``lo/agenda.py`` applies as one undo step. Enter in the title field adds the next chapter, so an
-outline is typed in one go; a double-click on a chapter applies and goes to its divider.
+outline is typed in one go; a double-click on a chapter applies and goes to its divider. The dialog
+can be made larger: the list grows with it, the fields widen and the buttons stay at their edge.
 """
 
 from __future__ import annotations
@@ -16,11 +17,13 @@ import uno
 import unohelper
 from com.sun.star.awt import (
     Selection,
+    Size,
     XActionListener,
     XItemListener,
     XKeyListener,
     XMouseListener,
     XTextListener,
+    XWindowListener,
 )
 from com.sun.star.awt.grid import XGridSelectionListener
 
@@ -32,10 +35,33 @@ from librecharts.lo import ui
 
 _PUSH_BUTTON_CANCEL = 2  # com.sun.star.awt.PushButtonType.CANCEL
 _RETURN = 1280  # com.sun.star.awt.Key.RETURN
+_APPFONT = 17  # com.sun.star.util.MeasureUnit.APPFONT
+_WIDTH, _HEIGHT = 294, 244  # "Map AppFont" units; the smallest size the controls are laid out for
 _SINGLE = uno.Enum("com.sun.star.view.SelectionType", "SINGLE")
 _INDENT = "      "  # in front of the title of a subchapter
 _WARNING = 0xB35900
 _VISIBLE_ROWS = 10  # the list gets a scrollbar beyond these
+# How a control follows the size of the dialog, as factors for the extra width and height: it moves
+# (x, y) or grows (width, height). Controls not listed stay.
+_RIGHT, _BELOW, _WIDE = (1, 0, 0, 0), (0, 1, 0, 0), (0, 1, 1, 0)
+_FOLLOW = {
+    "rows": (0, 0, 1, 1),
+    "new": _RIGHT,
+    "up": _RIGHT,
+    "down": _RIGHT,
+    "to_chapter": _RIGHT,
+    "to_subchapter": _RIGHT,
+    "delete": _RIGHT,
+    "title_label": _BELOW,
+    "title": _WIDE,
+    "slide_label": _BELOW,
+    "slide": _WIDE,
+    "place": _BELOW,
+    "remove": _BELOW,
+    "hint": _WIDE,
+    "ok": (1, 1, 0, 0),
+    "cancel": (1, 1, 0, 0),
+}
 # name, message, top of the buttons right of the list
 _SIDE = (
     ("new", "agenda_new", 10),
@@ -66,6 +92,7 @@ class Session(
     XMouseListener,
     XTextListener,
     XGridSelectionListener,
+    XWindowListener,
 ):
     """The open dialog and the draft it shows."""
 
@@ -90,6 +117,11 @@ class Session(
         self.dialog.getControl("title").addTextListener(self)
         self.dialog.getControl("title").addKeyListener(self)
         self.dialog.getControl("slide").addItemListener(self)
+        self.base = {}
+        for name in _FOLLOW:
+            model = self.dialog.getModel().getByName(name)
+            self.base[name] = (model.PositionX, model.PositionY, model.Width, model.Height)
+        self.dialog.addWindowListener(self)
         self.show()
 
     # what the user does
@@ -209,8 +241,33 @@ class Session(
         self.outcome = agendadraft.result(self.draft, show)
         self.dialog.endExecute()
 
+    def windowResized(self, event: Any) -> None:
+        try:
+            pixels = Size(event.Width, event.Height)
+            size = self.dialog.getPeer().convertSizeToLogic(pixels, _APPFONT)
+            self.arrange(max(size.Width - _WIDTH, 0), max(size.Height - _HEIGHT, 0))
+        except Exception:
+            traceback.print_exc()
+
+    def windowMoved(self, event: Any) -> None:
+        pass
+
+    def windowShown(self, event: Any) -> None:
+        pass
+
+    def windowHidden(self, event: Any) -> None:
+        pass
+
     def disposing(self, event: Any) -> None:
         pass
+
+    def arrange(self, wider: int, higher: int) -> None:
+        """Lay the controls out for a dialog that much larger than the smallest one."""
+        for name, (x, y, width, height) in self.base.items():
+            right, down, wide, high = _FOLLOW[name]
+            model = self.dialog.getModel().getByName(name)
+            model.PositionX, model.PositionY = x + right * wider, y + down * higher
+            model.Width, model.Height = width + wide * wider, height + high * higher
 
     # what the dialog shows
 
@@ -286,7 +343,8 @@ def _build(ctx: Any, frame: Any, locale: str) -> tuple[Any, Any]:
     smgr = ctx.ServiceManager
     model = smgr.createInstanceWithContext("com.sun.star.awt.UnoControlDialogModel", ctx)
     model.Title = text("agenda_dialog_title", locale)
-    model.Width, model.Height = 280, 244
+    model.Width, model.Height = _WIDTH, _HEIGHT
+    model.Sizeable = True
 
     def add(kind: str, name: str, x: int, y: int, width: int, height: int, **props: Any) -> Any:
         control = model.createInstance(f"com.sun.star.awt.{kind}Model")
@@ -305,7 +363,8 @@ def _build(ctx: Any, frame: Any, locale: str) -> tuple[Any, Any]:
         ("agenda_column_divider", 46),
     ):
         column = columns.createColumn()
-        column.Title, column.ColumnWidth, column.Flexibility = text(key, locale), width, 0
+        column.Title, column.ColumnWidth = text(key, locale), width
+        column.Flexibility = 1 if key == "agenda_column_title" else 0  # takes the extra width
         columns.addColumn(column)
     data = smgr.createInstanceWithContext("com.sun.star.awt.grid.DefaultGridDataModel", ctx)
     add(
@@ -324,7 +383,7 @@ def _build(ctx: Any, frame: Any, locale: str) -> tuple[Any, Any]:
         VScroll=False,
     )
     for name, key, top in _SIDE:
-        add("UnoControlButton", name, 210, top, 60, 14, Label=text(key, locale))
+        add("UnoControlButton", name, 210, top, 74, 14, Label=text(key, locale))
     add(
         "UnoControlFixedText",
         "title_label",
@@ -347,12 +406,12 @@ def _build(ctx: Any, frame: Any, locale: str) -> tuple[Any, Any]:
     add("UnoControlListBox", "slide", 42, 164, 162, 12, Dropdown=True, LineCount=12)
     add("UnoControlButton", "place", 42, 180, 80, 14, Label=text("agenda_place", locale))
     add("UnoControlButton", "remove", 126, 180, 78, 14, Label=text("agenda_remove_divider", locale))
-    add("UnoControlFixedText", "hint", 10, 200, 260, 18, Label="", MultiLine=True)
-    add("UnoControlButton", "ok", 166, 224, 50, 14, Label=text("button_ok", locale))
+    add("UnoControlFixedText", "hint", 10, 200, 274, 18, Label="", MultiLine=True)
+    add("UnoControlButton", "ok", 180, 224, 50, 14, Label=text("button_ok", locale))
     add(
         "UnoControlButton",
         "cancel",
-        220,
+        234,
         224,
         50,
         14,
