@@ -1,6 +1,9 @@
-LibreCharts 10.0.1
+LibreCharts 10.0.2
 
 Fixed
+- “Start chapter here” also places the dividers of subchapters
+
+Fixed in 10.0.1
 - The buttons of the “Edit agenda” dialog work
 - “Number format” and “Secondary axis” open again
 - Texts in the sidebar and in dialogs are no longer cut off

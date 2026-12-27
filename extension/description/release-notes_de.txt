@@ -1,6 +1,9 @@
-LibreCharts 10.0.1
+LibreCharts 10.0.2
 
 Behoben
+- „Kapitel hier beginnen“ legt auch die Trennfolien von Unterkapiteln an
+
+Behoben in 10.0.1
 - Die Schaltflächen im Dialog „Agenda bearbeiten“ funktionieren
 - „Zahlenformat“ und „Sekundärachse“ öffnen sich wieder
 - Texte in Seitenleiste und Dialogen werden nicht mehr abgeschnitten
