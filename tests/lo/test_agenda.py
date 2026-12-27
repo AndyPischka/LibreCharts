@@ -294,6 +294,27 @@ def test_a_line_that_starts_with_a_tab_becomes_a_subchapter(ctx):
         close(ctx, doc)
 
 
+def test_start_chapter_here_starts_the_subchapter_listed_next(ctx):
+    doc = _with_two_chapters(ctx)  # Slide 1, agenda, divider, 2, 3, divider, 4, 5
+    try:
+        first, second, third = _titles(doc)
+        _list(doc).String = f"{first}\n\tDetail\n{second}\n{third}"
+        _go(doc, "Slide 3")
+
+        dispatch(ctx, doc, START)
+
+        assert _outline(doc)[2:7] == [
+            f"divider {first}",
+            "Slide 2",
+            "divider Detail",
+            "Slide 3",
+            f"divider {second}",
+        ]
+        assert len(_titles(doc)) == 4  # no new chapter
+    finally:
+        close(ctx, doc)
+
+
 def test_a_divider_with_own_content_stays_when_its_chapter_goes(ctx):
     doc = _with_two_chapters(ctx)
     try:

@@ -14,7 +14,10 @@ Its page numbers were plain text that went stale until the next command.
 
 - **Two levels.** A line that starts with a tab, or is numbered `N.M`, is a subchapter. A divider
   lists the subchapters of its own chapter only. The stored agenda is `"v": 2` (a `level` per
-  chapter); version 1 is still read.
+  chapter); version 1 is still read. *Start chapter here* takes the entry listed after the
+  previous divider's one, subchapter or not (amended 2026-12-27: it passed over subchapters, which
+  left no way to place their dividers from the slide). Who wants no divider for a subchapter
+  places the next chapter's from the sidebar or the dialog.
 - **Renames are not guessed blindly.** A new title takes over a chapter only if it stands between
   the same kept chapters or reads much like its title.
 - **What the user made stays.** The main list's formatting is the template: a command rewrites only

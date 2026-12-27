@@ -334,8 +334,26 @@ def test_the_chapter_of_the_current_subchapter_is_not_muted() -> None:
     ]
 
 
-def test_the_next_chapter_passes_over_subchapters() -> None:
-    slides = (Slide(1, MAIN), Slide(2, "a".ljust(12, "0")))
+@pytest.mark.parametrize(
+    ("dividers", "expected"),
+    [
+        ("a", "b"),  # the subchapter listed next
+        ("ab", "c"),
+        ("abc", "d"),  # the chapter behind the last subchapter
+    ],
+)
+def test_the_next_divider_follows_the_list_subchapters_included(
+    dividers: str, expected: str
+) -> None:
+    slides = (Slide(1, MAIN), *(Slide(2 + i, d.ljust(12, "0")) for i, d in enumerate(dividers)))
+    titles = [c.title for c in TWO_LEVELS.chapters]
+    levels = [c.level for c in TWO_LEVELS.chapters]
+    _, chapter = agenda.start_chapter(TWO_LEVELS, titles, slides, 9, "New", levels=levels)
+    assert chapter == expected.ljust(12, "0")
+
+
+def test_a_subchapter_with_a_divider_further_down_is_passed_over() -> None:
+    slides = (Slide(1, MAIN), Slide(2, "a".ljust(12, "0")), Slide(8, "b".ljust(12, "0")))
     titles = [c.title for c in TWO_LEVELS.chapters]
     levels = [c.level for c in TWO_LEVELS.chapters]
     _, chapter = agenda.start_chapter(TWO_LEVELS, titles, slides, 5, "New", levels=levels)

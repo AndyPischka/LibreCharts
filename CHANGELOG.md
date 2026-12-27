@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+- **Start chapter here** also places the dividers of **subchapters**: it takes the entry listed
+  next in the agenda. Before, it passed over subchapters and added a new chapter instead.
+
 ## [10.0.1] - 2026-12-26
 
 LibreCharts 10.0.1 repairs dialogs that did nothing or did not open in 10.0.0, and texts that were

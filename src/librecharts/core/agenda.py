@@ -327,9 +327,10 @@ def start_chapter(
     """The command "Start chapter here" on the slide at page ``index``, which is no agenda slide:
     the update, then a divider before that slide. Returns the outcome and the divider's chapter.
 
-    The divider starts the chapter after the one of the previous divider (the first, if there is
-    none); subchapters are passed over. If that chapter has a divider already, a new chapter
-    ``title`` is inserted there.
+    The divider starts the entry listed after the one of the previous divider (the first, if
+    there is none), a chapter or a subchapter. If that entry has a divider already, the next
+    chapter is taken instead; if that one has a divider too, a new chapter ``title`` is inserted
+    before it.
     """
     updated = update(agenda, titles, slides, make_id, keep, levels)
     roles = {slide.role for slide in updated.slides}
@@ -340,11 +341,10 @@ def start_chapter(
     ids = updated.agenda.ids()
     previous = [slide.role for slide in updated.slides if slide.index < at and slide.role in ids]
     chapters = list(updated.agenda.chapters)
-    position = 0
-    if previous:  # the next chapter after the one the previous divider belongs to
-        behind = ids.index(previous[-1]) + 1
+    position = ids.index(previous[-1]) + 1 if previous else 0
+    if position < len(chapters) and chapters[position].id in roles:  # taken: the next chapter
         position = next(
-            (i for i in range(behind, len(chapters)) if chapters[i].level == 1), len(chapters)
+            (i for i in range(position, len(chapters)) if chapters[i].level == 1), len(chapters)
         )
     if position < len(chapters) and chapters[position].id not in roles:
         chapter_id = chapters[position].id
